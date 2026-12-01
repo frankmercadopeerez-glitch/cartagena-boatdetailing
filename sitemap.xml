@@ -208,6 +208,24 @@
     </image:image>
   </url>
   
+  <!-- Lavado profundo y caso real -->
+  <url>
+    <loc>https://www.colombiaboatdetailing.com/lavado-profundo-cartagena.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <image:image>
+      <image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/lavado-profundo/4229.webp</image:loc>
+      <image:title>Lavado profundo de botes y yates en Cartagena</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.colombiaboatdetailing.com/caso-lavado-profundo.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <image:image>
+      <image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/lavado-profundo/4215.webp</image:loc>
+      <image:title>Altavoces después de un lavado profundo en Cartagena</image:title>
+    </image:image>
+  </url>
+
   <!-- Lavado Técnico -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/technical-wash.html</loc>
