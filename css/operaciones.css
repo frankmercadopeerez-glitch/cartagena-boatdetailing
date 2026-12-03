@@ -1306,6 +1306,7 @@ button.finance-detail-row:hover { border-color: #b9984e; background: #15140f; }
 .personnel-details dt { color: #adb7c4; font-size: .8125rem; }
 .personnel-details dd { margin: 2px 0 0; font-size: .9rem; line-height: 1.45; }
 .personnel-details .personnel-wide { grid-column: 1 / -1; }
+.personnel-future-start { display: block; color: var(--orange); font-size: .8125rem; font-weight: 700; }
 .personnel-card .btn { justify-self: start; align-self: end; }
 .personnel-modal { width: min(620px, calc(100% - 16px)); }
 .personnel-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; min-width: 0; margin: 0; padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: 11px; }

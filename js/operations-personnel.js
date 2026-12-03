@@ -2,7 +2,7 @@
   "use strict";
 
   const Arl = root.CBDOperationsArl;
-  const readFields = ["name", "role", "arl", "certificateOn", "requestOn", "responsible", "marina", "access", "confirmedOn"];
+  const readFields = ["name", "role", "arl", "certificateOn", "coverageOn", "requestOn", "responsible", "marina", "access", "confirmedOn"];
   const endpoint = "/api/operaciones/personal";
   const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   const displayDate = (value) => value ? String(value).split("-").reverse().join("/") : "Sin registrar";
@@ -11,9 +11,16 @@
     const badge = Arl.attention(worker, today);
     const update = [worker.requestOn ? displayDate(worker.requestOn) : "Sin fecha", worker.responsible].filter(Boolean).join(" · ");
     const access = [worker.marina || "Sin definir", Arl.statusLabel[worker.access], worker.confirmedOn && displayDate(worker.confirmedOn)].filter(Boolean).join(" · ");
+    const futureStart = worker.coverageOn > today ? '<small class="personnel-future-start">Inicio programado</small>' : "";
     return `<article class="personnel-card">
       <div class="personnel-card-header"><div><h3>${escape(worker.name)}</h3>${worker.role ? `<p class="personnel-role">${escape(worker.role)}</p>` : ""}</div><span class="personnel-badge" data-status="${badge.key}">${badge.label}</span></div>
-      <dl class="personnel-details"><div><dt>ARL</dt><dd>${escape(worker.arl || "Sin registrar")}</dd></div><div><dt>Emisión del certificado</dt><dd>${escape(displayDate(worker.certificateOn))}</dd></div><div class="personnel-wide"><dt>Marina y resultado</dt><dd>${escape(access)}</dd></div><div class="personnel-wide"><dt>Próxima actualización</dt><dd>${escape(update)}</dd></div></dl>
+      <dl class="personnel-details">
+        <div class="personnel-wide"><dt>ARL</dt><dd>${escape(worker.arl || "Sin registrar")}</dd></div>
+        <div><dt>Emisión del certificado</dt><dd>${escape(displayDate(worker.certificateOn))}</dd></div>
+        <div class="personnel-coverage"><dt>Inicio de cobertura</dt><dd>${escape(displayDate(worker.coverageOn))}${futureStart}</dd></div>
+        <div class="personnel-wide"><dt>Marina y resultado</dt><dd>${escape(access)}</dd></div>
+        <div class="personnel-wide"><dt>Próxima actualización</dt><dd>${escape(update)}</dd></div>
+      </dl>
       <button class="btn btn-secondary" type="button" data-edit-worker="${escape(worker.id)}" aria-label="Editar ficha de ${escape(worker.name)}">Editar ficha</button>
     </article>`;
   }
@@ -206,6 +213,9 @@
     input("access").addEventListener("change", toggleConfirmation);
     ["arl", "certificateOn", "marina"].forEach((field) => {
       function clearConfirmation() {
+        if (field !== "marina" && editing && Arl.certificateChanged(editing, formData()) && input("coverageOn").value === editing.coverageOn) {
+          input("coverageOn").value = "";
+        }
         input("access").value = "pending";
         toggleConfirmation();
       }

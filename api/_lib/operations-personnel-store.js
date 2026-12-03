@@ -1,7 +1,7 @@
 "use strict";
 
 const { createHash, createCipheriv, createDecipheriv, randomBytes, randomUUID } = require("node:crypto");
-const { needsNewConfirmation } = require("../../js/operations-arl");
+const { certificateChanged, needsNewConfirmation } = require("../../js/operations-arl");
 
 function readKey(value) {
   if (typeof value !== "string" || !/^[\w-]{43}$/.test(value)) throw new Error("operations-arl-key-unavailable");
@@ -48,14 +48,18 @@ function createPersonnelStore(firestore, uid, key) {
       await ref.create(seal(record, ref.id));
       return { ...record, id: ref.id };
     },
-    async update(id, revision, worker) {
+    async update(id, revision, worker, { coverageProvided = true } = {}) {
       const ref = records.doc(id);
       return firestore.runTransaction(async (transaction) => {
         const snapshot = await transaction.get(ref);
         if (!snapshot.exists) return null;
         const previous = unseal(snapshot);
         if (previous.revision !== revision) return null;
-        const record = nextRecord(needsNewConfirmation(previous, worker) ? { ...worker, access: "pending", confirmedOn: "" } : worker);
+        // A tab opened before this field existed must not erase it when editing that same certificate.
+        const draft = !coverageProvided && !certificateChanged(previous, worker)
+          ? { ...worker, coverageOn: previous.coverageOn || "" }
+          : worker;
+        const record = nextRecord(needsNewConfirmation(previous, draft) ? { ...draft, access: "pending", confirmedOn: "" } : draft);
         transaction.set(ref, seal(record, id));
         return { ...record, id };
       });

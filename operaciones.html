@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/css/operaciones.css?v=27" />
+    <link rel="stylesheet" href="/css/operaciones.css?v=28" />
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -361,9 +361,10 @@
         <fieldset class="personnel-fields"><legend>Certificado y próxima gestión</legend>
           <label>ARL<input name="arl" maxlength="65" placeholder="Ej. SURA o AXA Colpatria" /></label>
           <label>Fecha de emisión<input name="certificateOn" type="date" /></label>
+          <label>Inicio de cobertura<input name="coverageOn" type="date" aria-describedby="personnel-coverage-help" /></label>
           <label>Pedir actualización el<input name="requestOn" type="date" /></label>
           <label>Responsable de solicitarla<input name="responsible" maxlength="80" /></label>
-          <p class="personnel-field-help">La fecha de actualización es un pendiente interno, no un vencimiento de la afiliación.</p>
+          <p class="personnel-field-help" id="personnel-coverage-help">Copia el inicio de cobertura tal como figura en el certificado, aunque sea posterior a la emisión. La fecha de actualización solo es un pendiente interno.</p>
         </fieldset>
         <fieldset class="personnel-fields"><legend>Confirmación de la marina</legend>
           <label>Marina o sitio<input name="marina" maxlength="100" /></label>
@@ -379,8 +380,8 @@
     </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="/js/operations-arl.js?v=1"></script>
-    <script src="/js/operations-personnel.js?v=1"></script>
+    <script src="/js/operations-arl.js?v=2"></script>
+    <script src="/js/operations-personnel.js?v=2"></script>
     <script src="/js/operaciones.js?v=38"></script>
   </body>
 </html>

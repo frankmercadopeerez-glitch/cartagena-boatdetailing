@@ -14,7 +14,7 @@
   const statuses = ["pending", "accepted", "observed"];
   const statusLabel = { pending: "Sin confirmar", accepted: "Aceptado por la marina", observed: "La marina pidió un ajuste" };
   const fields = { name: 100, role: 60, arl: 65, marina: 100, responsible: 80 };
-  const dates = ["certificateOn", "requestOn", "confirmedOn"];
+  const dates = ["certificateOn", "coverageOn", "requestOn", "confirmedOn"];
   const allowed = new Set([...Object.keys(fields), ...dates, "access", "archived"]);
   const validDay = (value) => {
     if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return false;
@@ -69,9 +69,10 @@
   }
 
   // An acceptance is about the documented certificate and the named location, not another one.
-  const supportChanged = (before, after) => ["arl", "certificateOn", "marina"].some((field) => before[field] !== after[field]);
+  const certificateChanged = (before, after) => before.arl !== after.arl || before.certificateOn !== after.certificateOn;
+  const supportChanged = (before, after) => certificateChanged(before, after) || before.marina !== after.marina;
   const needsNewConfirmation = (before, after) => Boolean(before && before.access !== "pending" && supportChanged(before, after));
   const searchKey = (value) => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
-  return { day, validate, attention, needsNewConfirmation, statusLabel, searchKey };
+  return { day, validate, attention, certificateChanged, needsNewConfirmation, statusLabel, searchKey };
 });
