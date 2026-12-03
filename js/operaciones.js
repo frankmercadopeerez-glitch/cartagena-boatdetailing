@@ -47,6 +47,8 @@
     projects: [],
     financeReady: false,
     operationsReady: false,
+    operationsDataStarted: false,
+    personnel: null,
     currentView: "dashboard",
     selectedProject: null,
     draft: null,
@@ -140,8 +142,8 @@
     return Engine.normalize(project.financeProjectName || project.name);
   }
 
-  function relativeDate(dateString) {
-    const days = Engine.daysUntil(dateString);
+  function relativeDate(dateString, today) {
+    const days = today ? Engine.calendarDaysUntil(dateString, today) : Engine.daysUntil(dateString);
     if (days === null) return "Sin fecha límite";
     if (days === 0) return "Vence hoy";
     if (days === 1) return "Vence mañana";
@@ -179,6 +181,7 @@
       responsible: project.responsible || "",
       warrantyUntil: project.warrantyUntil || "",
       blocker: project.blocker || "",
+      followUp: Engine.normalizeFollowUp(project.followUp),
       progress: Number(project.progress) || 0,
       contractValue: Math.max(0, Number(project.contractValue) || 0),
       nextPaymentAmount: Math.max(0, Number(project.nextPaymentAmount) || 0),
@@ -285,9 +288,9 @@
     return pending === null ? 0 : pending;
   }
 
-  function projectIssues(project) {
+  function projectIssues(project, today) {
     const accountMode = hasWorkAccounts(project);
-    const issues = Engine.projectIssues(project).filter((issue) => !(accountMode && issue.code === "missing_contract"));
+    const issues = Engine.projectIssues(project, today).filter((issue) => !(accountMode && issue.code === "missing_contract"));
     const finance = projectFinancialSummary(project);
     if (project.blocker && project.status !== "completed") {
       issues.unshift({ code: "blocker", severity: "critical", label: `Bloqueo: ${project.blocker}` });
@@ -339,22 +342,49 @@
     ].join("");
   }
 
-  function projectCard(project) {
+  function followUpCard(project, followUp, today) {
+    const next = followUp.next;
+    const dueText = next && next.dueDate ? relativeDate(next.dueDate, today) : next ? "Sin fecha de seguimiento" : "";
+    const tone = followUp.dueIn !== null && followUp.dueIn < 0 ? "late" : followUp.dueIn === 0 ? "today" : "normal";
+    const reviewText = followUp.reviewState === "current"
+      ? `Revisado el ${formatDate(followUp.reviewedOn)}`
+      : followUp.reviewState === "stale" ? `Revisar · última revisión el ${formatDate(followUp.reviewedOn)}` : "Sin revisión registrada";
+    const people = [
+      project.responsible ? `Responsable: ${project.responsible}` : "",
+      followUp.crew ? `Equipo: ${followUp.crew}` : "",
+    ].filter(Boolean);
+    return `<div class="project-card-follow-up">
+      <span class="follow-up-kicker">${next?.source === "task" ? "Siguiente tarea" : "Próxima acción"}</span>
+      <strong>${escapeHtml(next?.title || "Por definir")}</strong>
+      ${people.length ? `<p>${escapeHtml(people.join(" · "))}</p>` : ""}
+      <div class="follow-up-meta">${dueText ? `<span data-due="${tone}">${escapeHtml(dueText)}</span>` : ""}<span data-review="${followUp.reviewState}">${escapeHtml(reviewText)}</span></div>
+    </div>`;
+  }
+
+  function projectCard(project, today = Engine.operationsDay()) {
     const isCompleted = project.status === "completed";
-    const urgency = isCompleted ? "completed" : Engine.urgencyFor(project);
+    const followUp = Engine.projectFollowUp(project, today);
+    const baseUrgency = Engine.urgencyFor(project, today);
+    const isBlocked = Boolean(String(project.blocker || "").trim());
+    const urgency = isCompleted ? "completed"
+      : isBlocked || baseUrgency === "late" || (followUp.dueIn !== null && followUp.dueIn < 0) ? "late"
+      : followUp.dueIn === 0 ? "attention" : baseUrgency;
     const progress = projectProgress(project);
     const scope = String(project.scope || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean)[0] || "Sin resumen operativo";
     const finance = projectFinancialSummary(project);
+    const receivableKnown = hasWorkAccounts(project) || finance.pending !== null;
     const deadlineClass = urgency === "late" ? "is-late" : urgency === "attention" ? "is-attention" : "";
-    const statusLabel = isCompleted ? "Completado" : project.status === "paused" ? "Pausado" : !project.deadline ? "Falta fecha" : urgencyLabel(urgency);
+    const statusLabel = isCompleted ? "Completado" : project.status === "paused" ? "Pausado"
+      : isBlocked ? "Bloqueado" : urgency === "late" ? "Atención" : !project.deadline ? "Falta fecha" : urgencyLabel(urgency);
     const receivable = projectReceivableValue(project);
     const footerStatus = isCompleted
-      ? (receivable > 0 ? "Cobro pendiente" : "Cuenta cerrada")
-      : relativeDate(project.deadline);
+      ? (!receivableKnown ? "Saldo por verificar" : receivable > 0 ? "Cobro pendiente" : "Sin saldo por cobrar")
+      : relativeDate(project.deadline, today);
     return `<article class="project-card" data-project-key="${escapeHtml(getProjectKey(project))}" data-urgency="${urgency}" data-status="${escapeHtml(project.status)}" tabindex="0" role="button" aria-label="Abrir ${escapeHtml(project.name)}">
       <div class="project-card-head"><div><h3>${escapeHtml(project.name)}</h3>${project.location ? `<p class="location">${escapeHtml(project.location)}</p>` : ""}</div><span class="status-badge">${escapeHtml(statusLabel)}</span></div>
       <p class="project-scope">${escapeHtml(scope)}</p>
-      <div class="project-card-summary"><div><span>Por cobrar</span><strong class="${receivable > 0 ? "is-pending" : ""}">${escapeHtml(formatMoney(receivable))}</strong></div><div><span>Caja</span><strong class="${finance.balance < 0 ? "is-negative" : "is-positive"}">${escapeHtml(formatMoney(finance.balance))}</strong></div></div>
+      ${isCompleted ? "" : followUpCard(project, followUp, today)}
+      <div class="project-card-summary"><div><span>Por cobrar</span><strong class="${receivable > 0 ? "is-pending" : ""}">${escapeHtml(displayPending(receivableKnown ? receivable : null))}</strong></div><div><span>Caja</span><strong class="${finance.balance < 0 ? "is-negative" : "is-positive"}">${escapeHtml(formatMoney(finance.balance))}</strong></div></div>
       <div class="project-card-foot"><span class="deadline ${deadlineClass}"><i data-lucide="${isCompleted ? "wallet-cards" : "clock-3"}"></i>${escapeHtml(footerStatus)}</span><span><b>${progress}%</b> de avance</span></div>
       <div class="progress-track"><span style="width:${progress}%"></span></div>
     </article>`;
@@ -613,43 +643,66 @@
     els.projectHealth.innerHTML = `<div class="project-health-head"><i data-lucide="${critical ? "octagon-alert" : "triangle-alert"}"></i><div><strong>${issues.length} punto${issues.length === 1 ? "" : "s"} por revisar</strong><span>Toca cualquiera para ir directamente a donde se corrige.</span></div></div><ul>${issues.map((issue) => `<li><button type="button" data-action="focus-project-issue" data-issue-code="${escapeHtml(issue.code)}"><span>${escapeHtml(issue.label)}</span><i data-lucide="arrow-down"></i></button></li>`).join("")}</ul>`;
   }
 
-  function filteredProjects() {
-    const query = Engine.normalize(state.search);
+  function searchKey(value) {
+    return Engine.normalize(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function filteredProjects(today = Engine.operationsDay()) {
+    const query = searchKey(state.search);
     return state.projects.filter((project) => {
       const isCompleted = project.status === "completed";
-      const urgency = Engine.urgencyFor(project);
-      const finance = projectFinancialSummary(project);
+      const followUp = Engine.projectFollowUp(project, today);
       const matchesFilter = state.filter === "all"
         || (state.filter === "active" && !isCompleted)
         || (state.filter === "completed" && isCompleted)
         || (state.filter === "receivable" && projectReceivableValue(project) > 0)
-        || (state.filter === "attention" && !isCompleted && projectIssues(project).length > 0);
-      const haystack = Engine.normalize(`${project.name} ${project.scope} ${project.location} ${project.clientName} ${project.responsible} ${project.blocker}`);
+        || (state.filter === "attention" && !isCompleted && (projectIssues(project, today).length > 0 || (followUp.dueIn !== null && followUp.dueIn <= 0)))
+        || (state.filter === "review" && followUp.needsReview);
+      const haystack = searchKey([project.name, project.scope, project.location, project.clientName, project.responsible,
+        project.blocker, followUp.crew, followUp.next?.title].filter(Boolean).join(" "));
       return matchesFilter && (!query || haystack.includes(query));
     });
   }
 
+  function prioritizeProjects(projects, today = Engine.operationsDay()) {
+    return projects.map((project) => {
+      const followUp = Engine.projectFollowUp(project, today);
+      const nextDue = Math.min(followUp.dueIn ?? Infinity, Engine.calendarDaysUntil(project.deadline, today) ?? Infinity);
+      const critical = projectIssues(project, today).some((issue) => issue.severity === "critical");
+      const priority = critical || nextDue < 0 ? 0 : nextDue <= 7 ? 1 : followUp.needsReview ? 2 : 3;
+      const review = followUp.reviewState === "missing" ? "" : followUp.reviewedOn;
+      return { project, priority, nextDue, review };
+    }).sort((a, b) => a.priority - b.priority || a.nextDue - b.nextDue
+      || a.review.localeCompare(b.review) || a.project.name.localeCompare(b.project.name, "es")
+    ).map(({ project }) => project);
+  }
+
   function renderProjects() {
     const empty = `<div class="empty-state"><i data-lucide="ship-wheel"></i><strong>No hay trabajos en esta vista</strong><span>Prueba otro filtro o crea un trabajo nuevo.</span></div>`;
-    const active = state.projects.filter((project) => project.status !== "completed");
+    const today = Engine.operationsDay();
+    const card = (project) => projectCard(project, today);
+    const active = prioritizeProjects(state.projects.filter((project) => project.status !== "completed"), today);
     const completed = state.projects.filter((project) => project.status === "completed").sort((a, b) => {
       const pendingA = projectReceivableValue(a);
       const pendingB = projectReceivableValue(b);
       return pendingB - pendingA;
     });
-    els.dashboardProjects.innerHTML = active.length ? active.slice(0, 4).map(projectCard).join("") : empty;
-    els.dashboardCompleted.innerHTML = completed.length ? completed.slice(0, 3).map(projectCard).join("") : empty;
+    els.dashboardProjects.innerHTML = active.length ? active.slice(0, 4).map(card).join("") : empty;
+    els.dashboardCompleted.innerHTML = completed.length ? completed.slice(0, 3).map(card).join("") : empty;
     els.dashboardCompletedPanel.hidden = !completed.length;
-    const filtered = filteredProjects();
-    const filteredActive = filtered.filter((project) => project.status !== "completed");
-    const filteredCompleted = filtered.filter((project) => project.status === "completed");
-    els.activeProjects.innerHTML = filteredActive.length ? filteredActive.map(projectCard).join("") : empty;
-    els.completedProjects.innerHTML = filteredCompleted.length ? filteredCompleted.map(projectCard).join("") : empty;
-    els.activeProjectSection.hidden = state.filter === "completed" || (state.filter !== "all" && !filteredActive.length);
-    els.completedProjectSection.hidden = state.filter === "active" || state.filter === "attention" || (state.filter !== "all" && !filteredCompleted.length);
+    const filtered = new Set(filteredProjects(today));
+    const filteredActive = active.filter((project) => filtered.has(project));
+    const filteredCompleted = completed.filter((project) => filtered.has(project));
+    els.activeProjects.innerHTML = filteredActive.map(card).join("");
+    els.completedProjects.innerHTML = filteredCompleted.map(card).join("");
+    els.activeProjectSection.hidden = !filteredActive.length;
+    els.completedProjectSection.hidden = !filteredCompleted.length;
+    els.projectFilterEmpty.hidden = filtered.size > 0;
+    els.projectFilterHelp.hidden = state.filter !== "review";
     els.activeProjectCount.textContent = filteredActive.length;
     els.completedProjectCount.textContent = filteredCompleted.length;
     els.navProjectCount.textContent = active.length;
+    els.reviewProjectCount.textContent = active.filter((project) => Engine.projectFollowUp(project, today).needsReview).length;
   }
 
   function agendaItem(reminder) {
@@ -679,14 +732,18 @@
 
   function renderTodayControl() {
     if (!els.todayControl) return;
+    const today = Engine.operationsDay();
     const urgent = [];
     const collections = [];
     const schedule = [];
+    const severityRank = { critical: 0, action: 1, warning: 2 };
+    const bySeverity = (a, b) => (severityRank[a.severity] ?? 3) - (severityRank[b.severity] ?? 3);
 
     state.projects.forEach((project) => {
       const projectKey = getProjectKey(project);
-      projectIssues(project)
+      projectIssues(project, today)
         .filter((issue) => issue.code !== "collection" && !String(issue.code).startsWith("account_collection_"))
+        .sort(bySeverity)
         .slice(0, 2)
         .forEach((issue) => urgent.push({
           title: issue.label,
@@ -718,20 +775,29 @@
           completed: project.status === "completed",
         });
       }
+      const followUp = Engine.projectFollowUp(project, today);
+      const planned = followUp.next?.source === "plan" ? followUp.next : null;
+      if (planned && followUp.dueIn !== null && followUp.dueIn <= 7) {
+        schedule.push({ title: planned.title, meta: `${project.name} · ${relativeDate(planned.dueDate, today)}`,
+          projectKey, issueCode: "follow_up", severity: followUp.dueIn < 0 ? "critical" : followUp.dueIn === 0 ? "warning" : "normal",
+          icon: "calendar-check", dueDate: planned.dueDate });
+      }
+      if (project.status === "completed") return;
       (project.tasks || []).filter((task) => !task.done && task.dueDate).forEach((task) => {
-        const days = Engine.daysUntil(task.dueDate);
+        const days = Engine.calendarDaysUntil(task.dueDate, today);
         if (days === null || days > 7) return;
-        schedule.push({ title: task.title, meta: `${project.name} · ${relativeDate(task.dueDate)}`, projectKey, severity: days < 0 ? "critical" : "normal", icon: "list-checks", dueDate: task.dueDate });
+        if (planned?.dueDate === task.dueDate && Engine.normalize(planned.title) === Engine.normalize(task.title)) return;
+        schedule.push({ title: task.title, meta: `${project.name} · ${relativeDate(task.dueDate, today)}`, projectKey, severity: days < 0 ? "critical" : "normal", icon: "list-checks", dueDate: task.dueDate });
       });
     });
     allReminders(false).forEach((reminder) => {
-      const days = Engine.daysUntil(reminder.dueDate);
+      const days = Engine.calendarDaysUntil(reminder.dueDate, today);
       if (days === null || days > 7) return;
       const isDeadline = reminder.type === "deadline";
-      schedule.push({ title: isDeadline ? reminder.projectName : reminder.title, meta: `${isDeadline ? "Fecha límite" : reminder.projectName} · ${relativeDate(reminder.dueDate)}`, projectKey: reminder.projectKey, severity: days < 0 ? "critical" : isDeadline && days <= 1 ? "warning" : "normal", icon: reminderIcon(reminder.type), dueDate: reminder.dueDate });
+      schedule.push({ title: isDeadline ? reminder.projectName : reminder.title, meta: `${isDeadline ? "Fecha límite" : reminder.projectName} · ${relativeDate(reminder.dueDate, today)}`, projectKey: reminder.projectKey, severity: days < 0 ? "critical" : isDeadline && days <= 1 ? "warning" : "normal", icon: reminderIcon(reminder.type), dueDate: reminder.dueDate });
     });
 
-    const urgentItems = urgent.slice(0, 5);
+    const urgentItems = urgent.sort(bySeverity).slice(0, 5);
     const collectionItems = collections.sort((a, b) => Number(b.completed) - Number(a.completed) || b.amount - a.amount).slice(0, 5);
     const scheduleItems = schedule.sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate))).slice(0, 5);
     els.todayControl.innerHTML = [
@@ -739,7 +805,9 @@
       todayColumn("Cobrar", "DINERO", "wallet-cards", collectionItems, "No hay cobros pendientes"),
       todayColumn("Próximos", "AGENDA", "calendar-clock", scheduleItems, "No hay vencimientos próximos"),
     ].join("");
-    els.todayCount.textContent = urgent.length + collections.length + schedule.length;
+    const visibleCount = urgentItems.length + collectionItems.length + scheduleItems.length;
+    els.todayCount.textContent = visibleCount;
+    els.todayCount.setAttribute("aria-label", `${visibleCount} pendientes visibles`);
   }
 
   function agendaRow(reminder) {
@@ -1107,17 +1175,58 @@
     refreshIcons();
   }
 
+  function selectProjectFilter(filter, resetSearch = false) {
+    state.filter = filter;
+    if (resetSearch) {
+      state.search = "";
+      els.projectSearch.value = "";
+    }
+    els.statusFilters.querySelectorAll("[data-filter]").forEach((item) => {
+      const active = item.dataset.filter === filter;
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    renderProjects();
+    refreshIcons();
+  }
+
   function showView(view) {
     state.currentView = view;
     document.querySelectorAll(".view").forEach((node) => node.classList.toggle("is-active", node.id === `view-${view}`));
     document.querySelectorAll("[data-view]").forEach((node) => node.classList.toggle("is-active", node.dataset.view === view));
-    els.viewTitle.textContent = view === "dashboard" ? "Centro de operaciones" : view === "projects" ? "Trabajos y cobros" : view === "finance" ? "Transacciones" : "Agenda operativa";
+    const titles = { dashboard: "Centro de operaciones", projects: "Trabajos y cobros", finance: "Transacciones", agenda: "Agenda operativa", personnel: "Personal y ARL" };
+    els.viewTitle.textContent = titles[view] || titles.dashboard;
+    els.appShell.classList.toggle("is-personnel", view === "personnel");
+    if (view === "personnel") {
+      if (window.location.hash !== "#personal") window.history.replaceState(null, "", "#personal");
+      if (state.personnel) state.personnel.open();
+      else byId("personnel-status").textContent = "No se pudo cargar el control de ARL. Recarga el portal.";
+    } else {
+      if (window.location.hash === "#personal") window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+      if (state.user && !state.operationsDataStarted) startOperationsData();
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
     refreshIcons();
   }
 
   function findProject(key) {
     return state.projects.find((project) => getProjectKey(project) === key);
+  }
+
+  function renderProjectReviewStatus(pending = false) {
+    const reviewedOn = state.draft?.followUp?.reviewedOn;
+    els.projectReviewStatus.textContent = pending ? "Revisión marcada. Guarda los cambios para registrarla."
+      : reviewedOn ? `Última revisión: ${formatDate(reviewedOn, { year: "numeric" })}` : "Sin revisión registrada";
+  }
+
+  function markProjectReviewed() {
+    if (!state.draft || state.savingProject) return;
+    const today = Engine.operationsDay();
+    const plan = Engine.normalizeFollowUp(state.draft.followUp);
+    if (plan.reviewedOn === today) return;
+    state.draft.followUp = { ...plan, reviewedOn: today };
+    renderProjectReviewStatus(true);
+    els.saveStatus.textContent = "Cambios pendientes de guardar";
   }
 
   function openProject(project) {
@@ -1134,7 +1243,8 @@
     els.drawerSubtitle.textContent = accountMode
       ? `${project.workAccounts.filter((account) => !account.separateWork).length} frentes del trabajo principal · ${project.workAccounts.filter((account) => account.separateWork).length} por aparte`
       : project.status === "completed"
-      ? (finance.pending > 0 ? `Trabajo completado · falta cobrar ${formatMoney(finance.pending)}` : "Trabajo completado y pagado")
+      ? (finance.pending === null ? "Trabajo completado · saldo por verificar"
+        : finance.pending > 0 ? `Trabajo completado · falta cobrar ${formatMoney(finance.pending)}` : "Trabajo completado · sin saldo por cobrar")
       : "Control operativo del trabajo";
     els.projectDocId.value = project.docId || "";
     els.projectStatus.value = state.draft.status;
@@ -1148,6 +1258,10 @@
     els.projectScope.value = state.draft.scope;
     els.projectBlocker.value = state.draft.blocker;
     els.projectNotes.value = state.draft.notes;
+    els.projectNextAction.value = state.draft.followUp.action;
+    els.projectActionDate.value = state.draft.followUp.dueDate;
+    els.projectCrew.value = state.draft.followUp.crew;
+    renderProjectReviewStatus();
     [els.taskForm, els.reminderForm, els.evidenceForm, els.workAccountForm].forEach((form) => form.reset());
     renderDraftLists();
     state.savedDraftSnapshot = projectDraftSnapshot();
@@ -1251,6 +1365,21 @@
     refreshIcons();
   }
 
+  function followUpFromForm() {
+    return Engine.normalizeFollowUp({
+      ...state.draft.followUp,
+      action: els.projectNextAction.value,
+      dueDate: els.projectActionDate.value,
+      crew: els.projectCrew.value,
+    });
+  }
+
+  function withoutFollowUp(snapshot) {
+    const [draft, fields] = JSON.parse(snapshot);
+    const { followUp, ...project } = draft;
+    return JSON.stringify([project, fields.filter(([id]) => !["project-next-action", "project-action-date", "project-crew"].includes(id))]);
+  }
+
   function collectDraftForm() {
     if (!state.draft) return;
     const scope = els.projectScope.value.trim();
@@ -1272,6 +1401,7 @@
       scope,
       blocker: els.projectBlocker.value.trim(),
       notes: els.projectNotes.value.trim(),
+      followUp: followUpFromForm(),
       progress: Engine.taskProgress(state.draft.tasks, state.draft.progress),
     });
   }
@@ -1279,19 +1409,33 @@
   async function saveProject() {
     if (!state.draft || !state.user || state.savingProject) return false;
     if (!byId("project-form").reportValidity()) return false;
+    if (els.projectActionDate.value && !els.projectNextAction.value.trim()) {
+      toast("Escribe la próxima acción antes de ponerle fecha");
+      els.projectNextAction.focus();
+      return false;
+    }
+    const currentSnapshot = projectDraftSnapshot();
+    const onlyFollowUp = Boolean(state.draft.docId && state.savedDraftSnapshot
+      && currentSnapshot !== state.savedDraftSnapshot
+      && withoutFollowUp(currentSnapshot) === withoutFollowUp(state.savedDraftSnapshot));
     const unnamedAccount = (state.draft.workAccounts || []).find((account) => !account.title.trim());
-    if (unnamedAccount) {
+    if (!onlyFollowUp && unnamedAccount) {
       toast("Pon un nombre a cada servicio antes de guardar");
       const card = Array.from(els.workAccountList.querySelectorAll("[data-work-account-id]")).find((item) => item.dataset.workAccountId === unnamedAccount.id);
       if (card) { card.open = true; card.querySelector('[data-account-field="title"]').focus(); }
       return false;
     }
-    collectDraftForm();
-    renderDraftLists();
+    if (onlyFollowUp) state.draft.followUp = followUpFromForm();
+    else {
+      collectDraftForm();
+      renderDraftLists();
+    }
     const savedSnapshot = projectDraftSnapshot();
     const savedProject = JSON.parse(JSON.stringify(state.draft));
     const id = state.draft.docId || `finance-${Engine.slugify(state.draft.financeProjectName || state.draft.name)}`;
-    const payload = {
+    // Revisar una ficha o cambiar su próxima acción no debe sobrescribir
+    // cuentas, tareas u otros datos que ya se actualizaron desde otro equipo.
+    const payload = onlyFollowUp ? { followUp: savedProject.followUp } : {
       name: state.draft.name,
       financeProjectName: state.draft.financeProjectName || state.draft.name,
       status: state.draft.status,
@@ -1309,6 +1453,7 @@
       scope: state.draft.scope,
       blocker: state.draft.blocker,
       notes: state.draft.notes,
+      followUp: state.draft.followUp,
       progress: state.draft.progress,
       tasks: state.draft.tasks,
       workAccounts: state.draft.workAccounts,
@@ -1324,9 +1469,10 @@
     try {
       await state.db.collection("operaciones_proyectos").doc(id).set(payload, { merge: true });
       state.savedDraftSnapshot = savedSnapshot;
+      renderProjectReviewStatus();
       els.saveStatus.textContent = hasPendingProjectEntry() ? "Datos guardados; hay registros por agregar" : hasProjectChanges() ? "Hay nuevos cambios pendientes de guardar" : "Guardado y sincronizado";
       toast("Trabajo actualizado");
-      syncPushSchedules([{ ...savedProject, docId: id }], false).catch((error) => {
+      if (!onlyFollowUp) syncPushSchedules([{ ...savedProject, docId: id }], false).catch((error) => {
         console.warn("No se actualizó la agenda push", error);
         toast("Datos guardados; falta actualizar los avisos. Reintenta desde Alertas.");
       });
@@ -1545,6 +1691,7 @@
       missing_contract: els.projectContractValue,
       missing_scope: els.projectScope,
       missing_checklist: els.taskTitle,
+      follow_up: els.projectNextAction,
       ready_to_close: els.projectStatus,
       late_deadline: els.projectDeadline,
       collection: els.projectNextPayment,
@@ -1580,7 +1727,10 @@
   function installEventHandlers() {
     document.addEventListener("click", (event) => {
       const viewButton = event.target.closest("[data-view]");
-      if (viewButton) showView(viewButton.dataset.view);
+      if (viewButton) {
+        if (viewButton.dataset.projectRouteFilter) selectProjectFilter(viewButton.dataset.projectRouteFilter, true);
+        showView(viewButton.dataset.view);
+      }
 
       const card = event.target.closest(".project-card");
       if (card) openProject(findProject(card.dataset.projectKey));
@@ -1647,8 +1797,9 @@
       const reminderNode = action.closest("[data-reminder-id]");
       const evidenceNode = action.closest("[data-evidence-id]");
       if (action.dataset.action === "open-today-project") {
-        openProject(findProject(action.dataset.projectKey));
-        if (action.dataset.issueCode) setTimeout(() => focusProjectIssue(action.dataset.issueCode), 180);
+        if (openProject(findProject(action.dataset.projectKey)) && action.dataset.issueCode) {
+          setTimeout(() => focusProjectIssue(action.dataset.issueCode), 180);
+        }
       }
       if (action.dataset.action === "focus-project-issue") {
         focusProjectIssue(action.dataset.issueCode);
@@ -1777,9 +1928,9 @@
     els.closeDrawerButton.addEventListener("click", closeProject);
     els.drawerBackdrop.addEventListener("click", closeProject);
     els.saveProjectButton.addEventListener("click", saveProject);
+    els.markProjectReviewed.addEventListener("click", markProjectReviewed);
     els.deleteProjectButton.addEventListener("click", deleteProject);
     els.newProjectButton.addEventListener("click", () => els.newProjectModal.showModal());
-    els.mobileNewProjectButton.addEventListener("click", () => els.newProjectModal.showModal());
     els.newProjectForm.addEventListener("submit", createProject);
     els.financeForm.addEventListener("submit", saveFinanceMovement);
     els.enableWorkAccounts.addEventListener("click", () => {
@@ -1927,11 +2078,7 @@
     });
     els.statusFilters.addEventListener("click", (event) => {
       const button = event.target.closest("[data-filter]");
-      if (!button) return;
-      state.filter = button.dataset.filter;
-      els.statusFilters.querySelectorAll("[data-filter]").forEach((item) => item.classList.toggle("is-active", item === button));
-      renderProjects();
-      refreshIcons();
+      if (button) selectProjectFilter(button.dataset.filter);
     });
     els.notificationButton.addEventListener("click", enableNotifications);
     els.financeSearch.addEventListener("input", () => {
@@ -2017,7 +2164,7 @@
   }
 
   async function authorizedFetch(url, options = {}) {
-    if (!state.user) throw new Error("Inicia sesión para administrar las alertas.");
+    if (!state.user) throw new Error("Inicia sesión para continuar.");
     const token = await state.user.getIdToken();
     return fetch(url, {
       ...options,
@@ -2431,9 +2578,17 @@
     toast(`No se pudieron sincronizar ${source}`);
   }
 
+  function startOperationsData() {
+    state.operationsDataStarted = true;
+    els.loadingScreen.classList.remove("is-hidden");
+    subscribeData();
+  }
+
   function handleAuth(user) {
     clearSubscriptions();
     state.user = user;
+    state.personnel?.reset();
+    state.operationsDataStarted = false;
     state.lastPushDigest = "";
     if (!user) {
       els.loadingScreen.classList.add("is-hidden");
@@ -2441,12 +2596,16 @@
       els.authScreen.classList.remove("is-hidden");
       return;
     }
-    els.loadingScreen.classList.remove("is-hidden");
     els.authScreen.classList.add("is-hidden");
     const email = user.email || "Cuenta CBD";
     els.userName.textContent = email;
     els.userAvatar.textContent = email.slice(0, 2).toUpperCase();
-    subscribeData();
+    if (window.location.hash === "#personal") {
+      // Opening only the personnel register must not start finance imports or project sync.
+      els.loadingScreen.classList.add("is-hidden");
+      els.appShell.classList.remove("is-hidden");
+      showView("personnel");
+    } else startOperationsData();
   }
 
   function cacheElements() {
@@ -2456,11 +2615,13 @@
       logoutButton: byId("logout-button"), userName: byId("user-name"), userAvatar: byId("user-avatar"), syncPill: byId("sync-pill"), notificationButton: byId("notification-button"), newProjectButton: byId("new-project-button"), viewTitle: byId("view-title"), todayLabel: byId("today-label"),
       metricsGrid: byId("metrics-grid"), todayControl: byId("today-control"), todayCount: byId("today-count"), dashboardProjects: byId("dashboard-projects"), dashboardCompleted: byId("dashboard-completed"), dashboardCompletedPanel: byId("dashboard-completed-panel"), dashboardAgenda: byId("dashboard-agenda"), activeProjects: byId("active-projects"), completedProjects: byId("completed-projects"), activeProjectSection: byId("active-project-section"), completedProjectSection: byId("completed-project-section"), activeProjectCount: byId("active-project-count"), completedProjectCount: byId("completed-project-count"), navProjectCount: byId("nav-project-count"), navAlertCount: byId("nav-alert-count"),
       projectSearch: byId("project-search"), statusFilters: byId("status-filters"), agendaSummary: byId("agenda-summary"), agendaTable: byId("agenda-table"), quickReminderButton: byId("quick-reminder-button"),
+      reviewProjectCount: byId("review-project-count"), projectFilterHelp: byId("project-filter-help"), projectFilterEmpty: byId("project-filter-empty"),
       reminderProjectModal: byId("reminder-project-modal"), reminderProjectForm: byId("reminder-project-form"), reminderProjectSelect: byId("reminder-project-select"), closeReminderProject: byId("close-reminder-project"),
       drawerBackdrop: byId("drawer-backdrop"), projectDrawer: byId("project-drawer"), closeDrawerButton: byId("close-drawer-button"), drawerTitle: byId("drawer-title"), drawerSubtitle: byId("drawer-subtitle"), projectDocId: byId("project-doc-id"), projectStatus: byId("project-status"), projectLocation: byId("project-location"), projectResponsible: byId("project-responsible"), projectStart: byId("project-start"), projectDeadline: byId("project-deadline"), projectWarrantyUntil: byId("project-warranty-until"), projectContractValue: byId("project-contract-value"), projectNextPayment: byId("project-next-payment"), usePendingPayment: byId("use-pending-payment"), projectFinanceOverview: byId("project-finance-overview"), projectFinanceDetail: byId("project-finance-detail"), projectFinanceDetailTitle: byId("project-finance-detail-title"), projectFinanceDetailHelp: byId("project-finance-detail-help"), projectFinanceDetailList: byId("project-finance-detail-list"), closeFinanceDetail: byId("close-finance-detail"), projectHealth: byId("project-health"), projectLedger: byId("project-ledger"), projectLedgerCaption: byId("project-ledger-caption"), viewProjectTransactions: byId("view-project-transactions"), projectScope: byId("project-scope"), projectBlocker: byId("project-blocker"), projectNotes: byId("project-notes"),
       workAccounts: byId("work-accounts"), workAccountList: byId("work-account-list"), workAccountForm: byId("work-account-form"), workAccountTitle: byId("work-account-title"), workAccountPending: byId("work-account-pending"), enableWorkAccounts: byId("enable-work-accounts"),
+      projectNextAction: byId("project-next-action"), projectActionDate: byId("project-action-date"), projectCrew: byId("project-crew"), projectReviewStatus: byId("project-review-status"), markProjectReviewed: byId("mark-project-reviewed"),
       drawerProgress: byId("drawer-progress"), drawerProgressBar: byId("drawer-progress-bar"), taskList: byId("task-list"), taskForm: byId("task-form"), taskTitle: byId("task-title"), taskDate: byId("task-date"), taskStage: byId("task-stage"), reminderList: byId("reminder-list"), reminderForm: byId("reminder-form"), reminderType: byId("reminder-type"), reminderTitle: byId("reminder-title"), reminderDate: byId("reminder-date"), reminderAmount: byId("reminder-amount"), reminderAlertDays: byId("reminder-alert-days"), evidenceList: byId("evidence-list"), evidenceForm: byId("evidence-form"), evidenceType: byId("evidence-type"), evidenceTitle: byId("evidence-title"), evidenceUrl: byId("evidence-url"), saveStatus: byId("save-status"), saveProjectButton: byId("save-project-button"), deleteProjectButton: byId("delete-project-button"),
-      newProjectModal: byId("new-project-modal"), newProjectForm: byId("new-project-form"), newContractValue: byId("new-contract-value"), mobileNewProjectButton: byId("mobile-new-project-button"), toast: byId("toast"),
+      newProjectModal: byId("new-project-modal"), newProjectForm: byId("new-project-form"), newContractValue: byId("new-contract-value"), toast: byId("toast"),
       financeMetrics: byId("finance-metrics"), financeCutoff: byId("finance-cutoff"), financeTable: byId("finance-table"), financeShowMore: byId("finance-show-more"), financeSearch: byId("finance-search"), financeTypeFilter: byId("finance-type-filter"), financeProjectFilter: byId("finance-project-filter"), financeFilterSummary: byId("finance-filter-summary"),
       financeModal: byId("finance-modal"), financeForm: byId("finance-form"), financeId: byId("finance-id"), financeType: byId("finance-type"), financeAmount: byId("finance-amount"), financeDate: byId("finance-date"), financeTime: byId("finance-time"), financeCategory: byId("finance-category"), financeProject: byId("finance-project"), financeAccountWrap: byId("finance-account-wrap"), financeAccount: byId("finance-account"), financeDescription: byId("finance-description"), financeModalTitle: byId("finance-modal-title"), financeEditNote: byId("finance-edit-note"), saveFinanceButton: byId("save-finance-button"), deleteFinanceButton: byId("delete-finance-button"),
       rescheduleModal: byId("reschedule-modal"), rescheduleForm: byId("reschedule-form"), rescheduleProjectKey: byId("reschedule-project-key"), rescheduleReminderId: byId("reschedule-reminder-id"), rescheduleTitle: byId("reschedule-title"), rescheduleDate: byId("reschedule-date"), closeRescheduleModal: byId("close-reschedule-modal"), cancelRescheduleModal: byId("cancel-reschedule-modal"),
@@ -2469,6 +2630,7 @@
 
   function init() {
     cacheElements();
+    if (window.CBDOperationsArl && window.CBDOperationsPersonnel) state.personnel = window.CBDOperationsPersonnel.create({ authorizedFetch, refreshIcons });
     installEventHandlers();
     window.addEventListener("online", updateDataSyncStatus);
     window.addEventListener("offline", updateDataSyncStatus);
@@ -2481,7 +2643,7 @@
     refreshIcons();
 
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js?build=operations-v22", { updateViaCache: "none" }).then(updateNotificationButton).catch(() => {}));
+      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js?build=operations-v23", { updateViaCache: "none" }).then(updateNotificationButton).catch(() => {}));
     }
   }
 

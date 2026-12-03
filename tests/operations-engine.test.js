@@ -177,4 +177,38 @@ assert.deepEqual(engine.splitWorkProfit({ paid: 100000, expenses: 300000 }, []),
 });
 assert.deepEqual(antigoneFinance, { paid: 9600000, expenses: 8950000, balance: 650000 }, "el desglose no altera los datos de caja");
 
+// El seguimiento usa el día de Cartagena aunque el dispositivo esté en otra zona.
+assert.equal(engine.operationsDay(new Date("2026-12-04T04:59:00Z")), "2026-12-03");
+assert.equal(engine.operationsDay(new Date("2026-12-04T05:00:00Z")), "2026-12-04");
+assert.equal(engine.calendarDaysUntil("2026-12-04", "2026-12-03"), 1);
+assert.equal(engine.calendarDaysUntil("2026-02-30", "2026-03-01"), null);
+
+const legacyWork = {
+  status: "in_process",
+  updatedAt: "2026-12-03T11:00:00Z",
+  tasks: [
+    { title: "Sin fecha" }, { title: "Comprar insumos", dueDate: "2026-12-07" },
+    { title: "Ya entregado", done: true, dueDate: "2026-12-01" },
+    { title: "Confirmar marino", dueDate: "2026-12-04" },
+  ],
+};
+const inferred = engine.projectFollowUp(legacyWork, "2026-12-03");
+assert.equal(inferred.reviewState, "missing", "actualizar caja no equivale a revisar el trabajo");
+assert.equal(inferred.needsReview, true);
+assert.deepEqual(inferred.next, { title: "Confirmar marino", dueDate: "2026-12-04", source: "task" });
+const plannedWork = {
+  ...legacyWork,
+  followUp: { action: "  Confirmar ingreso  ", dueDate: "2026-12-03", crew: " Equipo A ", reviewedOn: "2026-11-26" },
+};
+const planned = engine.projectFollowUp(plannedWork, "2026-12-03");
+assert.deepEqual(planned.next, { title: "Confirmar ingreso", dueDate: "2026-12-03", source: "plan" });
+assert.equal(planned.dueIn, 0);
+assert.equal(planned.crew, "Equipo A");
+assert.equal(planned.reviewState, "stale");
+assert.equal(engine.projectFollowUp(plannedWork, "2026-12-02").reviewState, "current");
+const finishedFollowUp = engine.projectFollowUp({ ...plannedWork, status: "completed" }, "2026-12-03");
+assert.equal(finishedFollowUp.next, null);
+assert.equal(finishedFollowUp.needsReview, false);
+assert.equal(engine.normalizeFollowUp({ dueDate: "2026-12-03" }).dueDate, "");
+
 console.log("operations-engine: ok");

@@ -23,6 +23,8 @@ const FINANZAS_PATHS = [
   "/operaciones-manifest.json",
   "/css/operaciones.css",
   "/js/operations-engine.js",
+  "/js/operations-arl.js",
+  "/js/operations-personnel.js",
   "/js/operaciones.js",
   "/images/operations-icon.svg",
 ];
@@ -75,6 +77,8 @@ self.addEventListener("fetch", (e) => {
 
   const url = new URL(e.request.url);
   const path = url.pathname;
+  // Protected personnel data is never placed in an offline cache.
+  if (path === "/api/operaciones/personal") return;
 
   // Finanzas: network-first with cache fallback
   if (FINANZAS_PATHS.includes(path)) {

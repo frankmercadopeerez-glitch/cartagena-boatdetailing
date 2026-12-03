@@ -38,6 +38,8 @@ vm.runInContext(source.replace(/  init\(\);\s*\}\)\(\);\s*$/, `
     workAccountTransactions, updateDataSyncStatus, saveFinanceMovement,
     cacheElements, installEventHandlers, defaultProject, workAccountSummary,
     renderProjectFinanceOverview, renderProjectFinanceDetail, workAccountCard,
+    markProjectReviewed, saveProject, filteredProjects, prioritizeProjects,
+    renderProjects, renderTodayControl, projectCard,
   };
 })();`), context);
 const ui = context.testUi;
@@ -285,6 +287,62 @@ async function run() {
   assert.equal(overviewAmount("profit"), 100000, "principal profit remains visible after the final delivery with no forecasts");
   assert.equal(overviewAmount("cash"), 100000);
   assert.doesNotMatch(ui.els.projectFinanceOverview.innerHTML, /data-finance-view="deferredProfit"/);
+
+  // Una revisión operativa de Antigone no debe reenviar saldos ni servicios.
+  const today = engine.operationsDay();
+  const project = ui.defaultProject({ name: "Antigone", docId: "antigone", contractValue: 3000000, scope: "Nevera y estufa",
+    workAccounts: [{ id: "fridge", title: "Nevera", pendingAmount: 250000, profitDeferred: true }],
+  });
+  ui.state.draft = project;
+  const documentWrites = [];
+  ui.state.db = { collection: (collection) => ({ doc: (id) => ({
+    set: async (payload, options) => documentWrites.push({ collection, id, payload, options }),
+  }) }) };
+  node("project-form").elements = [ui.els.projectNextAction, ui.els.projectActionDate, ui.els.projectCrew];
+  ui.els.projectActionDate.value = "";
+  ui.els.projectNextAction.value = "";
+  ui.els.projectCrew.value = "";
+  ui.state.savedDraftSnapshot = ui.projectDraftSnapshot();
+  ui.els.projectActionDate.value = today;
+  assert.equal(await ui.saveProject(), false, "una fecha sin acción no se guarda");
+  assert.equal(documentWrites.length, 0);
+  ui.els.projectNextAction.value = "Confirmar estado de nevera";
+  ui.els.projectCrew.value = "  Equipo Pérez  ";
+  ui.markProjectReviewed();
+  assert.equal(documentWrites.length, 0, "marcar revisión es un borrador hasta guardar");
+  assert.match(ui.els.projectReviewStatus.textContent, /Guarda los cambios/);
+  assert.equal(await ui.saveProject(), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(documentWrites)), [{
+    collection: "operaciones_proyectos", id: "antigone",
+    payload: { followUp: { action: "Confirmar estado de nevera", dueDate: today, crew: "Equipo Pérez", reviewedOn: today } },
+    options: { merge: true },
+  }], "la edición puede convivir con cobros o cuentas guardados por otro equipo");
+  assert.equal(project.contractValue, 3000000);
+  assert.equal(project.workAccounts[0].profitDeferred, true);
+  assert.equal(ui.hasProjectChanges(), false);
+
+  const pending = { ...project, name: "Bloqueado", blocker: "Falta permiso", followUp: { crew: "Buceo", reviewedOn: "" } };
+  const closed = { ...pending, name: "Completado", status: "completed" };
+  ui.state.projects = [project, closed, pending];
+  assert.deepEqual(Array.from(ui.prioritizeProjects([project, pending], today), (record) => record.name), ["Bloqueado", "Antigone"]);
+  ui.state.filter = "review";
+  ui.state.search = "";
+  assert.deepEqual(Array.from(ui.filteredProjects(today), (record) => record.name), ["Bloqueado"]);
+  ui.state.filter = "all";
+  ui.state.search = "perez";
+  assert.deepEqual(Array.from(ui.filteredProjects(today), (record) => record.name), ["Antigone"]);
+  ui.state.filter = "review";
+  ui.renderProjects();
+  assert.equal(ui.els.projectFilterEmpty.hidden, false, "el filtro vacío informa y permite limpiar la búsqueda");
+  assert.match(ui.projectCard(project, today), /Confirmar estado de nevera/);
+  assert.match(ui.projectCard(project, today), /Equipo Pérez/);
+  const unknown = { name: "Trabajo completado sin valor contratado", status: "completed", workAccounts: [], tasks: [] };
+  assert.match(ui.projectCard(unknown, today), /Por definir/);
+  assert.match(ui.projectCard(unknown, today), /Saldo por verificar/);
+  ui.renderTodayControl();
+  assert.match(ui.els.todayControl.innerHTML, /data-issue-code="follow_up"/);
+  assert.match(ui.els.todayControl.innerHTML, /Confirmar estado de nevera/);
+
   console.log("Operations UI regression checks passed");
 }
 

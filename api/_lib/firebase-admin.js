@@ -35,8 +35,8 @@ function getFirestore() {
   return getStorageApp().firestore();
 }
 
-async function requireOperationsUser(req) {
-  const authorization = req.headers.authorization || "";
+async function requireOperationsUser(req, { requireAllowlist = false } = {}) {
+  const authorization = String(req.headers.authorization || "");
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
   if (!token) {
     const error = new Error("Inicia sesión para administrar las alertas.");
@@ -46,6 +46,11 @@ async function requireOperationsUser(req) {
   try {
     const user = await getOperationsAuthApp().auth().verifyIdToken(token);
     const allowedEmail = String(process.env.OPERATIONS_ALLOWED_EMAIL || "").trim().toLowerCase();
+    if (requireAllowlist && !allowedEmail) {
+      const unavailable = new Error("El acceso a personal aún no está configurado.");
+      unavailable.statusCode = 503;
+      throw unavailable;
+    }
     if (allowedEmail && String(user.email || "").toLowerCase() !== allowedEmail) {
       const denied = new Error("Esta cuenta no puede administrar las alertas.");
       denied.statusCode = 403;

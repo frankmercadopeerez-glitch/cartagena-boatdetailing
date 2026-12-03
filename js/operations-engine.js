@@ -120,6 +120,69 @@
     return Math.ceil((target.getTime() - base.getTime()) / 86400000);
   }
 
+  const FOLLOW_UP_REVIEW_DAYS = 7;
+  const operationsDayFormat = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Bogota", year: "numeric", month: "2-digit", day: "2-digit",
+  });
+
+  function calendarDate(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "";
+    const time = Date.parse(`${value}T00:00:00Z`);
+    return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value ? value : "";
+  }
+
+  function operationsDay(now = new Date()) {
+    const parts = Object.fromEntries(operationsDayFormat.formatToParts(now).map(({ type, value }) => [type, value]));
+    return `${parts.year}-${parts.month}-${parts.day}`;
+  }
+
+  function calendarDaysUntil(value, today = operationsDay()) {
+    const date = calendarDate(value);
+    const base = calendarDate(today);
+    if (!date || !base) return null;
+    return (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${base}T00:00:00Z`)) / 86400000;
+  }
+
+  function normalizeFollowUp(followUp) {
+    const source = followUp || {};
+    const text = (value, limit) => typeof value === "string" ? value.trim().slice(0, limit) : "";
+    const action = text(source.action, 160);
+    return {
+      action,
+      dueDate: action ? calendarDate(source.dueDate) : "",
+      crew: text(source.crew, 160),
+      reviewedOn: calendarDate(source.reviewedOn),
+    };
+  }
+
+  function projectFollowUp(project, today = operationsDay()) {
+    const plan = normalizeFollowUp(project && project.followUp);
+    const current = Boolean(project && project.status !== "completed" && project.archived !== true);
+    const reviewOffset = calendarDaysUntil(plan.reviewedOn, today);
+    const reviewState = reviewOffset === null || reviewOffset > 0
+      ? "missing"
+      : reviewOffset <= -FOLLOW_UP_REVIEW_DAYS ? "stale" : "current";
+    let next = current && plan.action ? { title: plan.action, dueDate: plan.dueDate, source: "plan" } : null;
+    if (current && !next) {
+      const tasks = Array.isArray(project.tasks) ? project.tasks : [];
+      tasks.forEach((task) => {
+        const title = typeof (task && task.title) === "string" ? task.title.trim() : "";
+        if (!title || task.done) return;
+        const dueDate = calendarDate(task.dueDate);
+        if (!next || (dueDate && dueDate < (next.dueDate || "9999-99-99"))) {
+          next = { title, dueDate, source: "task" };
+        }
+      });
+    }
+    return {
+      ...plan,
+      next,
+      dueIn: next ? calendarDaysUntil(next.dueDate, today) : null,
+      reviewState,
+      needsReview: current && reviewState !== "current",
+    };
+  }
+
   function taskProgress(tasks, fallback) {
     const list = Array.isArray(tasks) ? tasks : [];
     if (!list.length) return Math.max(0, Math.min(100, Number(fallback) || 0));
@@ -365,6 +428,10 @@
 
   return {
     daysUntil,
+    calendarDaysUntil,
+    operationsDay,
+    normalizeFollowUp,
+    projectFollowUp,
     deriveFinanceProjects,
     isRealProjectName,
     isProjectCloseRecord,
