@@ -1289,6 +1289,11 @@ button.finance-detail-row:hover { border-color: #b9984e; background: #15140f; }
 .personnel-metrics > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 13px 14px; background: #101216; }
 .personnel-metrics span { color: #cad1d9; font-size: .875rem; }
 .personnel-metrics strong { font-size: 1.25rem; }
+.personnel-renewal { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin: 0 22px 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #101216; }
+.personnel-renewal[data-attention="yes"] { border-color: rgba(255,185,94,.52); }
+.personnel-renewal h3 { margin: 0 0 4px; font-size: 1rem; }
+.personnel-renewal p { margin: 3px 0 0; color: #cad1d9; font-size: .875rem; line-height: 1.45; overflow-wrap: anywhere; }
+.personnel-renewal p:last-child { color: var(--text); font-weight: 650; }
 .personnel-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: stretch; gap: 9px; margin: 0 22px; }
 .personnel-toolbar .search-box { min-width: 0; }
 .personnel-toolbar select, .personnel-toolbar .btn { font-size: .875rem; }
@@ -1307,6 +1312,8 @@ button.finance-detail-row:hover { border-color: #b9984e; background: #15140f; }
 .personnel-details dd { margin: 2px 0 0; font-size: .9rem; line-height: 1.45; }
 .personnel-details .personnel-wide { grid-column: 1 / -1; }
 .personnel-future-start { display: block; color: var(--orange); font-size: .8125rem; font-weight: 700; }
+.personnel-plan-label { display: block; color: #adb7c4; font-size: .8125rem; }
+.personnel-plan-label[data-phase="due"], .personnel-plan-label[data-phase="soon"] { color: var(--orange); font-weight: 700; }
 .personnel-card .btn { justify-self: start; align-self: end; }
 .personnel-modal { width: min(620px, calc(100% - 16px)); }
 .personnel-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; min-width: 0; margin: 0; padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: 11px; }
@@ -1315,10 +1322,10 @@ button.finance-detail-row:hover { border-color: #b9984e; background: #15140f; }
 .personnel-field-help { grid-column: 1 / -1; margin: 0; color: #b9c4d0; font-size: .8125rem; line-height: 1.5; }
 .personnel-archive { display: flex; align-items: center; gap: 9px; }
 .personnel-archive input { width: 18px; height: 18px; accent-color: var(--gold); }
-.personnel-metrics[hidden], .personnel-archive[hidden], .personnel-fields > [hidden] { display: none; }
+.personnel-metrics[hidden], .personnel-renewal[hidden], .personnel-archive[hidden], .personnel-fields > [hidden] { display: none; }
 @media (max-width: 650px) {
   .personnel-heading { flex-wrap: wrap; gap: 10px; }
-  .personnel-private, .personnel-metrics, .personnel-toolbar, .personnel-status, .personnel-grid { margin-inline: 13px; }
+  .personnel-private, .personnel-metrics, .personnel-renewal, .personnel-toolbar, .personnel-status, .personnel-grid { margin-inline: 13px; }
   .personnel-metrics > div { flex-direction: column-reverse; padding: 9px; gap: 4px; }
   .personnel-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
   .personnel-toolbar .search-box { grid-column: 1 / -1; }

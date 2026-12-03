@@ -14,12 +14,20 @@
   const statuses = ["pending", "accepted", "observed"];
   const statusLabel = { pending: "Sin confirmar", accepted: "Aceptado por la marina", observed: "La marina pidió un ajuste" };
   const fields = { name: 100, role: 60, arl: 65, marina: 100, responsible: 80 };
-  const dates = ["certificateOn", "coverageOn", "requestOn", "confirmedOn"];
+  const dates = ["certificateOn", "coverageOn", "coverageEndsOn", "requestOn", "confirmedOn"];
   const allowed = new Set([...Object.keys(fields), ...dates, "access", "archived"]);
   const validDay = (value) => {
     if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return false;
     const date = new Date(`${value}T00:00:00Z`);
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  };
+  const invalidCoverageRange = (worker) => Boolean(worker.coverageOn && worker.coverageEndsOn && worker.coverageEndsOn < worker.coverageOn);
+  const shiftDay = (value, days) => {
+    if (!validDay(value)) return "";
+    const date = new Date(`${value}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + days);
+    const result = date.toISOString().slice(0, 10);
+    return validDay(result) ? result : "";
   };
 
   function validate(input, today = day()) {
@@ -40,6 +48,7 @@
       if (typeof value !== "string" || (value && !validDay(value))) return { error: "Revisa las fechas de la ficha." };
       worker[field] = value;
     }
+    if (invalidCoverageRange(worker)) return { error: "El fin de cobertura no puede ser anterior al inicio." };
     worker.access = input.access ?? "pending";
     if (!statuses.includes(worker.access) || (input.archived !== undefined && typeof input.archived !== "boolean")) {
       return { error: "Selecciona un estado válido." };
@@ -59,10 +68,21 @@
     return { worker };
   }
 
+  function renewalPlan(worker, today = day()) {
+    if (worker.archived) return { date: "", source: "", phase: "" };
+    // Internal follow-up dates only; never infer an end of coverage from an issue date.
+    const fromEnd = shiftDay(worker.coverageEndsOn, -7);
+    const fromIssue = shiftDay(worker.certificateOn, 30);
+    const date = worker.requestOn || fromEnd || fromIssue;
+    const source = worker.requestOn ? "manual" : fromEnd ? "coverage" : fromIssue ? "issue" : "";
+    const phase = !date ? "" : date <= today ? "due" : date <= shiftDay(today, 7) ? "soon" : "scheduled";
+    return { date, source, phase };
+  }
+
   function attention(worker, today = day()) {
     if (worker.archived) return { key: "archived", label: "Archivada", rank: 5 };
     if (!worker.certificateOn) return { key: "missing", label: "Falta certificado", rank: 0 };
-    if (worker.requestOn && worker.requestOn <= today) return { key: "due", label: "Pedir actualización", rank: 1 };
+    if (renewalPlan(worker, today).phase === "due") return { key: "due", label: "Pedir actualización", rank: 1 };
     if (worker.access === "observed") return { key: "observed", label: "Marina pidió ajuste", rank: 2 };
     if (worker.access === "accepted") return { key: "confirmed", label: "Aceptado para esa marina", rank: 4 };
     return { key: "pending", label: "Por confirmar en marina", rank: 3 };
@@ -74,5 +94,5 @@
   const needsNewConfirmation = (before, after) => Boolean(before && before.access !== "pending" && supportChanged(before, after));
   const searchKey = (value) => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
-  return { day, validate, attention, certificateChanged, needsNewConfirmation, statusLabel, searchKey };
+  return { day, validate, attention, renewalPlan, invalidCoverageRange, certificateChanged, needsNewConfirmation, statusLabel, searchKey };
 });

@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/css/operaciones.css?v=28" />
+    <link rel="stylesheet" href="/css/operaciones.css?v=29" />
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -164,9 +164,13 @@
               <div><span>Requieren acción</span><strong id="personnel-count-attention">0</strong></div>
               <div><span>Con soporte aceptado</span><strong id="personnel-count-confirmed">0</strong></div>
             </div>
+            <section class="personnel-renewal" id="personnel-renewal" aria-labelledby="personnel-renewal-heading" hidden>
+              <div><h3 id="personnel-renewal-heading">Avisos de actualización</h3><p id="personnel-renewal-count"></p><p id="personnel-renewal-next"></p></div>
+              <button class="btn btn-secondary" id="personnel-renewal-show" type="button">Ver avisos por fecha</button>
+            </section>
             <div class="personnel-toolbar">
               <div class="search-box"><i data-lucide="search"></i><input id="personnel-search" type="search" autocomplete="off" aria-label="Buscar trabajador, ARL, oficio o marina" placeholder="Buscar trabajador, ARL, oficio o marina" /></div>
-              <select id="personnel-filter" aria-label="Filtrar personal"><option value="active">Personal activo</option><option value="attention">Requieren acción</option><option value="archived">Archivados</option></select>
+              <select id="personnel-filter" aria-label="Filtrar personal"><option value="active">Personal activo</option><option value="attention">Requieren acción</option><option value="renewal">Avisos por fecha</option><option value="archived">Archivados</option></select>
               <button class="btn btn-secondary" id="personnel-refresh" type="button"><i data-lucide="refresh-cw"></i>Actualizar lista</button>
             </div>
             <p id="personnel-status" class="personnel-status" role="status" aria-live="polite"></p>
@@ -362,9 +366,11 @@
           <label>ARL<input name="arl" maxlength="65" placeholder="Ej. SURA o AXA Colpatria" /></label>
           <label>Fecha de emisión<input name="certificateOn" type="date" /></label>
           <label>Inicio de cobertura<input name="coverageOn" type="date" aria-describedby="personnel-coverage-help" /></label>
-          <label>Pedir actualización el<input name="requestOn" type="date" /></label>
+          <label>Fin de cobertura<input name="coverageEndsOn" type="date" aria-describedby="personnel-coverage-help" /></label>
+          <p class="personnel-field-help" id="personnel-coverage-help">Copia las fechas del certificado. Si no indica el inicio o el fin, déjalo en blanco.</p>
+          <label>Pedir actualización el<input name="requestOn" type="date" aria-describedby="personnel-renewal-help" /></label>
           <label>Responsable de solicitarla<input name="responsible" maxlength="80" /></label>
-          <p class="personnel-field-help" id="personnel-coverage-help">Copia el inicio de cobertura tal como figura en el certificado, aunque sea posterior a la emisión. La fecha de actualización solo es un pendiente interno.</p>
+          <p class="personnel-field-help" id="personnel-renewal-help">Si no eliges una fecha, el portal propone pedirlo 7 días antes del fin indicado o, si no hay fin, 30 días después de la emisión. Es un aviso interno, no una fecha de vencimiento.</p>
         </fieldset>
         <fieldset class="personnel-fields"><legend>Confirmación de la marina</legend>
           <label>Marina o sitio<input name="marina" maxlength="100" /></label>
@@ -380,8 +386,8 @@
     </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="/js/operations-arl.js?v=2"></script>
-    <script src="/js/operations-personnel.js?v=2"></script>
+    <script src="/js/operations-arl.js?v=3"></script>
+    <script src="/js/operations-personnel.js?v=3"></script>
     <script src="/js/operaciones.js?v=38"></script>
   </body>
 </html>

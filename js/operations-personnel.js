@@ -2,24 +2,28 @@
   "use strict";
 
   const Arl = root.CBDOperationsArl;
-  const readFields = ["name", "role", "arl", "certificateOn", "coverageOn", "requestOn", "responsible", "marina", "access", "confirmedOn"];
+  const readFields = ["name", "role", "arl", "certificateOn", "coverageOn", "coverageEndsOn", "requestOn", "responsible", "marina", "access", "confirmedOn"];
   const endpoint = "/api/operaciones/personal";
+  const renewalSource = { manual: "Fecha elegida", coverage: "7 días antes del fin indicado", issue: "30 días desde la emisión" };
   const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   const displayDate = (value) => value ? String(value).split("-").reverse().join("/") : "Sin registrar";
 
-  function card(worker, today) {
+  function card(worker, today, plan) {
     const badge = Arl.attention(worker, today);
-    const update = [worker.requestOn ? displayDate(worker.requestOn) : "Sin fecha", worker.responsible].filter(Boolean).join(" · ");
+    const update = [plan.date ? displayDate(plan.date) : "Sin fecha", worker.responsible].filter(Boolean).join(" · ");
+    const planLabel = plan.date ? [plan.phase === "due" ? "Pedir ahora" : plan.phase === "soon" ? "En los próximos 7 días" : "", renewalSource[plan.source]].filter(Boolean).join(" · ") : "";
     const access = [worker.marina || "Sin definir", Arl.statusLabel[worker.access], worker.confirmedOn && displayDate(worker.confirmedOn)].filter(Boolean).join(" · ");
     const futureStart = worker.coverageOn > today ? '<small class="personnel-future-start">Inicio programado</small>' : "";
+    const pastEnd = worker.coverageEndsOn && worker.coverageEndsOn < today ? '<small class="personnel-future-start">Pasó el fin indicado</small>' : "";
     return `<article class="personnel-card">
       <div class="personnel-card-header"><div><h3>${escape(worker.name)}</h3>${worker.role ? `<p class="personnel-role">${escape(worker.role)}</p>` : ""}</div><span class="personnel-badge" data-status="${badge.key}">${badge.label}</span></div>
       <dl class="personnel-details">
-        <div class="personnel-wide"><dt>ARL</dt><dd>${escape(worker.arl || "Sin registrar")}</dd></div>
+        <div><dt>ARL</dt><dd>${escape(worker.arl || "Sin registrar")}</dd></div>
         <div><dt>Emisión del certificado</dt><dd>${escape(displayDate(worker.certificateOn))}</dd></div>
         <div class="personnel-coverage"><dt>Inicio de cobertura</dt><dd>${escape(displayDate(worker.coverageOn))}${futureStart}</dd></div>
+        <div><dt>Fin de cobertura</dt><dd>${escape(worker.coverageEndsOn ? displayDate(worker.coverageEndsOn) : "No indicado")}${pastEnd}</dd></div>
         <div class="personnel-wide"><dt>Marina y resultado</dt><dd>${escape(access)}</dd></div>
-        <div class="personnel-wide"><dt>Próxima actualización</dt><dd>${escape(update)}</dd></div>
+        <div class="personnel-wide"><dt>Pedir certificado actualizado</dt><dd>${escape(update)}${planLabel ? `<small class="personnel-plan-label" data-phase="${plan.phase}">${escape(planLabel)}</small>` : ""}</dd></div>
       </dl>
       <button class="btn btn-secondary" type="button" data-edit-worker="${escape(worker.id)}" aria-label="Editar ficha de ${escape(worker.name)}">Editar ficha</button>
     </article>`;
@@ -31,6 +35,7 @@
     const form = el("form");
     const dialog = el("dialog");
     const input = (name) => form.elements.namedItem(name);
+    const availableFields = readFields.filter((name) => input(name));
     let workers = [];
     let phase = "idle";
     let editing = null;
@@ -39,8 +44,23 @@
     let errorMessage = "";
     let notice = "";
 
-    const formData = () => ({ ...Object.fromEntries(readFields.map((name) => [name, input(name).value])), archived: input("archived").checked });
+    const formData = () => ({ ...Object.fromEntries(availableFields.map((name) => [name, input(name).value])), archived: input("archived").checked });
     const setFormError = (message) => { el("form-error").textContent = message; };
+
+    function renderRenewalSummary(ordered) {
+      const reminder = el("renewal");
+      if (!reminder) return;
+      const soon = ordered.filter(({ plan }) => plan.phase === "soon").length;
+      const due = ordered.filter(({ plan }) => plan.phase === "due").length;
+      reminder.dataset.attention = due + soon > 0 ? "yes" : "no";
+      reminder.hidden = !ordered.length;
+      el("renewal-count").textContent = ordered.length ? `${due} para pedir ahora · ${soon} en los próximos 7 días` : "";
+      const firstDate = ordered[0]?.plan.date;
+      const first = ordered.filter(({ plan }) => plan.date === firstDate);
+      const names = first.slice(0, 2).map(({ worker }) => worker.name).join(" y ");
+      const remaining = first.length > 2 ? ` y ${first.length - 2} más` : "";
+      el("renewal-next").textContent = firstDate ? `${due ? "Primer aviso pendiente" : "Próximo pedido"}: ${displayDate(firstDate)} · ${names}${remaining}` : "";
+    }
 
     function render() {
       const ready = phase === "ready";
@@ -52,11 +72,15 @@
       status.classList.toggle("is-error", phase === "error");
       if (!ready) {
         el("list").replaceChildren();
+        renderRenewalSummary([]);
         status.textContent = phase === "loading" ? "Cargando las fichas de ARL…" : errorMessage;
         return;
       }
       const today = Arl.day();
       const active = workers.filter((worker) => !worker.archived);
+      const byDate = (a, b) => a.plan.date.localeCompare(b.plan.date) || a.worker.name.localeCompare(b.worker.name, "es");
+      const plans = new Map(workers.map((worker) => [worker.id, Arl.renewalPlan(worker, today)]));
+      renderRenewalSummary(active.map((worker) => ({ worker, plan: plans.get(worker.id) })).filter(({ plan }) => plan.date).sort(byDate));
       const confirmed = active.filter((worker) => Arl.attention(worker, today).key === "confirmed").length;
       el("count-active").textContent = active.length;
       el("count-attention").textContent = active.length - confirmed;
@@ -67,15 +91,16 @@
         .filter((worker) => {
           if (filter === "archived" ? !worker.archived : worker.archived) return false;
           if (filter === "attention" && Arl.attention(worker, today).key === "confirmed") return false;
+          if (filter === "renewal" && !plans.get(worker.id).date) return false;
           return Arl.searchKey([worker.name, worker.role, worker.arl, worker.marina, worker.responsible].join(" ")).includes(query);
         })
-        .sort((a, b) => Arl.attention(a, today).rank - Arl.attention(b, today).rank
-          || String(a.requestOn || "9999").localeCompare(String(b.requestOn || "9999"))
+        .sort((a, b) => (filter === "renewal" ? 0 : Arl.attention(a, today).rank - Arl.attention(b, today).rank)
+          || (plans.get(a.id).date || "9999").localeCompare(plans.get(b.id).date || "9999")
           || a.name.localeCompare(b.name, "es"));
       status.textContent = notice || (results.length ? `${results.length} ${results.length === 1 ? "ficha visible" : "fichas visibles"}`
         : !query && !workers.length ? "Todavía no hay fichas. Agrega un trabajador para empezar."
         : "No hay fichas con este filtro.");
-      el("list").innerHTML = results.map((worker) => card(worker, today)).join("");
+      el("list").innerHTML = results.map((worker) => card(worker, today, plans.get(worker.id))).join("");
     }
 
     async function request(options = {}) {
@@ -130,7 +155,7 @@
       editing = worker;
       el("dialog-title").textContent = worker ? "Editar ficha de ARL" : "Agregar trabajador";
       form.reset();
-      if (worker) readFields.forEach((field) => { input(field).value = worker[field] ?? (field === "access" ? "pending" : ""); });
+      if (worker) availableFields.forEach((field) => { input(field).value = worker[field] ?? (field === "access" ? "pending" : ""); });
       input("archived").checked = worker?.archived || false;
       el("archive-wrap").hidden = !worker;
       input("certificateOn").max = input("confirmedOn").max = Arl.day();
@@ -142,7 +167,7 @@
     }
 
     function setSaving(busy) {
-      [...readFields, "archived"].forEach((field) => { input(field).disabled = busy; });
+      [...availableFields, "archived"].forEach((field) => { input(field).disabled = busy; });
       ["close", "cancel", "save"].forEach((button) => { el(button).disabled = busy; });
       el("save").textContent = busy ? "Guardando…" : "Guardar ficha";
       if (!busy) toggleConfirmation();
@@ -198,6 +223,13 @@
     el("refresh").addEventListener("click", refresh);
     el("search").addEventListener("input", () => { notice = ""; render(); });
     el("filter").addEventListener("change", () => { notice = ""; render(); });
+    el("renewal-show")?.addEventListener("click", () => {
+      el("filter").value = "renewal";
+      el("search").value = "";
+      notice = "";
+      render();
+      el("filter").focus();
+    });
     el("list").addEventListener("click", (event) => {
       const trigger = event.target.closest("[data-edit-worker]");
       if (trigger) openDialog(workers.find((worker) => worker.id === trigger.dataset.editWorker));
@@ -213,8 +245,11 @@
     input("access").addEventListener("change", toggleConfirmation);
     ["arl", "certificateOn", "marina"].forEach((field) => {
       function clearConfirmation() {
-        if (field !== "marina" && editing && Arl.certificateChanged(editing, formData()) && input("coverageOn").value === editing.coverageOn) {
-          input("coverageOn").value = "";
+        if (field !== "marina" && editing && Arl.certificateChanged(editing, formData())) {
+          ["coverageOn", "coverageEndsOn"].forEach((name) => {
+            const field = input(name);
+            if (field && field.value === editing[name]) field.value = "";
+          });
         }
         input("access").value = "pending";
         toggleConfirmation();

@@ -1,7 +1,7 @@
 "use strict";
 
 const { createHash, createCipheriv, createDecipheriv, randomBytes, randomUUID } = require("node:crypto");
-const { certificateChanged, needsNewConfirmation } = require("../../js/operations-arl");
+const { certificateChanged, invalidCoverageRange, needsNewConfirmation } = require("../../js/operations-arl");
 
 function readKey(value) {
   if (typeof value !== "string" || !/^[\w-]{43}$/.test(value)) throw new Error("operations-arl-key-unavailable");
@@ -48,17 +48,21 @@ function createPersonnelStore(firestore, uid, key) {
       await ref.create(seal(record, ref.id));
       return { ...record, id: ref.id };
     },
-    async update(id, revision, worker, { coverageProvided = true } = {}) {
+    async update(id, revision, worker, { coverageProvided = true, coverageEndProvided = true } = {}) {
       const ref = records.doc(id);
       return firestore.runTransaction(async (transaction) => {
         const snapshot = await transaction.get(ref);
         if (!snapshot.exists) return null;
         const previous = unseal(snapshot);
         if (previous.revision !== revision) return null;
-        // A tab opened before this field existed must not erase it when editing that same certificate.
-        const draft = !coverageProvided && !certificateChanged(previous, worker)
-          ? { ...worker, coverageOn: previous.coverageOn || "" }
-          : worker;
+        // Tabs opened before a field existed must not erase it while editing the same certificate.
+        const sameCertificate = !certificateChanged(previous, worker);
+        const draft = {
+          ...worker,
+          ...(!coverageProvided && sameCertificate ? { coverageOn: previous.coverageOn || "" } : {}),
+          ...(!coverageEndProvided && sameCertificate ? { coverageEndsOn: previous.coverageEndsOn || "" } : {}),
+        };
+        if (invalidCoverageRange(draft)) return null;
         const record = nextRecord(needsNewConfirmation(previous, draft) ? { ...draft, access: "pending", confirmedOn: "" } : draft);
         transaction.set(ref, seal(record, id));
         return { ...record, id };

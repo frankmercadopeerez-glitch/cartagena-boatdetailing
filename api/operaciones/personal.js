@@ -34,7 +34,10 @@ function createHandler({ authorize, firestore, getKey, report = console.error })
       const { worker, error } = Arl.validate(body.worker);
       if (error) return res.status(400).json({ error });
       const saved = id
-        ? await registry.update(id, revision, worker, { coverageProvided: Object.hasOwn(body.worker, "coverageOn") })
+        ? await registry.update(id, revision, worker, {
+          coverageProvided: Object.hasOwn(body.worker, "coverageOn"),
+          coverageEndProvided: Object.hasOwn(body.worker, "coverageEndsOn"),
+        })
         : await registry.create(worker);
       if (!saved) return res.status(409).json({ error: "La ficha cambió en otro dispositivo. Cancela, actualiza la lista y vuelve a editarla." });
       return res.status(id ? 200 : 201).json({ worker: saved });
