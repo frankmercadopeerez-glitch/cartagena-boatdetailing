@@ -11,7 +11,7 @@
   <!-- Página Principal -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -49,7 +49,7 @@
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1013,5 +1013,11 @@
     <loc>https://www.colombiaboatdetailing.com/blog/medir-plataforma-popa-piso-eva/</loc>
     <lastmod>2026-11-22</lastmod>
     <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/haya-foam-deck/despues-01-960.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.colombiaboatdetailing.com/blog/como-limpiar-defensas-bote/</loc>
+    <lastmod>2026-12-06</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/lavado-profundo/3999.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/lavado-profundo/4213.webp</image:loc></image:image>
   </url>
 </urlset>
