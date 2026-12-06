@@ -2,28 +2,6 @@
 <html lang="es-CO" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <!-- Google Analytics - lazy loaded for better performance -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      (function(){
-        function loadGA(){
-          if(window._gaLoaded)return;
-          window._gaLoaded=true;
-          var s=document.createElement('script');
-          s.async=true;
-          s.src='https://www.googletagmanager.com/gtag/js?id=G-01GC6QM018';
-          document.head.appendChild(s);
-          gtag('js',new Date());
-          gtag('config','G-01GC6QM018');
-        }
-        if(document.readyState==='complete'){setTimeout(loadGA,2000);}
-        else{window.addEventListener('load',function(){setTimeout(loadGA,2000);});}
-        ['click','touchstart','scroll','keydown'].forEach(function(e){
-          document.addEventListener(e,loadGA,{once:true,passive:true});
-        });
-      })();
-    </script>
     <link rel="icon" href="/favicon.ico?v=20260812" sizes="any" />
     <link rel="icon" href="/favicon.svg?v=20260812" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/images/icon-192.png?v=20260812" />
@@ -282,8 +260,9 @@
         font-size: 0.8rem;
       }
     </style>
-      <link rel="stylesheet" href="css/site-polish.css?v=20261124-olas-blog" />
-  <link rel="stylesheet" href="/css/public-controls.css?v=20261124-acciones">
+      <link rel="stylesheet" href="css/site-polish.css?v=20261206-cotizacion" />
+  <link rel="stylesheet" href="/css/public-controls.css?v=20261206-cotizacion">
+<link rel="stylesheet" href="/css/service-journey.css">
 </head>
   <body
     class="bg-navy-900 text-slate-800 antialiased selection:bg-gold-400 selection:text-navy-900"
@@ -512,14 +491,7 @@
           >
             Ver Precios <i class="ph ph-arrow-down ml-2" aria-hidden="true"></i>
           </a>
-          <a
-            href="https://wa.me/573044301112?text=Hola%2C%20quiero%20cotizar%20pintura%20antifouling%20para%20mi%20embarcaci%C3%B3n"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="cbd-button cbd-button--gold inline-flex items-center border border-white/30 text-white px-8 py-4 rounded-sm font-semibold text-sm hover:bg-white/10 transition"
-          >
-            Cotizar Ahora
-          </a>
+          <a class="cbd-button cbd-button--gold" href="/cotizar.html?service=bottom-paint#cotizar-form">Cotizar el antifouling</a>
         </div>
         <!-- Stats -->
         <div class="grid grid-cols-3 gap-6 mt-14 max-w-lg">
@@ -1352,14 +1324,10 @@
           convenga.
         </p>
         <div class="flex flex-wrap justify-center gap-4">
-          <a
-            href="https://wa.me/573044301112?text=Hola%2C%20quiero%20cotizar%20pintura%20antifouling%20para%20mi%20embarcaci%C3%B3n"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="cbd-button cbd-button--gold inline-block bg-gold-400 text-navy-900 px-10 py-4 rounded-sm font-bold text-sm tracking-widest uppercase hover:bg-gold-400 transition shadow-[0_0_24px_rgba(212,175,55,0.4)]"
-          >
-            Cotizar por WhatsApp
-          </a>
+          <div class="journey-actions">
+            <a class="cbd-button cbd-button--gold" href="/cotizar.html?service=bottom-paint#cotizar-form">Cotizar el antifouling</a>
+            <a class="cbd-button cbd-button--light" href="https://wa.me/573044301112?text=Hola%2C%20quiero%20cotizar%20pintura%20antifouling%20para%20mi%20embarcaci%C3%B3n" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
+          </div>
           <a
             href="blog/antifouling-embarcaciones-mar-cartagena/"
             class="cbd-button cbd-button--light inline-block border border-white/30 text-white px-10 py-4 rounded-sm font-semibold text-sm hover:bg-white/10 transition"
@@ -1484,6 +1452,6 @@
     <script defer src="/js/mobile-ui.js?v=20261124-olas-blog"></script>
     <script defer src="js/main.js?v=20261124-acciones"></script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script defer src="/js/meta-pixel.js?v=20260824-1"></script>
+    <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>
   </body>
 </html>

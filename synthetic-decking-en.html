@@ -2,35 +2,6 @@
 <html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <!-- Google Analytics - lazy loaded for better performance -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      (function () {
-        function loadGA() {
-          if (window._gaLoaded) return;
-          window._gaLoaded = true;
-          var s = document.createElement("script");
-          s.async = true;
-          s.src = "https://www.googletagmanager.com/gtag/js?id=G-01GC6QM018";
-          document.head.appendChild(s);
-          gtag("js", new Date());
-          gtag("config", "G-01GC6QM018");
-        }
-        if (document.readyState === "complete") {
-          setTimeout(loadGA, 2000);
-        } else {
-          window.addEventListener("load", function () {
-            setTimeout(loadGA, 2000);
-          });
-        }
-        ["click", "touchstart", "scroll", "keydown"].forEach(function (e) {
-          document.addEventListener(e, loadGA, { once: true, passive: true });
-        });
-      })();
-    </script>
     <link rel="icon" href="/favicon.ico?v=20260813-2" sizes="any" />
     <link rel="icon" href="/favicon.svg?v=20260813-2" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/images/icon-192.png?v=20260813-2" />
@@ -888,7 +859,7 @@
       "
     />
     <noscript><link rel="stylesheet" href="css/styles.css?v=20261124-olas-blog" /></noscript>
-    <link rel="stylesheet" href="css/site-polish.css?v=20261124-olas-blog" />
+    <link rel="stylesheet" href="css/site-polish.css?v=20261206-cotizacion" />
     <style>
       .glass-nav {
         background: #0a192f;
@@ -923,7 +894,8 @@
         font-size: 0.8rem;
       }
     </style>
-    <link rel="stylesheet" href="/css/public-controls.css?v=20261124-acciones">
+    <link rel="stylesheet" href="/css/public-controls.css?v=20261206-cotizacion">
+<link rel="stylesheet" href="/css/service-journey.css">
 </head>
   <body
     class="bg-navy-900 text-slate-800 antialiased selection:bg-gold-400 selection:text-navy-900"
@@ -1214,19 +1186,12 @@
             your vessel, with final scope confirmed after an onboard survey.
           </p>
           <div class="flex flex-wrap gap-4 justify-center">
+            <a class="cbd-button cbd-button--gold" href="/cotizar.html?service=cubierta-sintetica&amp;lang=en#cotizar-form">Get an EVA decking quote</a>
             <a
-              href="https://wa.me/573044301112?text=Hello%2C%20I%20would%20like%20a%20quote%20for%20EVA%20foam%20decking%20for%20my%20boat"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="cbd-button cbd-button--gold inline-flex items-center bg-gold-400 text-navy-900 px-8 py-4 rounded-sm font-semibold hover:bg-gold-400 transition"
-            >
-              Quote on WhatsApp <i class="ph-fill ph-whatsapp-logo ml-2"></i>
-            </a>
-            <a
-              href="#ventajas"
+              href="#caso-haya"
               class="cbd-button cbd-button--light inline-flex items-center border border-white/30 text-white px-8 py-4 rounded-sm font-light hover:border-gold-400 hover:text-gold-400 transition"
             >
-              See the Benefits <i class="ph ph-arrow-down ml-2"></i>
+              See the HAYA project <i class="ph ph-arrow-down ml-2"></i>
             </a>
           </div>
         </div>
@@ -1302,22 +1267,24 @@
           </div>
           <!-- Premium image with animations -->
           <div class="space-y-4">
-            <div
-              class="img-zoom img-shine img-frame rounded-sm overflow-hidden fade-in"
-              style="height: 280px"
-            >
-              <img
-                sizes="(max-width: 767px) 100vw, 720px"
-                srcset="images/casos-reales/haya-foam-deck/antes-560.webp 560w, images/casos-reales/haya-foam-deck/antes-960.webp 720w"
-                src="images/casos-reales/haya-foam-deck/antes-960.webp"
-                alt="Stern platform of HAYA before the EVA decking was fitted"
-                class="w-full h-full object-cover"
-                width="720"
-                height="1280"
-                loading="lazy"
-              />
+            <div id="caso-haya" class="journey-work">
+              <h3>HAYA’s swim platform before and after</h3>
+              <p>At Club Náutico de Cartagena, we fitted custom EVA decking to this yacht’s swim platform. Both photos show the same area before and after installation.</p>
+              <div class="journey-photos">
+                <figure>
+                  <img src="/images/casos-reales/haya-foam-deck/antes-comparativa-192.webp" srcset="/images/casos-reales/haya-foam-deck/antes-comparativa-192.webp 192w, /images/casos-reales/haya-foam-deck/antes-comparativa-360.webp 360w" sizes="(max-width: 767px) calc(50vw - 36px), (max-width: 1023px) 21vw, 195px" width="192" height="341" alt="HAYA’s swim platform with its original surface" loading="lazy" decoding="async">
+                  <figcaption>Before installation</figcaption>
+                </figure>
+                <figure>
+                  <img src="/images/casos-reales/haya-foam-deck/despues-comparativa-240.webp" srcset="/images/casos-reales/haya-foam-deck/despues-comparativa-240.webp 240w, /images/casos-reales/haya-foam-deck/despues-comparativa-440.webp 440w" sizes="(max-width: 767px) calc(50vw - 36px), (max-width: 1023px) 21vw, 195px" width="240" height="320" alt="HAYA’s swim platform with the fitted EVA panels" loading="lazy" decoding="async">
+                  <figcaption>After installation</figcaption>
+                </figure>
+              </div>
+              <div class="journey-actions">
+                <a class="cbd-button cbd-button--gold" href="/cotizar.html?service=cubierta-sintetica&amp;lang=en&amp;case=haya-foam-deck#cotizar-form" data-quote-case="haya-foam-deck">Get an EVA decking quote</a>
+                <a class="journey-case-link" href="/case-studies.html#haya-foam-deck">See the full case study</a>
+              </div>
             </div>
-            <p class="text-xs text-slate-600">HAYA before installation. The bare platform shows where the EVA panels will fit.</p>
             <div class="grid grid-cols-2 gap-3">
               <div class="cbd-card bg-navy-900 text-white rounded-sm p-4 text-center">
                 <div class="text-3xl font-black text-gold-400 mb-1">EVA</div>
@@ -2021,15 +1988,10 @@
         <p class="text-slate-300 font-light text-lg mb-8 max-w-xl mx-auto">
           Improve comfort, grip and appearance with a custom-fit marine deck.
         </p>
-        <a
-          href="https://wa.me/573044301112?text=Hello%2C%20I%20would%20like%20a%20quote%20for%20EVA%20foam%20decking%20for%20my%20boat"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="cbd-button cbd-button--gold inline-flex items-center bg-gold-400 text-navy-900 px-10 py-5 rounded-sm font-bold text-sm uppercase tracking-widest hover:bg-gold-500 transition transform hover:scale-105 shadow-[0_0_30px_rgba(212,175,55,0.3)]"
-        >
-          <i class="ph ph-whatsapp-logo text-xl mr-3"></i>
-          Quote on WhatsApp
-        </a>
+        <div class="journey-actions">
+          <a class="cbd-button cbd-button--gold" href="/cotizar.html?service=cubierta-sintetica&amp;lang=en#cotizar-form">Get an EVA decking quote</a>
+          <a class="cbd-button cbd-button--light" href="https://wa.me/573044301112?text=Hello%2C%20I%20would%20like%20a%20quote%20for%20EVA%20foam%20decking%20for%20my%20boat" target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
+        </div>
         <p class="text-slate-400 text-sm mt-4">
           Prefer natural teak?
           <a href="cubierta-teka.html" class="cbd-action-link text-gold-400"
@@ -2160,6 +2122,6 @@
     <script defer src="/js/mobile-ui.js?v=20261124-olas-blog"></script>
     <script defer src="js/main.js?v=20261124-acciones"></script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script defer src="/js/meta-pixel.js?v=20260824-1"></script>
+    <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>
   </body>
 </html>

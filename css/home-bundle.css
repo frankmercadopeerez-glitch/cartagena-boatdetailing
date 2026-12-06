@@ -920,18 +920,6 @@ textarea:focus-visible,
   transform: scale(1.025);
 }
 
-.home-case-badge {
-  position: absolute;
-  top: 0.9rem;
-  left: 0.9rem;
-  padding: 0.45rem 0.7rem;
-  background: rgba(0, 31, 63, 0.92);
-  color: #fff;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
 
 .home-case-gallery-controls {
   border-radius: var(--cbd-corner-radius);

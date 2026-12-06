@@ -2,35 +2,6 @@
 <html lang="es-CO" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <!-- Google Analytics - lazy loaded for better performance -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      (function () {
-        function loadGA() {
-          if (window._gaLoaded) return;
-          window._gaLoaded = true;
-          var s = document.createElement("script");
-          s.async = true;
-          s.src = "https://www.googletagmanager.com/gtag/js?id=G-01GC6QM018";
-          document.head.appendChild(s);
-          gtag("js", new Date());
-          gtag("config", "G-01GC6QM018");
-        }
-        if (document.readyState === "complete") {
-          setTimeout(loadGA, 2000);
-        } else {
-          window.addEventListener("load", function () {
-            setTimeout(loadGA, 2000);
-          });
-        }
-        ["click", "touchstart", "scroll", "keydown"].forEach(function (e) {
-          document.addEventListener(e, loadGA, { once: true, passive: true });
-        });
-      })();
-    </script>
     <link rel="icon" href="/favicon.ico?v=20260812" sizes="any" />
     <link rel="icon" href="/favicon.svg?v=20260812" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/images/icon-192.png?v=20260812" />
@@ -827,8 +798,9 @@
         font-size: 0.8rem;
       }
     </style>
-      <link rel="stylesheet" href="css/site-polish.css?v=20261124-olas-blog" />
-  <link rel="stylesheet" href="/css/public-controls.css?v=20261124-acciones">
+      <link rel="stylesheet" href="css/site-polish.css?v=20261206-cotizacion" />
+  <link rel="stylesheet" href="/css/public-controls.css?v=20261206-cotizacion">
+<link rel="stylesheet" href="/css/service-journey.css">
 </head>
   <body
     class="bg-navy-900 text-slate-800 antialiased selection:bg-gold-400 selection:text-navy-900"
@@ -1108,14 +1080,7 @@
             epóxico anticorrosivo y acabado marino seleccionados según el
             material, el estado y el uso del equipo.
           </p>
-          <a
-            href="https://wa.me/573044301112?text=Hola%2C%20quiero%20cotizar%20la%20pintura%20de%20un%20motor%20marino"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="cbd-button cbd-button--gold inline-flex items-center bg-gold-400 text-navy-900 px-8 py-4 rounded-sm font-semibold hover:bg-gold-400 transition"
-          >
-            Cotizar por WhatsApp <i class="ph ph-whatsapp-logo ml-2"></i>
-          </a>
+          <a class="cbd-button cbd-button--gold" href="/cotizar.html?service=engine-painting#cotizar-form">Cotizar la pintura de mi motor</a>
         </div>
       </div>
     </section>
@@ -1221,6 +1186,28 @@
           </div>
         </div>
       </div>
+    <div class="journey-proof">
+      <div class="journey-work">
+        <div class="journey-copy">
+          <h3>Pintura del motor del Abracchi II</h3>
+          <p>En el Condominio Marina de Barú trabajamos la carcasa exterior de este fuera de borda. Compara su estado inicial con el acabado después de la pintura.</p>
+          <div class="journey-actions">
+            <a class="cbd-button cbd-button--gold" href="/cotizar.html?service=engine-painting&amp;case=abracchi-motor#cotizar-form" data-quote-case="abracchi-motor">Cotizar la pintura de mi motor</a>
+            <a class="journey-case-link" href="/casos-reales.html#abracchi-motor">Ver el caso completo</a>
+          </div>
+        </div>
+        <div class="journey-photos">
+          <figure>
+            <img src="/images/casos-reales/abracchi-ii-pintura-motor/antes-560.webp" width="560" height="747" alt="Motor fuera de borda del bote Abracchi II antes del trabajo de pintura" loading="lazy" decoding="async">
+            <figcaption>Antes de la pintura</figcaption>
+          </figure>
+          <figure>
+            <img src="/images/casos-reales/abracchi-ii-pintura-motor/despues-01-560.webp" width="560" height="747" alt="Vista lateral del motor fuera de borda Abracchi II después de la pintura" loading="lazy" decoding="async">
+            <figcaption>Después de la pintura</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
     </section>
 
     <!-- Process -->
@@ -1445,15 +1432,10 @@
             Presupuesto sin costo. Restauramos cualquier motor marino en
             Cartagena.
           </p>
-          <a
-            href="https://wa.me/573044301112?text=Hola%2C%20quiero%20cotizar%20la%20pintura%20de%20motores%20para%20mi%20embarcaci%C3%B3n"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="cbd-button cbd-button--gold inline-flex items-center bg-gold-400 text-navy-900 px-10 py-4 rounded-sm font-semibold hover:bg-gold-400 transition"
-          >
-            <i class="ph ph-whatsapp-logo mr-2 text-xl"></i> Solicitar
-            Presupuesto
-          </a>
+          <div class="journey-actions">
+            <a class="cbd-button cbd-button--gold" href="/cotizar.html?service=engine-painting#cotizar-form">Cotizar la pintura de mi motor</a>
+            <a class="cbd-button cbd-button--light" href="https://wa.me/573044301112?text=Hola%2C%20quiero%20cotizar%20la%20pintura%20de%20motores%20para%20mi%20embarcaci%C3%B3n" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
+          </div>
         </div>
       </div>
     </section>
@@ -1581,6 +1563,6 @@
     <script defer src="/js/mobile-ui.js?v=20261124-olas-blog"></script>
     <script defer src="js/main.js?v=20261124-acciones"></script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script defer src="/js/meta-pixel.js?v=20260824-1"></script>
+    <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>
   </body>
 </html>

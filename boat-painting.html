@@ -2,35 +2,6 @@
 <html lang="es-CO" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <!-- Google Analytics - lazy loaded for better performance -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      (function () {
-        function loadGA() {
-          if (window._gaLoaded) return;
-          window._gaLoaded = true;
-          var s = document.createElement("script");
-          s.async = true;
-          s.src = "https://www.googletagmanager.com/gtag/js?id=G-01GC6QM018";
-          document.head.appendChild(s);
-          gtag("js", new Date());
-          gtag("config", "G-01GC6QM018");
-        }
-        if (document.readyState === "complete") {
-          setTimeout(loadGA, 2000);
-        } else {
-          window.addEventListener("load", function () {
-            setTimeout(loadGA, 2000);
-          });
-        }
-        ["click", "touchstart", "scroll", "keydown"].forEach(function (e) {
-          document.addEventListener(e, loadGA, { once: true, passive: true });
-        });
-      })();
-    </script>
     <link rel="icon" href="/favicon.ico?v=20260812" sizes="any" />
     <link rel="icon" href="/favicon.svg?v=20260812" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/images/icon-192.png?v=20260812" />
@@ -797,7 +768,7 @@
     <!-- Custom Styles -->
     <link rel="preload" href="css/styles.css?v=20261124-olas-blog" as="style" onload="this.onload=null;this.rel='stylesheet'" />
     <noscript><link rel="stylesheet" href="css/styles.css?v=20261124-olas-blog" /></noscript>
-    <link rel="stylesheet" href="css/site-polish.css?v=20261124-olas-blog" />
+    <link rel="stylesheet" href="css/site-polish.css?v=20261206-cotizacion" />
     <style>
       /* Custom Styles for that premium feel */
       .glass-nav {
@@ -837,7 +808,8 @@
         font-size: 0.8rem;
       }
     </style>
-    <link rel="stylesheet" href="/css/public-controls.css?v=20261124-acciones">
+    <link rel="stylesheet" href="/css/public-controls.css?v=20261206-cotizacion">
+<link rel="stylesheet" href="/css/service-journey.css">
 </head>
   <body
     class="bg-navy-900 text-slate-800 antialiased selection:bg-gold-400 selection:text-navy-900"
@@ -1114,14 +1086,7 @@
             alta calidad con un alcance y una cobertura definidos por escrito
             después de revisar el estado real del bote.
           </p>
-          <a
-            href="https://wa.me/573044301112?text=Hola%2C%20quiero%20cotizar%20la%20pintura%20completa%20de%20mi%20embarcaci%C3%B3n"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="cbd-button cbd-button--gold inline-flex items-center bg-gold-400 text-navy-900 px-8 py-4 rounded-sm font-semibold hover:bg-gold-400 transition"
-          >
-            Cotizar Pintura <i class="ph ph-whatsapp-logo ml-2"></i>
-          </a>
+          <a class="cbd-button cbd-button--gold" href="/cotizar.html?service=boat-painting#cotizar-form">Cotizar la pintura</a>
         </div>
       </div>
     </section>
@@ -1368,6 +1333,28 @@
           </div>
         </div>
       </div>
+    <div class="journey-proof">
+      <div class="journey-work">
+        <div class="journey-copy">
+          <h3>Pintura del radar y los accesorios del HAYA</h3>
+          <p>Este trabajo en Cartagena se concentró en las piezas exteriores sobre la embarcación. Las imágenes muestran el estado inicial y el acabado de la pintura.</p>
+          <div class="journey-actions">
+            <a class="cbd-button cbd-button--gold" href="/cotizar.html?service=boat-painting&amp;case=haya-radar#cotizar-form" data-quote-case="haya-radar">Cotizar la pintura</a>
+            <a class="journey-case-link" href="/casos-reales.html#haya-radar">Ver el caso completo</a>
+          </div>
+        </div>
+        <div class="journey-photos">
+          <figure>
+            <img src="/images/casos-reales/haya-radar-accesorios/antes-560.webp" width="560" height="747" alt="Radar y accesorios del yate HAYA antes de la pintura" loading="lazy" decoding="async">
+            <figcaption>Antes de la pintura</figcaption>
+          </figure>
+          <figure>
+            <img src="/images/casos-reales/haya-radar-accesorios/despues-01-560.webp" width="560" height="747" alt="Radar y accesorios del yate HAYA después de la pintura negra" loading="lazy" decoding="async">
+            <figcaption>Después de la pintura</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
     </section>
 
     <!-- Scope and coverage section -->
@@ -1418,14 +1405,10 @@
           Coordina una visita técnica y recibe una cotización con alcance,
           preparación y sistema recomendados para tu embarcación.
         </p>
-        <a
-          href="https://wa.me/573044301112?text=Hola%2C%20vi%20la%20p%C3%A1gina%20web%20de%20Colombia%20Boat%20Detailing%20y%20quiero%20cotizar%20la%20pintura%20completa%20del%20bote"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="cbd-button cbd-button--gold inline-block bg-gold-400 text-navy-900 px-10 py-4 rounded-sm font-semibold hover:bg-navy-900 hover:text-white transition"
-        >
-          Cotizar por WhatsApp
-        </a>
+        <div class="journey-actions">
+          <a class="cbd-button cbd-button--gold" href="/cotizar.html?service=boat-painting#cotizar-form">Cotizar la pintura</a>
+          <a class="cbd-button cbd-button--light" href="https://wa.me/573044301112?text=Hola%2C%20vi%20la%20p%C3%A1gina%20web%20de%20Colombia%20Boat%20Detailing%20y%20quiero%20cotizar%20la%20pintura%20completa%20del%20bote" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
+        </div>
       </div>
     </section>
 
@@ -1552,6 +1535,6 @@
     <script defer src="/js/mobile-ui.js?v=20261124-olas-blog"></script>
     <script defer src="js/main.js?v=20261124-acciones"></script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script defer src="/js/meta-pixel.js?v=20260824-1"></script>
+    <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>
   </body>
 </html>

@@ -2,35 +2,6 @@
 <html lang="es-CO" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <!-- Google Analytics - lazy loaded for better performance -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      (function () {
-        function loadGA() {
-          if (window._gaLoaded) return;
-          window._gaLoaded = true;
-          var s = document.createElement("script");
-          s.async = true;
-          s.src = "https://www.googletagmanager.com/gtag/js?id=G-01GC6QM018";
-          document.head.appendChild(s);
-          gtag("js", new Date());
-          gtag("config", "G-01GC6QM018");
-        }
-        if (document.readyState === "complete") {
-          setTimeout(loadGA, 2000);
-        } else {
-          window.addEventListener("load", function () {
-            setTimeout(loadGA, 2000);
-          });
-        }
-        ["click", "touchstart", "scroll", "keydown"].forEach(function (e) {
-          document.addEventListener(e, loadGA, { once: true, passive: true });
-        });
-      })();
-    </script>
     <link rel="icon" href="/favicon.ico?v=20260812" sizes="any" />
     <link rel="icon" href="/favicon.svg?v=20260812" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/images/icon-192.png?v=20260812" />
@@ -765,8 +736,9 @@
     /></noscript>
     <link rel="preload" href="css/styles.css?v=20261124-olas-blog" as="style" onload="this.onload=null;this.rel='stylesheet'" />
     <noscript><link rel="stylesheet" href="css/styles.css?v=20261124-olas-blog" /></noscript>
-      <link rel="stylesheet" href="css/site-polish.css?v=20261124-olas-blog" />
-  <link rel="stylesheet" href="/css/public-controls.css?v=20261124-acciones">
+      <link rel="stylesheet" href="css/site-polish.css?v=20261206-cotizacion" />
+  <link rel="stylesheet" href="/css/public-controls.css?v=20261206-cotizacion">
+<link rel="stylesheet" href="/css/service-journey.css">
 </head>
   <body
     class="bg-navy-900 text-slate-800 antialiased selection:bg-gold-400 selection:text-navy-900"
@@ -954,14 +926,7 @@
             lanchas en playa.
           </p>
           <div class="flex flex-wrap gap-4 justify-center">
-            <a
-              href="https://wa.me/573044301112?text=Hola%2C%20necesito%20pulido%20de%20mi%20embarcación%20en%20Barú"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="cbd-button cbd-button--gold bg-gold-400 hover:bg-gold-500 text-navy-900 px-10 py-4 rounded-sm font-bold text-sm tracking-widest uppercase transition-all transform hover:scale-105"
-            >
-              Cotizar en Barú
-            </a>
+            <a class="cbd-button cbd-button--gold" href="/cotizar.html?service=paint-polishing#cotizar-form">Cotizar el pulido</a>
             <a
               href="paint-polishing.html"
               class="cbd-button cbd-button--light border border-white/50 hover:border-gold-400 text-white px-10 py-4 rounded-sm font-bold text-sm tracking-widest uppercase transition-all hover:text-gold-400"
@@ -1341,14 +1306,11 @@
             Dinos la eslora de tu embarcación y su ubicación en Barú. Te
             respondemos con precio y disponibilidad.
           </p>
-          <a
-            href="https://wa.me/573044301112?text=Hola%2C%20quiero%20cotizar%20pulido%20para%20mi%20yate%20en%20Barú"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="cbd-button cbd-button--gold inline-flex items-center gap-2 bg-gold-400 text-navy-900 px-10 py-4 font-bold text-sm tracking-widest uppercase hover:bg-gold-500 transition"
-          >
-            <i class="ph ph-whatsapp-logo text-xl"></i> Cotizar en Barú
-          </a>
+          <p class="journey-local-case">Para ver el tipo de acabado, consulta el <a href="/casos-reales.html#le-meridiem">pulido del Princess 65 Le Meridiem en Manga</a>.</p>
+          <div class="journey-actions">
+            <a class="cbd-button cbd-button--gold" href="/cotizar.html?service=paint-polishing#cotizar-form">Cotizar el pulido</a>
+            <a class="cbd-button cbd-button--light" href="https://wa.me/573044301112?text=Hola%2C%20quiero%20cotizar%20pulido%20para%20mi%20yate%20en%20Barú" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
+          </div>
         </div>
         <div class="border-t border-white/10 pt-12">
           <p
@@ -1483,6 +1445,6 @@
     <script defer src="/js/mobile-ui.js?v=20261124-olas-blog"></script>
     <script defer src="js/main.js?v=20261124-acciones"></script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script defer src="/js/meta-pixel.js?v=20260824-1"></script>
+    <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>
   </body>
 </html>

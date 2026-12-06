@@ -2,35 +2,6 @@
 <html lang="es-CO" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <!-- Google Analytics - lazy loaded for better performance -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      (function () {
-        function loadGA() {
-          if (window._gaLoaded) return;
-          window._gaLoaded = true;
-          var s = document.createElement("script");
-          s.async = true;
-          s.src = "https://www.googletagmanager.com/gtag/js?id=G-01GC6QM018";
-          document.head.appendChild(s);
-          gtag("js", new Date());
-          gtag("config", "G-01GC6QM018");
-        }
-        if (document.readyState === "complete") {
-          setTimeout(loadGA, 2000);
-        } else {
-          window.addEventListener("load", function () {
-            setTimeout(loadGA, 2000);
-          });
-        }
-        ["click", "touchstart", "scroll", "keydown"].forEach(function (e) {
-          document.addEventListener(e, loadGA, { once: true, passive: true });
-        });
-      })();
-    </script>
     <link rel="icon" href="/favicon.ico?v=20260812" sizes="any" />
     <link rel="icon" href="/favicon.svg?v=20260812" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/images/icon-192.png?v=20260812" />
@@ -813,9 +784,16 @@
         text-align: center;
       }
     </style>
-      <link rel="stylesheet" href="css/site-polish.css?v=20261124-olas-blog" />
-  <link rel="stylesheet" href="/css/public-controls.css?v=20261124-acciones">
+      <link rel="stylesheet" href="css/site-polish.css?v=20261206-cotizacion" />
+  <link rel="stylesheet" href="/css/public-controls.css?v=20261206-cotizacion">
   <script defer src="/js/mobile-ui.js?v=20261124-olas-blog"></script>
+    <style>
+      #quote-selection { margin: 0 0 1rem; padding: .8rem 1rem; color: #fff; background: #123451; border-left: 3px solid var(--cbd-accent, #d4af37); border-radius: .5rem; }
+      #quote-services > summary { cursor: pointer; padding: .65rem 0; color: #fff; font-weight: 600; }
+      #quote-services > summary small { color: #cbd5e1; font-weight: 400; }
+      #quote-services[open] > summary { margin-bottom: .5rem; }
+      #quote-services label:has(input:checked) { background: #123451; border-color: var(--cbd-accent, #d4af37); color: #fff; }
+    </style>
 </head>
 
   <body class="cbd-on-dark">
@@ -841,7 +819,7 @@
           </div>
         </a>
         <a
-          href="tel:+573044301112"
+          href="tel:+573044301112" aria-label="Llamar al +57 304 430 1112"
           class="flex items-center gap-2 text-white/70 hover:text-gold-400 transition text-sm"
         >
           <i class="ph ph-phone text-base" aria-hidden="true"></i>
@@ -905,7 +883,7 @@
                     <p class="text-white font-semibold text-sm">
                       Llena el formulario
                     </p>
-                    <p class="text-white/50 text-xs mt-0.5">
+                    <p class="text-white/70 text-xs mt-0.5">
                       Cuéntanos qué necesita tu embarcación
                     </p>
                   </div>
@@ -916,7 +894,7 @@
                     <p class="text-white font-semibold text-sm">
                       Recibe tu cotización
                     </p>
-                    <p class="text-white/50 text-xs mt-0.5">
+                    <p class="text-white/70 text-xs mt-0.5">
                       Te enviamos el precio exacto por WhatsApp o email
                     </p>
                   </div>
@@ -927,7 +905,7 @@
                     <p class="text-white font-semibold text-sm">
                       Agendamos la visita
                     </p>
-                    <p class="text-white/50 text-xs mt-0.5">
+                    <p class="text-white/70 text-xs mt-0.5">
                       Vamos a la marina en la fecha que más te convenga
                     </p>
                   </div>
@@ -1019,23 +997,24 @@
                 class="space-y-5"
                 novalidate
               >
+                <p id="quote-selection" role="status" hidden></p>
                 <!-- Hidden field to identify source -->
                 <input
                   type="hidden"
                   name="_source"
-                  value="Página cotizar.html (Google Ads)"
+                  value="Formulario web de cotización"
                 />
                 <input
                   type="hidden"
                   name="_subject"
-                  value="Nueva cotización desde Google Ads"
+                  value="Nueva solicitud de cotización web"
                 />
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div class="space-y-1.5">
                     <label
                       for="nombre"
-                      class="text-white/50 text-xs uppercase tracking-widest font-semibold"
+                      class="text-white/70 text-xs uppercase tracking-widest font-semibold"
                     >
                       Nombre <span class="text-gold-400">*</span>
                     </label>
@@ -1052,7 +1031,7 @@
                   <div class="space-y-1.5">
                     <label
                       for="telefono-num"
-                      class="text-white/50 text-xs uppercase tracking-widest font-semibold"
+                      class="text-white/70 text-xs uppercase tracking-widest font-semibold"
                     >
                       Teléfono / WhatsApp <span class="text-gold-400">*</span>
                     </label>
@@ -1115,7 +1094,7 @@
                 <div class="space-y-1.5">
                   <label
                     for="email"
-                    class="text-white/50 text-xs uppercase tracking-widest font-semibold"
+                    class="text-white/70 text-xs uppercase tracking-widest font-semibold"
                   >
                     Email
                   </label>
@@ -1133,7 +1112,7 @@
                   <div class="space-y-1.5">
                     <label
                       for="tipo-embarcacion"
-                      class="text-white/50 text-xs uppercase tracking-widest font-semibold"
+                      class="text-white/70 text-xs uppercase tracking-widest font-semibold"
                     >
                       Tipo de Embarcación
                     </label>
@@ -1154,7 +1133,7 @@
                   <div class="space-y-1.5">
                     <label
                       for="eslora"
-                      class="text-white/50 text-xs uppercase tracking-widest font-semibold"
+                      class="text-white/70 text-xs uppercase tracking-widest font-semibold"
                     >
                       Eslora (Pies)
                     </label>
@@ -1171,7 +1150,7 @@
                 <div class="space-y-1.5">
                   <label
                     for="ubicacion"
-                    class="text-white/50 text-xs uppercase tracking-widest font-semibold"
+                    class="text-white/70 text-xs uppercase tracking-widest font-semibold"
                   >
                     Ubicación de la Embarcación
                   </label>
@@ -1188,144 +1167,36 @@
                   </select>
                 </div>
 
-                <div class="space-y-2">
-                  <p
-                    class="text-white/50 text-xs uppercase tracking-widest font-semibold"
-                  >
-                    Servicios de Interés
-                    <span class="text-white/30 normal-case tracking-normal"
-                      >(puede marcar varios)</span
-                    >
-                  </p>
+                <details id="quote-services" open>
+                  <summary><span data-es="Servicios de interés" data-en-label="Services of interest">Servicios de interés</span> <small data-es="(puede marcar varios)" data-en-label="(select all that apply)">(puede marcar varios)</small></summary>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <label
-                      class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"
-                    >
-                      <input
-                        type="checkbox"
-                        name="servicio[]"
-                        value="Limpieza de Casco"
-                        class="accent-gold-400 shrink-0"
-                      />
-                      Limpieza de Casco
-                    </label>
-                    <label
-                      class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"
-                    >
-                      <input
-                        type="checkbox"
-                        name="servicio[]"
-                        value="Pulido de Gelcoat"
-                        class="accent-gold-400 shrink-0"
-                      />
-                      Pulido de Gelcoat
-                    </label>
-                    <label
-                      class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"
-                    >
-                      <input
-                        type="checkbox"
-                        name="servicio[]"
-                        value="PPF / Protección Máxima"
-                        class="accent-gold-400 shrink-0"
-                      />
-                      PPF / Protección Máxima
-                    </label>
-                    <label
-                      class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"
-                    >
-                      <input
-                        type="checkbox"
-                        name="servicio[]"
-                        value="Cristal Líquido"
-                        class="accent-gold-400 shrink-0"
-                      />
-                      Cristal Líquido
-                    </label>
-                    <label
-                      class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"
-                    >
-                      <input
-                        type="checkbox"
-                        name="servicio[]"
-                        value="Pintura de Motores"
-                        class="accent-gold-400 shrink-0"
-                      />
-                      Pintura de Motores
-                    </label>
-                    <label
-                      class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"
-                    >
-                      <input
-                        type="checkbox"
-                        name="servicio[]"
-                        value="Pintura Completa / Casco"
-                        class="accent-gold-400 shrink-0"
-                      />
-                      Pintura Completa / Casco
-                    </label>
-                    <label
-                      class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"
-                    >
-                      <input
-                        type="checkbox"
-                        name="servicio[]"
-                        value="Restauración de Gelcoat"
-                        class="accent-gold-400 shrink-0"
-                      />
-                      Restauración Gelcoat
-                    </label>
-                    <label
-                      class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"
-                    >
-                      <input
-                        type="checkbox"
-                        name="servicio[]"
-                        value="Tapicería / Interiores"
-                        class="accent-gold-400 shrink-0"
-                      />
-                      Tapicería / Interiores
-                    </label>
-                    <label
-                      class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70 sm:col-span-2"
-                    >
-                      <input
-                        type="checkbox"
-                        name="servicio[]"
-                        value="Plan Mantenimiento Mensual"
-                        class="accent-gold-400 shrink-0"
-                      />
-                      Plan de Mantenimiento Mensual
-                    </label>
-                    <label
-                      class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"
-                    >
-                      <input
-                        type="checkbox"
-                        name="servicio[]"
-                        value="Pulido Integral"
-                        class="accent-gold-400 shrink-0"
-                      />
-                      Pulido Integral
-                    </label>
-                    <label
-                      class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"
-                    >
-                      <input
-                        type="checkbox"
-                        name="servicio[]"
-                        value="Otro"
-                        class="accent-gold-400 shrink-0"
-                      />
-                      Otro
-                    </label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="cubierta-sintetica" value="Pisos sintéticos EVA" class="accent-gold-400 shrink-0" /> <span data-en="Synthetic EVA decking">Pisos sintéticos EVA</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="paint-polishing" value="Pulido de gelcoat" class="accent-gold-400 shrink-0" /> <span data-en="Gelcoat polishing">Pulido de gelcoat</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="lavado-profundo-cartagena" value="Lavado profundo" class="accent-gold-400 shrink-0" /> <span data-en="Deep cleaning">Lavado profundo</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="gelcoat" value="Reparación de gelcoat" class="accent-gold-400 shrink-0" /> <span data-en="Gelcoat repair">Reparación de gelcoat</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="boat-painting" value="Pintura naval" class="accent-gold-400 shrink-0" /> <span data-en="Boat painting">Pintura naval</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="interior-detailing" value="Cojinería y tapicería" class="accent-gold-400 shrink-0" /> <span data-en="Upholstery and interior detailing">Cojinería y tapicería</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="electrical-systems" value="Electricidad y aire acondicionado" class="accent-gold-400 shrink-0" /> <span data-en="Electrical systems and air conditioning">Electricidad y aire acondicionado</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="mecanica-naval" value="Mecánica naval" class="accent-gold-400 shrink-0" /> <span data-en="Marine mechanics">Mecánica naval</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="fibra" value="Reparación de fibra de vidrio" class="accent-gold-400 shrink-0" /> <span data-en="Fiberglass repair">Reparación de fibra de vidrio</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="calcomanias" value="Calcomanías y gráficos" class="accent-gold-400 shrink-0" /> <span data-en="Decals and graphics">Calcomanías y gráficos</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="ceramic-coating" value="Recubrimiento cerámico" class="accent-gold-400 shrink-0" /> <span data-en="Ceramic coating">Recubrimiento cerámico</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="cubierta-teka" value="Cubierta de teca" class="accent-gold-400 shrink-0" /> <span data-en="Teak decking">Cubierta de teca</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="bottom-paint" value="Antifouling" class="accent-gold-400 shrink-0" /> <span data-en="Antifouling">Antifouling</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="engine-painting" value="Pintura de motores" class="accent-gold-400 shrink-0" /> <span data-en="Engine painting">Pintura de motores</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="anti-corrosion" value="Control anticorrosivo" class="accent-gold-400 shrink-0" /> <span data-en="Corrosion control">Control anticorrosivo</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="technical-wash" value="Lavado técnico" class="accent-gold-400 shrink-0" /> <span data-en="Technical wash">Lavado técnico</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="polarizado" value="Polarizado nanocerámico" class="accent-gold-400 shrink-0" /> <span data-en="Ceramic window tint">Polarizado nanocerámico</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="hull-cleaning" value="Limpieza de casco en agua" class="accent-gold-400 shrink-0" /> <span data-en="Underwater hull cleaning">Limpieza de casco en agua</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="ppf" value="Película protectora PPF" class="accent-gold-400 shrink-0" /> <span data-en="Paint protection film (PPF)">Película protectora PPF</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="otro" value="Otro / Necesito orientación" class="accent-gold-400 shrink-0" /> <span data-en="Other / I need advice">Otro / Necesito orientación</span></label>
                   </div>
-                </div>
+                </details>
 
                 <div class="space-y-1.5">
                   <label
                     for="mensaje"
-                    class="text-white/50 text-xs uppercase tracking-widest font-semibold"
+                    class="text-white/70 text-xs uppercase tracking-widest font-semibold"
                   >
                     Detalles adicionales
                   </label>
@@ -1350,7 +1221,7 @@
                   Solicitar Cotización Gratis
                 </button>
 
-                <p class="text-white/30 text-xs text-center">
+                <p class="text-white/70 text-xs text-center">
                   Al enviar acepta que lo contactemos por WhatsApp o email.
                 </p>
               </form>
@@ -1363,7 +1234,7 @@
       <section class="border-t border-white/8 py-12">
         <div class="max-w-5xl mx-auto px-6">
           <p
-            class="text-white/30 text-xs uppercase tracking-widest text-center mb-8"
+            class="text-white/70 text-xs uppercase tracking-widest text-center mb-8"
           >
             Servicios disponibles
           </p>
@@ -1427,7 +1298,7 @@
 
     <!-- ===== MINIMAL FOOTER ===== -->
     <footer class="border-t border-white/8 py-6 text-center">
-      <p class="text-white/30 text-xs">
+      <p class="text-white/70 text-xs">
         &copy; 2024-2026 Colombia Boat Detailing &middot; Cartagena de Indias
         &middot;
         <a href="/" class="hover:text-gold-400 transition">Volver al inicio</a>
@@ -1453,6 +1324,7 @@
 
     <script>
       (function () {
+        var english = new URLSearchParams(location.search).get("lang") === "en";
         var form = document.getElementById("cotizar-form");
         var numInput = document.getElementById("telefono-num");
         var countrySelect = document.getElementById("country-code");
@@ -1469,7 +1341,8 @@
           e.preventDefault();
 
           // Validar campos requeridos
-          if (!form.checkValidity()) {
+          if (submitBtn.disabled) return;
+                  if (!form.checkValidity()) {
             form.reportValidity();
             return;
           }
@@ -1478,7 +1351,7 @@
           hiddenTel.value = countrySelect.value + numInput.value;
 
           submitBtn.disabled = true;
-          submitBtn.textContent = "Enviando...";
+          submitBtn.textContent = english ? "Sending..." : "Enviando...";
 
           try {
             var res = await fetch(form.action, {
@@ -1487,24 +1360,26 @@
               headers: { Accept: "application/json" },
             });
             if (res.ok) {
+              if (window.CBDConsultas) window.CBDConsultas.confirmed(form);
               form.style.display = "none";
               successMsg.style.display = "block";
               successMsg.focus({ preventScroll: true });
               successMsg.scrollIntoView({ block: "center", behavior: "instant" });
             } else {
               submitBtn.disabled = false;
-              submitBtn.textContent = "Solicitar Cotización Gratis";
-              alert("Hubo un error. Por favor inténtelo de nuevo.");
+              submitBtn.textContent = english ? "Request a free quote" : "Solicitar Cotización Gratis";
+              alert(english ? "Your request could not be sent. Please try again." : "Hubo un error. Por favor inténtelo de nuevo.");
             }
           } catch (err) {
             submitBtn.disabled = false;
-            submitBtn.textContent = "Solicitar Cotización Gratis";
-            alert("Hubo un error de conexión. Por favor inténtelo de nuevo.");
+            submitBtn.textContent = english ? "Request a free quote" : "Solicitar Cotización Gratis";
+            alert(english ? "Connection error. Please try again." : "Hubo un error de conexión. Por favor inténtelo de nuevo.");
           }
         });
       })();
     </script>
+    <script defer src="/js/quote-language.js?v=20261206"></script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script defer src="/js/meta-pixel.js?v=20260824-1"></script>
+    <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>
   </body>
 </html>

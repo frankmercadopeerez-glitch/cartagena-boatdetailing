@@ -1,0 +1,79 @@
+.journey-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1rem;
+}
+
+.text-center .journey-actions { justify-content: center; }
+.journey-work .journey-actions, .case-study__heading .journey-actions { justify-content: flex-start; }
+.case-study__heading .journey-actions { margin-top: 1rem; }
+.journey-actions > a { max-width: 100%; text-align: center; }
+.journey-actions .journey-chat { background: #d9eff7; color: #0c2540; }
+
+.journey-proof {
+  max-width: 67rem;
+  margin: clamp(2rem, 5vw, 4rem) auto 0;
+  padding: 0 1.5rem;
+}
+
+.journey-work {
+  display: grid;
+  gap: 1rem;
+  background: #fff;
+  color: #102438;
+  border: 1px solid #ccd8e1;
+  border-radius: .75rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  text-align: start;
+}
+
+.journey-work h3 {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  line-height: 1.18;
+  font-family: "Playfair Display", Georgia, serif;
+  color: #102438;
+}
+
+.journey-work p { margin: 0; color: #35475a; line-height: 1.6; }
+.journey-copy { display: grid; align-content: center; gap: 1rem; }
+.journey-photos { display: flex; gap: .75rem; }
+.journey-photos figure {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+  flex: 1 1 0;
+  margin: 0;
+}
+.journey-photos img {
+  display: block;
+  align-self: center;
+  justify-self: center;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(24rem, 56vh);
+  object-fit: contain;
+  border-radius: .55rem;
+}
+.journey-photos figcaption {
+  padding-top: .4rem;
+  color: #35475a;
+  font-size: .85rem;
+  line-height: 1.4;
+}
+.journey-case-link, .journey-local-case a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.journey-local-case { color: inherit; margin-bottom: 1.25rem; }
+@media (min-width: 48rem) {
+  .journey-proof .journey-work {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+  }
+}

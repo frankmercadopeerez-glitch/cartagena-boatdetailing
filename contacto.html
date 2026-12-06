@@ -2,28 +2,6 @@
 <html lang="es-CO" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <!-- Google Analytics - lazy loaded for better performance -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      (function(){
-        function loadGA(){
-          if(window._gaLoaded)return;
-          window._gaLoaded=true;
-          var s=document.createElement('script');
-          s.async=true;
-          s.src='https://www.googletagmanager.com/gtag/js?id=G-01GC6QM018';
-          document.head.appendChild(s);
-          gtag('js',new Date());
-          gtag('config','G-01GC6QM018');
-        }
-        if(document.readyState==='complete'){setTimeout(loadGA,2000);}
-        else{window.addEventListener('load',function(){setTimeout(loadGA,2000);});}
-        ['click','touchstart','scroll','keydown'].forEach(function(e){
-          document.addEventListener(e,loadGA,{once:true,passive:true});
-        });
-      })();
-    </script>
     <link rel="icon" href="/favicon.ico?v=20260812" sizes="any" />
     <link rel="icon" href="/favicon.svg?v=20260812" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/images/icon-192.png?v=20260812" />
@@ -33,7 +11,7 @@
     <!-- SEO Meta Tags -->
     <meta
       name="description"
-      content="Cotiza servicios para yates y botes en Cartagena. Envía fotos, eslora y ubicación por WhatsApp o escribe a proyectos@colombiaboatdetailing.com."
+      content="Coordine una visita a su marina en Cartagena para cotizar el cuidado de su yate. Envíe el servicio, la eslora y el muelle por WhatsApp o contáctenos por correo."
     />
     <meta
       name="keywords"
@@ -62,7 +40,7 @@
     <meta property="og:title" content="Cotizar Boat Detailing en Cartagena | WhatsApp y Contacto" />
     <meta
       property="og:description"
-      content="Cotiza servicios para yates y botes en Cartagena. Envía fotos, eslora y ubicación por WhatsApp o escribe a proyectos@colombiaboatdetailing.com."
+      content="Coordine una visita a su marina en Cartagena para cotizar el cuidado de su yate. Envíe el servicio, la eslora y el muelle por WhatsApp o contáctenos por correo."
     />
     <meta property="og:image" content="https://www.colombiaboatdetailing.com/images/casos-reales/le-meridiem-pulido/costado-960.webp" />
     <meta property="og:locale" content="es_CO" />
@@ -71,7 +49,7 @@
     <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Cotizar Boat Detailing en Cartagena | WhatsApp y Contacto" />
-    <meta name="twitter:description" content="Cotiza servicios para yates y botes en Cartagena. Envía fotos, eslora y ubicación por WhatsApp o escribe a proyectos@colombiaboatdetailing.com." />
+    <meta name="twitter:description" content="Coordine una visita a su marina en Cartagena para cotizar el cuidado de su yate. Envíe el servicio, la eslora y el muelle por WhatsApp o contáctenos por correo." />
     <meta name="twitter:image" content="https://www.colombiaboatdetailing.com/images/casos-reales/le-meridiem-pulido/costado-960.webp" />
 
     <!-- Schema.org — ContactPage + LocalBusiness -->
@@ -173,7 +151,7 @@
     <noscript><link rel="stylesheet" href="css/styles.css?v=20261124-olas-blog" /></noscript>
     <link rel="preload" href="vendor/phosphor/icons.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
     <noscript><link rel="stylesheet" href="vendor/phosphor/icons.css" /></noscript>
-    <link rel="stylesheet" href="css/site-polish.css?v=20261124-olas-blog" />
+    <link rel="stylesheet" href="css/site-polish.css?v=20261206-cotizacion" />
     <link rel="preload" href="images/casos-reales/le-meridiem-pulido/costado-560.webp" as="image" type="image/webp" media="(max-width: 767px)" fetchpriority="high" />
     <link rel="preload" href="images/casos-reales/le-meridiem-pulido/costado-960.webp" as="image" type="image/webp" media="(min-width: 768px)" imagesrcset="images/casos-reales/le-meridiem-pulido/costado-560.webp 560w, images/casos-reales/le-meridiem-pulido/costado-960.webp 960w" imagesizes="100vw" fetchpriority="high" />
 
@@ -191,7 +169,7 @@
         background: rgba(255,255,255,0.03);
       }
     </style>
-    <link rel="stylesheet" href="/css/public-controls.css?v=20261124-acciones">
+    <link rel="stylesheet" href="/css/public-controls.css?v=20261206-cotizacion">
 </head>
   <body class="bg-navy-900 text-slate-800 antialiased selection:bg-gold-400 selection:text-navy-900">
 
@@ -315,7 +293,7 @@
           Cuéntenos qué necesita <span class="block italic text-gold-400 font-normal">su Embarcación</span>
         </h1>
         <p class="text-slate-200 text-lg md:text-xl font-light max-w-2xl mx-auto leading-relaxed">
-          Envíenos fotos, eslora y ubicación. Le orientamos y coordinamos la visita técnica.
+          Díganos en qué marina o muelle está su embarcación, su eslora y qué servicio necesita. Con esos datos coordinamos la visita técnica en Cartagena.
         </p>
         <div class="hidden md:flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-6 text-white/80 text-sm">
           <span class="inline-flex items-center gap-2"><i class="ph ph-map-pin text-gold-400"></i>Atención móvil en Cartagena</span>
@@ -355,7 +333,7 @@
               <h2 class="text-white font-serif text-xl mb-2">WhatsApp</h2>
               <p class="text-gold-400 font-bold text-lg mb-3">+57 304 430 1112</p>
               <p class="text-slate-400 text-sm">Atención directa · Lun–Sáb</p>
-              <span class="inline-block mt-4 bg-green-600 text-white text-xs font-bold tracking-widest uppercase px-5 py-2 rounded-sm group-hover:bg-green-500 transition">
+              <span style="background-color:#11633c;color:#fff" class="inline-block mt-4 text-white text-xs font-bold tracking-widest uppercase px-5 py-2 rounded-sm group-hover:bg-green-500 transition">
                 Escribir ahora
               </span>
             </a>
@@ -446,16 +424,26 @@
                     class="w-full border border-slate-300 rounded-sm px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gold-400 focus:border-gold-400 bg-white"
                   >
                     <option value="">— Selecciona un servicio —</option>
-                    <option value="Pulido de gelcoat">Pulido de gelcoat</option>
-                    <option value="Pisos sintéticos EVA">Pisos sintéticos EVA</option>
-                    <option value="Reparación de gelcoat y fibra">Reparación de gelcoat y fibra</option>
-                    <option value="Pintura naval">Pintura naval</option>
-                    <option value="Limpieza de cojinería y tapicería">Limpieza de cojinería y tapicería</option>
-                    <option value="Electricidad y aire acondicionado">Electricidad y aire acondicionado</option>
-                    <option value="Mecánica naval">Mecánica naval</option>
-                    <option value="Calcomanías y gráficos">Calcomanías y gráficos</option>
-                    <option value="Limpieza de casco en agua">Limpieza de casco en agua</option>
-                    <option value="Otro">Otro / No sé cuál necesito</option>
+                    <option data-service-id="cubierta-sintetica">Pisos sintéticos EVA</option>
+                    <option data-service-id="paint-polishing">Pulido de gelcoat</option>
+                    <option data-service-id="lavado-profundo-cartagena">Lavado profundo</option>
+                    <option data-service-id="gelcoat">Reparación de gelcoat</option>
+                    <option data-service-id="boat-painting">Pintura naval</option>
+                    <option data-service-id="interior-detailing">Cojinería y tapicería</option>
+                    <option data-service-id="electrical-systems">Electricidad y aire acondicionado</option>
+                    <option data-service-id="mecanica-naval">Mecánica naval</option>
+                    <option data-service-id="fibra">Reparación de fibra de vidrio</option>
+                    <option data-service-id="calcomanias">Calcomanías y gráficos</option>
+                    <option data-service-id="ceramic-coating">Recubrimiento cerámico</option>
+                    <option data-service-id="cubierta-teka">Cubierta de teca</option>
+                    <option data-service-id="bottom-paint">Antifouling</option>
+                    <option data-service-id="engine-painting">Pintura de motores</option>
+                    <option data-service-id="anti-corrosion">Control anticorrosivo</option>
+                    <option data-service-id="technical-wash">Lavado técnico</option>
+                    <option data-service-id="polarizado">Polarizado nanocerámico</option>
+                    <option data-service-id="hull-cleaning">Limpieza de casco en agua</option>
+                    <option data-service-id="ppf">Película protectora PPF</option>
+                    <option data-service-id="otro">Otro / Necesito orientación</option>
                   </select>
                 </div>
                 <div>
@@ -489,14 +477,8 @@
                     + '⛵ Embarcación: ' + embarcacion + '\n'
                     + '🔧 Servicio: ' + servicio;
                   if (mensaje) text += '\n\n📝 ' + mensaje;
-                  if (typeof gtag === 'function') {
-                    gtag('event', 'generate_lead', {
-                      event_category: 'contact',
-                      event_label: servicio || 'cotizacion_general',
-                      method: 'whatsapp_form',
-                    });
-                  }
-                  window.open('https://wa.me/573044301112?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+                  const url = 'https://wa.me/573044301112?text=' + encodeURIComponent(text);
+                  window.open(window.CBDConsultas ? window.CBDConsultas.whatsapp(url, e.target) : url, '_blank', 'noopener,noreferrer');
                 }
               </script>
             </div>
@@ -657,6 +639,6 @@
     <script defer src="/js/mobile-ui.js?v=20261124-olas-blog"></script>
     <script defer src="js/main.js?v=20261124-acciones"></script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script defer src="/js/meta-pixel.js?v=20260824-1"></script>
+    <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>
   </body>
 </html>

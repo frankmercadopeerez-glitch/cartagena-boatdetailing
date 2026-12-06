@@ -2,35 +2,6 @@
 <html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <!-- Google Analytics - lazy loaded for better performance -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      (function () {
-        function loadGA() {
-          if (window._gaLoaded) return;
-          window._gaLoaded = true;
-          var s = document.createElement("script");
-          s.async = true;
-          s.src = "https://www.googletagmanager.com/gtag/js?id=G-01GC6QM018";
-          document.head.appendChild(s);
-          gtag("js", new Date());
-          gtag("config", "G-01GC6QM018");
-        }
-        if (document.readyState === "complete") {
-          setTimeout(loadGA, 2000);
-        } else {
-          window.addEventListener("load", function () {
-            setTimeout(loadGA, 2000);
-          });
-        }
-        ["click", "touchstart", "scroll", "keydown"].forEach(function (e) {
-          document.addEventListener(e, loadGA, { once: true, passive: true });
-        });
-      })();
-    </script>
     <link rel="icon" href="/favicon.ico?v=20260812" sizes="any" />
     <link rel="icon" href="/favicon.svg?v=20260812" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/images/icon-192.png?v=20260812" />
@@ -40,7 +11,7 @@
     <!-- SEO Meta Tags -->
     <meta
       name="description"
-      content="Underwater hull cleaning for yachts and boats in Cartagena. Remove algae and marine growth without hauling out, subject to access and hull condition."
+      content="In-water hull cleaning in Cartagena. Example totals per cleaning are COP 150,000 for a 40-foot sailboat and COP 200,000 for a 35-foot motor yacht."
     />
     <meta
       name="keywords"
@@ -93,7 +64,7 @@
     />
     <meta
       property="og:description"
-      content="Underwater hull cleaning for yachts and boats in Cartagena. Remove algae and marine growth without hauling out, subject to access and hull condition."
+      content="In-water hull cleaning in Cartagena. Example totals per cleaning are COP 150,000 for a 40-foot sailboat and COP 200,000 for a 35-foot motor yacht."
     />
     <meta
       property="og:image"
@@ -111,7 +82,7 @@
     />
     <meta
       name="twitter:description"
-      content="Underwater hull cleaning for yachts and boats in Cartagena. Remove algae and marine growth without hauling out, subject to access and hull condition."
+      content="In-water hull cleaning in Cartagena. Example totals per cleaning are COP 150,000 for a 40-foot sailboat and COP 200,000 for a 35-foot motor yacht."
     />
     <meta
       name="twitter:image"
@@ -129,7 +100,7 @@
           "In-Water Boat Bottom Cleaning",
           "Underwater Yacht Maintenance"
         ],
-        "description": "Professional in-water hull cleaning for yachts, sailboats and other vessels in Cartagena, Colombia. We remove algae, barnacles and other marine growth without hauling out the vessel. A COP 20,000 per foot reference rate is confirmed after reviewing hull condition, access and applicable taxes.",
+        "description": "In-water hull cleaning in Cartagena. Two examples in Cartagena are COP 150,000 total for one cleaning of a 40-foot sailboat and COP 200,000 total for one cleaning of a 35-foot motor yacht. For other vessels, we confirm the total after reviewing the hull type, marine growth and access.",
         "serviceType": "Underwater Hull Cleaning",
         "url": "https://www.colombiaboatdetailing.com/hull-cleaning-en.html",
         "provider": {
@@ -158,15 +129,8 @@
         "offers": [
           {
             "@type": "Offer",
-            "name": "Hull cleaning by vessel length",
-            "description": "Reference rate for in-water hull cleaning by a professional dive team; final scope and price depend on hull condition, access and applicable taxes.",
-            "priceSpecification": {
-              "@type": "UnitPriceSpecification",
-              "price": "20000",
-              "priceCurrency": "COP",
-              "unitText": "foot of vessel length"
-            },
-            "availability": "https://schema.org/InStock"
+            "name": "One-time in-water hull cleaning",
+            "description": "Each cleaning is quoted for the vessel, hull condition and site access."
           },
           {
             "@type": "Offer",
@@ -192,6 +156,14 @@
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How much does one in-water hull cleaning cost?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Two examples in Cartagena are COP 150,000 total for one cleaning of a 40-foot sailboat and COP 200,000 total for one cleaning of a 35-foot motor yacht. For other vessels, we confirm the total after reviewing the hull type, marine growth and access."
+            }
+          },
           {
             "@type": "Question",
             "name": "Does the boat need to be hauled out for cleaning?",
@@ -966,8 +938,9 @@
         display: none;
       }
     </style>
-      <link rel="stylesheet" href="css/site-polish.css?v=20261124-olas-blog" />
-  <link rel="stylesheet" href="/css/public-controls.css?v=20261124-acciones">
+      <link rel="stylesheet" href="css/site-polish.css?v=20261206-cotizacion" />
+  <link rel="stylesheet" href="/css/public-controls.css?v=20261206-cotizacion">
+<link rel="stylesheet" href="/css/service-journey.css">
 </head>
   <body
     class="bg-navy-900 text-slate-800 antialiased selection:bg-gold-400 selection:text-navy-900"
@@ -1226,19 +1199,12 @@
             Service is scheduled after confirming safe access at your location.
           </p>
           <div class="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href="https://wa.me/573044301112?text=Hello%2C%20I%20would%20like%20a%20quote%20for%20underwater%20hull%20cleaning%20in%20Cartagena."
-              target="_blank"
-              rel="noopener noreferrer"
-              class="cbd-button cbd-button--gold inline-block bg-gold-400 hover:bg-gold-500 text-navy-900 px-10 py-4 rounded-sm font-bold text-sm tracking-widest uppercase transition-all transform hover:scale-105 shadow-[0_0_30px_rgba(212,175,55,0.4)] text-center"
-            >
-              Request a Hull Cleaning Quote
-            </a>
+            <a class="cbd-button cbd-button--gold" href="/cotizar.html?service=hull-cleaning&amp;lang=en#cotizar-form">Get a hull cleaning quote</a>
             <a
               href="#precios"
               class="cbd-button cbd-button--light inline-block border border-white/30 hover:border-gold-400 text-white hover:text-gold-400 px-10 py-4 rounded-sm font-light text-sm tracking-widest uppercase transition-all text-center"
             >
-              View Reference Pricing
+              See totals per cleaning
             </a>
           </div>
         </div>
@@ -1327,8 +1293,9 @@
               <div
                 class="absolute -bottom-6 -left-6 bg-gold-400 text-navy-900 p-6 rounded-sm shadow-xl"
               >
-                <p class="price-with-currency font-bold text-3xl">$20.000<span class="price-currency">&nbsp;COP</span></p>
-                <p class="text-sm font-light">per foot · reference rate</p>
+                <p class="text-sm font-semibold">40-foot sailboat</p>
+                <p class="price-with-currency font-bold text-3xl">COP&nbsp;150,000</p>
+                <p class="text-sm font-light">Total for one cleaning</p>
               </div>
             </div>
           </div>
@@ -1346,11 +1313,10 @@
               >Clear Scope</span
             >
             <h2 class="font-serif text-4xl text-navy-900 mt-3">
-              Reference Pricing and Scheduled Care
+              Price per hull cleaning
             </h2>
             <p class="text-slate-500 mt-4 font-light text-lg max-w-xl mx-auto">
-              Choose a one-time service or ask for a maintenance schedule based
-              on your vessel and where it is kept.
+              Each example shows the total for one cleaning of the vessel listed.
             </p>
           </div>
 
@@ -1365,13 +1331,19 @@
                   >One-Time Service</span
                 >
                 <h3 class="font-serif text-3xl text-navy-900 mt-2">
-                  By Vessel Length
+                  Two examples in Cartagena
                 </h3>
               </div>
-              <div class="flex items-end gap-2 mb-8">
-                <span class="price-with-currency font-bold text-5xl text-navy-900">$20.000<span class="price-currency">&nbsp;COP</span></span>
-                <span class="text-slate-500 font-light mb-2">/ foot</span>
-              </div>
+              <dl class="mb-8" aria-label="Totals per cleaning">
+                <div class="mb-4">
+                  <dt class="text-sm text-slate-600">40-foot sailboat</dt>
+                  <dd class="price-with-currency font-bold text-3xl text-navy-900">COP&nbsp;150,000</dd>
+                </div>
+                <div class="mb-4">
+                  <dt class="text-sm text-slate-600">35-foot motor yacht</dt>
+                  <dd class="price-with-currency font-bold text-3xl text-navy-900">COP&nbsp;200,000</dd>
+                </div>
+              </dl>
               <ul class="space-y-3 text-slate-600 font-light mb-10">
                 <li class="flex items-start gap-3">
                   <i
@@ -1406,23 +1378,7 @@
                   <span>Photo report on visible hull condition</span>
                 </li>
               </ul>
-              <div
-                class="bg-white/5 border border-white/10 rounded-sm p-4 mb-8 text-sm text-slate-500"
-              >
-                <p>
-                  <strong>Reference example:</strong> 40-foot sailboat →
-                  <strong class="text-navy-900">$800.000 COP</strong>
-                </p>
-                <p class="mt-1">
-                  35-foot motor yacht →
-                  <strong class="text-navy-900">$700.000 COP</strong>
-                </p>
-                <p class="mt-2">
-                  Final pricing is confirmed after reviewing marine growth,
-                  access and safety conditions. Applicable taxes are added as
-                  required.
-                </p>
-              </div>
+              <p class="mb-8 text-sm text-slate-600">For a different vessel, tell us its hull type, length, berth and last cleaning date so we can quote it.</p>
               <a
                 href="https://wa.me/573044301112?text=Hello%2C%20I%20would%20like%20a%20quote%20for%20underwater%20hull%20cleaning%20in%20Cartagena."
                 target="_blank"
@@ -1469,14 +1425,6 @@
                     class="ph ph-check-circle text-gold-400 text-xl mt-0.5"
                   ></i>
                   <span>Cleaning intervals agreed after the initial review</span>
-                </li>
-                <li class="flex items-start gap-3">
-                  <i
-                    class="ph ph-check-circle text-gold-400 text-xl mt-0.5"
-                  ></i>
-                  <span
-                    >Preferred recurring-service pricing when applicable</span
-                  >
                 </li>
                 <li class="flex items-start gap-3">
                   <i
@@ -1696,6 +1644,21 @@
               <summary
                 class="flex justify-between items-center p-6 font-semibold text-navy-900 hover:text-gold-500 transition-colors"
               >
+                How much does one in-water hull cleaning cost?
+                <i
+                  class="ph ph-caret-down text-gold-400 group-open:rotate-180 transition-transform flex-shrink-0"
+                ></i>
+              </summary>
+              <div class="px-6 pb-6 text-slate-600 font-light leading-relaxed">
+                Two examples in Cartagena are COP 150,000 total for one cleaning of a 40-foot sailboat and COP 200,000 total for one cleaning of a 35-foot motor yacht. For other vessels, we confirm the total after reviewing the hull type, marine growth and access.
+              </div>
+            </details>
+            <details
+              class="faq-item bg-white border border-white/10 rounded-sm overflow-hidden group"
+            >
+              <summary
+                class="flex justify-between items-center p-6 font-semibold text-navy-900 hover:text-gold-500 transition-colors"
+              >
                 Does the boat need to be hauled out for cleaning?
                 <i
                   class="ph ph-caret-down text-gold-400 group-open:rotate-180 transition-transform flex-shrink-0"
@@ -1798,14 +1761,10 @@
             confirm the scope, access requirements and reference quote in
             writing before scheduling.
           </p>
-          <a
-            href="https://wa.me/573044301112?text=Hello%2C%20I%20would%20like%20a%20quote%20for%20underwater%20hull%20cleaning%20in%20Cartagena."
-            target="_blank"
-            rel="noopener noreferrer"
-            class="cbd-button cbd-button--gold inline-block bg-gold-400 hover:bg-gold-500 text-navy-900 px-12 py-5 rounded-sm font-bold text-sm tracking-widest uppercase transition-all transform hover:scale-105 shadow-[0_0_40px_rgba(212,175,55,0.4)]"
-          >
-            Request an Inspection
-          </a>
+          <div class="journey-actions">
+            <a class="cbd-button cbd-button--gold" href="/cotizar.html?service=hull-cleaning&amp;lang=en#cotizar-form">Get a hull cleaning quote</a>
+            <a class="cbd-button cbd-button--light" href="https://wa.me/573044301112?text=Hello%2C%20I%20would%20like%20a%20quote%20for%20underwater%20hull%20cleaning%20in%20Cartagena." target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
+          </div>
           <p class="text-slate-500 text-xs mt-6 font-light">
             Service available in Cartagena de Indias and selected nearby areas
           </p>
@@ -1937,6 +1896,6 @@
     <script defer src="/js/mobile-ui.js?v=20261124-olas-blog"></script>
     <script defer src="js/main.js?v=20261124-acciones"></script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script defer src="/js/meta-pixel.js?v=20260824-1"></script>
+    <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>
   </body>
 </html>

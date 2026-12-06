@@ -168,7 +168,7 @@ window.BLOG_POSTS = [
     url: "blog/preguntas-frecuentes-limpieza-casco-cartagena/",
     title: "Preguntas Frecuentes sobre Limpieza de Casco de Yates en Cartagena",
     excerpt:
-      "Resolvemos las dudas más comunes de nuestros clientes sobre limpieza de casco de yates y veleros en Cartagena: cómo se hace bajo el agua, cada cuánto, precio por pie, si daña el antifouling y qué incluye el servicio.",
+      "Cómo se limpia un casco bajo el agua en Cartagena, cuándo revisar el antifouling y cuánto cuesta una limpieza para un velero de 40 pies o un yate de motor de 35 pies.",
     dateISO: "2026-06-22",
     dateLabel: "22 Jun 2026",
     readTime: "8 min de lectura",
@@ -318,7 +318,7 @@ window.BLOG_POSTS = [
     url: "blog/buzos-limpieza-casco-cartagena/",
     title: "Buzos para Limpieza de Casco en Cartagena: Precios 2026",
     excerpt:
-      "¿Cuánto cobran los buzos por limpieza de casco en Cartagena? Precios 2026 por eslora, zonas de cobertura y cómo elegir un servicio profesional certificado.",
+      "Compara dos precios por limpieza de casco en Cartagena, revisa qué debe incluir la propuesta del buzo y qué datos enviar para cotizar tu embarcación.",
     dateISO: "2026-05-27",
     dateLabel: "27 May 2026",
     readTime: "6 min de lectura",
@@ -818,9 +818,9 @@ window.BLOG_POSTS = [
     slug: "precio-limpieza-casco-cartagena",
     url: "blog/precio-limpieza-casco-cartagena/",
     title:
-      "Precio Limpieza de Casco en Cartagena (2026): Valor por Pie y Plan Mensual",
+      "¿Cuánto cuesta la limpieza de casco en el agua en Cartagena?",
     excerpt:
-      "Conoce el valor por pie, que incluye el servicio y cuando conviene un plan mensual para yates y veleros en Cartagena.",
+      "Compara dos valores totales de limpieza en el agua para un velero y un yate de motor. Conoce qué datos enviar para cotizar tu embarcación en Cartagena.",
     dateISO: "2026-05-25",
     dateLabel: "25 May 2026",
     readTime: "6 min de lectura",
@@ -917,9 +917,9 @@ window.BLOG_POSTS = [
   {
     slug: "limpieza-casco-catamaran-cartagena",
     url: "blog/limpieza-casco-catamaran-cartagena/",
-    title: "Limpieza de Casco para Catamaranes en Cartagena: Puntos Criticos",
+    title: "Limpieza de casco de un catamarán en Cartagena",
     excerpt:
-      "Zonas sensibles, recomendaciones de servicio y errores comunes en mantenimiento submarino de catamaranes.",
+      "Conoce qué revisar en las dos carenas, cómo preparar la visita y qué datos necesita el equipo para cotizar tu catamarán en Cartagena.",
     dateISO: "2026-05-25",
     dateLabel: "25 May 2026",
     readTime: "6 min de lectura",
@@ -1017,9 +1017,9 @@ window.BLOG_POSTS = [
   {
     slug: "suscripcion-limpieza-casco",
     url: "blog/suscripcion-limpieza-casco/",
-    title: "Suscripcion Mensual de Limpieza de Casco: Cuando Si Conviene",
+    title: "¿Cuándo conviene programar la limpieza de casco?",
     excerpt:
-      "Evalua si el plan mensual reduce costos operativos segun frecuencia de uso, tipo de embarcacion y zona.",
+      "Decide entre una limpieza puntual y visitas periódicas según el uso de tu embarcación, el estado del casco y la disponibilidad del muelle en Cartagena.",
     dateISO: "2026-05-25",
     dateLabel: "25 May 2026",
     readTime: "6 min de lectura",

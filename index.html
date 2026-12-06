@@ -2,44 +2,17 @@
 <html lang="es-CO" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <!-- Google Analytics - lazy loaded for better performance -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      (function () {
-        function loadGA() {
-          if (window._gaLoaded) return;
-          window._gaLoaded = true;
-          var s = document.createElement("script");
-          s.async = true;
-          s.src = "https://www.googletagmanager.com/gtag/js?id=G-01GC6QM018";
-          document.head.appendChild(s);
-          gtag("js", new Date());
-          gtag("config", "G-01GC6QM018");
-        }
-        function scheduleGA() {
-          setTimeout(loadGA, 20000);
-        }
-        if (document.readyState === "complete") scheduleGA();
-        else window.addEventListener("load", scheduleGA, { once: true });
-        ["pointerdown", "keydown"].forEach(function (e) {
-          document.addEventListener(e, loadGA, { once: true, passive: true });
-        });
-      })();
-    </script>
     <link rel="icon" href="/favicon.ico?v=20260812" sizes="any" />
     <link rel="icon" href="/favicon.svg?v=20260812" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/images/icon-192.png?v=20260812" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Boat Detailing en Cartagena para Yates y Botes</title>
-    <link rel="stylesheet" href="css/home-bundle.css?v=20261124-olas-blog" />
+    <link rel="stylesheet" href="css/home-bundle.css?v=20261206-cotizacion" />
 
     <!-- SEO Meta Tags -->
     <meta
       name="description"
-      content="Boat detailing en Cartagena para yates y botes: pulido de gelcoat, limpieza de cojinería, pisos EVA, pintura y reparación. Solicita una visita técnica."
+      content="Boat detailing en su marina de Cartagena. Cotice pulido de gelcoat, limpieza de cojinería o pisos EVA para su yate. Coordinamos la visita según el muelle y el acceso."
     />
     <meta
       name="keywords"
@@ -86,7 +59,7 @@
     />
     <meta
       property="og:description"
-      content="Boat detailing en Cartagena para yates y botes: pulido de gelcoat, limpieza de cojinería, pisos EVA, pintura y reparación. Solicita una visita técnica."
+      content="Boat detailing en su marina de Cartagena. Cotice pulido de gelcoat, limpieza de cojinería o pisos EVA para su yate. Coordinamos la visita según el muelle y el acceso."
     />
     <meta
       property="og:image"
@@ -103,7 +76,7 @@
     />
     <meta
       name="twitter:description"
-      content="Boat detailing en Cartagena para yates y botes: pulido de gelcoat, limpieza de cojinería, pisos EVA, pintura y reparación. Solicita una visita técnica."
+      content="Boat detailing en su marina de Cartagena. Cotice pulido de gelcoat, limpieza de cojinería o pisos EVA para su yate. Coordinamos la visita según el muelle y el acceso."
     />
     <meta
       name="twitter:image"
@@ -551,7 +524,7 @@
         }
       }
     </style>
-    <link rel="stylesheet" href="/css/public-controls.css?v=20261124-acciones">
+    <link rel="stylesheet" href="/css/public-controls.css?v=20261206-cotizacion">
 </head>
   <body
     class="bg-navy-900 text-slate-800 antialiased selection:bg-gold-400 selection:text-navy-900"
@@ -1076,9 +1049,9 @@
         <p
           class="home-hero-description text-slate-200 text-lg md:text-xl font-light max-w-2xl mx-auto mb-8 leading-relaxed tracking-wide"
         >
-          Evaluamos su embarcación, definimos un alcance claro y ejecutamos
-          pulido de gelcoat, pisos EVA, reparación, pintura naval y limpieza de
-          cojinería.
+          Coordinamos la visita a su marina en Cartagena para evaluar el casco,
+          la cubierta o la cojinería de su embarcación. Con esa revisión definimos
+          qué conviene limpiar, pulir, instalar o reparar.
           <span class="hidden md:inline"
             >El pulido profesional de gelcoat está disponible desde
             <strong class="text-gold-400">$90.000/pie</strong>,
@@ -1162,16 +1135,21 @@
             <div
               class="featured-star-media relative md:w-2/3 h-48 sm:h-64 md:h-auto overflow-hidden w-full"
             >
-              <img
-                src="images/casos-reales/le-meridiem-pulido/costado-560.webp"
-                srcset="images/casos-reales/le-meridiem-pulido/costado-560.webp 560w, images/casos-reales/le-meridiem-pulido/costado-960.webp 960w"
-                sizes="(max-width: 767px) 100vw, 67vw"
-                alt="Reflejos del muelle en el costado pulido del yate Le Meridiem"
-                loading="lazy"
-                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                width="560"
-                height="747"
-              />
+              <picture class="block w-full h-full">
+                <source media="(max-width: 767px)"
+                  srcset="images/casos-reales/le-meridiem-pulido/costado-tarjeta-480.webp 480w, images/casos-reales/le-meridiem-pulido/costado-tarjeta-800.webp 800w" sizes="100vw" />
+                <source media="(min-width: 1280px)" srcset="images/casos-reales/le-meridiem-pulido/costado-tarjeta-880.webp" />
+                <img
+                  src="images/casos-reales/le-meridiem-pulido/costado-560.webp"
+                  srcset="images/casos-reales/le-meridiem-pulido/costado-560.webp 560w, images/casos-reales/le-meridiem-pulido/costado-960.webp 960w"
+                  sizes="(max-width: 767px) 100vw, 67vw"
+                  alt="Reflejos del muelle en el costado pulido del yate Le Meridiem"
+                  loading="lazy"
+                  class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  width="560"
+                  height="747"
+                />
+              </picture>
               <div
                 class="absolute inset-0 bg-gradient-to-b from-transparent to-navy-900/60 md:hidden"
               ></div>
@@ -1256,7 +1234,7 @@
           class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 justify-items-center"
         >
           <a href="lavado-profundo-cartagena.html" class="cbd-card shine-on-hover group relative overflow-hidden rounded-sm shadow-lg aspect-[3/4]">
-            <img src="images/casos-reales/lavado-profundo/4229.webp" alt="Asientos de popa y cubierta tras el lavado profundo" loading="lazy" width="900" height="1200" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+            <img src="images/casos-reales/lavado-profundo/4229-tarjeta-320.webp" srcset="images/casos-reales/lavado-profundo/4229-tarjeta-320.webp 320w, images/casos-reales/lavado-profundo/4229-tarjeta-560.webp 560w, images/casos-reales/lavado-profundo/4229.webp 900w" sizes="(max-width: 1023px) calc(50vw - 24px), (max-width: 1279px) calc(25vw - 30px), 300px" alt="Asientos de popa y cubierta tras el lavado profundo" loading="lazy" width="900" height="1200" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
             <div class="absolute inset-0 bg-gradient-to-t from-navy-900/90 via-navy-900/40 to-transparent"></div>
             <div class="absolute bottom-0 left-0 right-0 p-4 md:p-6">
               <span class="text-gold-400 text-[10px] md:text-xs font-bold uppercase tracking-wider">Interior y exterior</span>
@@ -1483,7 +1461,6 @@
                 <source media="(max-width: 767px)" srcset="images/casos-reales/le-meridiem-pulido/proa-560.webp" />
                 <img src="images/casos-reales/le-meridiem-pulido/proa-960.webp" alt="Proa del yate Le Meridiem después del pulido integral" loading="lazy" decoding="async" width="960" height="1280" />
               </picture>
-              <span class="home-case-badge">Caso real</span>
             </div>
             <figcaption>
               <span>Le Meridiem · Princess 65 pies</span>
@@ -1515,7 +1492,6 @@
                   height="1280"
                 />
               </picture>
-              <span class="home-case-badge">Caso real</span>
             </div>
             <figcaption>
               <span>HAYA · Azimut 46 pies</span>
@@ -1547,7 +1523,6 @@
                   height="1280"
                 />
               </picture>
-              <span class="home-case-badge">Caso real</span>
             </div>
             <figcaption>
               <span>Abracchi II · Motor fuera de borda</span>
@@ -1579,7 +1554,6 @@
                   height="1280"
                 />
               </picture>
-              <span class="home-case-badge">Caso real</span>
             </div>
             <figcaption>
               <span>Satori · First Yacht 53 pies</span>
@@ -2235,15 +2209,26 @@
                     class="w-full border-b border-slate-300 py-2 focus:outline-none focus:border-gold-400 transition-colors bg-transparent text-slate-600"
                   >
                     <option value="" selected disabled>Seleccione un servicio</option>
-                    <option>Pulido de Yates y Botes</option>
-                    <option>Pisos Sintéticos EVA</option>
-                    <option>Reparación de Gelcoat o Fibra</option>
-                    <option>Pintura Naval</option>
-                    <option>Limpieza de Cojinería y Tapicería</option>
-                    <option>Electricidad y Aire Acondicionado</option>
-                    <option>Mecánica Naval</option>
-                    <option>Limpieza de Casco</option>
-                    <option>Otro</option>
+                    <option data-service-id="cubierta-sintetica">Pisos sintéticos EVA</option>
+                    <option data-service-id="paint-polishing">Pulido de gelcoat</option>
+                    <option data-service-id="lavado-profundo-cartagena">Lavado profundo</option>
+                    <option data-service-id="gelcoat">Reparación de gelcoat</option>
+                    <option data-service-id="boat-painting">Pintura naval</option>
+                    <option data-service-id="interior-detailing">Cojinería y tapicería</option>
+                    <option data-service-id="electrical-systems">Electricidad y aire acondicionado</option>
+                    <option data-service-id="mecanica-naval">Mecánica naval</option>
+                    <option data-service-id="fibra">Reparación de fibra de vidrio</option>
+                    <option data-service-id="calcomanias">Calcomanías y gráficos</option>
+                    <option data-service-id="ceramic-coating">Recubrimiento cerámico</option>
+                    <option data-service-id="cubierta-teka">Cubierta de teca</option>
+                    <option data-service-id="bottom-paint">Antifouling</option>
+                    <option data-service-id="engine-painting">Pintura de motores</option>
+                    <option data-service-id="anti-corrosion">Control anticorrosivo</option>
+                    <option data-service-id="technical-wash">Lavado técnico</option>
+                    <option data-service-id="polarizado">Polarizado nanocerámico</option>
+                    <option data-service-id="hull-cleaning">Limpieza de casco en agua</option>
+                    <option data-service-id="ppf">Película protectora PPF</option>
+                    <option data-service-id="otro">Otro / Necesito orientación</option>
                   </select>
                 </div>
                 <div class="space-y-2 w-full">
@@ -2308,6 +2293,7 @@
                   e.preventDefault();
 
                   // Validar campos requeridos manualmente
+                  if (submitBtn.disabled) return;
                   if (!form.checkValidity()) {
                     form.reportValidity();
                     return;
@@ -2323,6 +2309,7 @@
                       headers: { Accept: "application/json" },
                     });
                     if (res.ok) {
+                      if (window.CBDConsultas) window.CBDConsultas.confirmed(form);
                       form.style.display = "none";
                       successDiv.style.display = "block";
                       successDiv.focus({ preventScroll: true });
@@ -2499,6 +2486,6 @@
         { once: true },
       );
     </script>
-    <script defer src="/js/meta-pixel.js?v=20260831-1"></script>
+    <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>
   </body>
 </html>

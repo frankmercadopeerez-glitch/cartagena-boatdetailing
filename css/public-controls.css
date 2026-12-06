@@ -284,7 +284,7 @@ html.mobile-nav-open, html.mobile-nav-open body { overflow: hidden; }
 }
 
 /* Price panels and photo badges follow the same curve as the action controls. */
-:is(.featured-service-badge, .service-card-badge, .home-case-badge, .featured-service-price, .featured-service-action) {
+:is(.featured-service-badge, .service-card-badge, .featured-service-price, .featured-service-action) {
   border-radius: var(--cbd-corner-radius);
 }
 .featured-star-card {
@@ -367,11 +367,7 @@ body { font-variant-numeric: lining-nums; }
 /* The numeric glyphs come from the same local Inter files used by the body. */
 @font-face {
   font-family: "CBD Figures"; src: url("../fonts/inter-normal-400-latin.woff2") format("woff2");
-  font-weight: 400; font-display: swap; unicode-range: U+0030-0039;
-}
-@font-face {
-  font-family: "CBD Figures"; src: url("../fonts/inter-normal-700-latin.woff2") format("woff2");
-  font-weight: 600 900; font-display: swap; unicode-range: U+0030-0039;
+  font-weight: 100 900; font-display: swap; unicode-range: U+0030-0039;
 }
 body :is(h1,h2,h3,h4).font-serif, body.cbd-article :is(h1,h2,h3) {
   font-family: "CBD Figures", "Playfair Display", Georgia, serif;

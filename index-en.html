@@ -2,35 +2,6 @@
 <html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <!-- Google Analytics - lazy loaded for better performance -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      (function () {
-        function loadGA() {
-          if (window._gaLoaded) return;
-          window._gaLoaded = true;
-          var s = document.createElement("script");
-          s.async = true;
-          s.src = "https://www.googletagmanager.com/gtag/js?id=G-01GC6QM018";
-          document.head.appendChild(s);
-          gtag("js", new Date());
-          gtag("config", "G-01GC6QM018");
-        }
-        if (document.readyState === "complete") {
-          setTimeout(loadGA, 2000);
-        } else {
-          window.addEventListener("load", function () {
-            setTimeout(loadGA, 2000);
-          });
-        }
-        ["click", "touchstart", "scroll", "keydown"].forEach(function (e) {
-          document.addEventListener(e, loadGA, { once: true, passive: true });
-        });
-      })();
-    </script>
     <link rel="icon" href="/favicon.ico?v=20260812" sizes="any" />
     <link rel="icon" href="/favicon.svg?v=20260812" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/images/icon-192.png?v=20260812" />
@@ -800,7 +771,7 @@
     <noscript><link rel="stylesheet" href="css/tailwind.css?v=20261123-marca" /></noscript>
     <link rel="preload" href="css/styles.css?v=20261124-olas-blog" as="style" onload="this.onload=null;this.rel='stylesheet'" />
     <noscript><link rel="stylesheet" href="css/styles.css?v=20261124-olas-blog" /></noscript>
-    <link rel="stylesheet" href="css/site-polish.css?v=20261124-olas-blog" />
+    <link rel="stylesheet" href="css/site-polish.css?v=20261206-cotizacion" />
 
     <!-- Google Fonts async -->
     <!-- Phosphor Icons (defer) -->
@@ -1059,7 +1030,7 @@
         ]
       }
     </script>
-    <link rel="stylesheet" href="/css/public-controls.css?v=20261124-acciones">
+    <link rel="stylesheet" href="/css/public-controls.css?v=20261206-cotizacion">
 </head>
   <body
     class="bg-navy-900 text-slate-800 antialiased selection:bg-gold-400 selection:text-navy-900"
@@ -1561,16 +1532,21 @@
             <div
               class="relative md:w-2/3 h-64 md:h-auto overflow-hidden w-full"
             >
-              <img
-                src="images/casos-reales/le-meridiem-pulido/costado-560.webp"
-                srcset="images/casos-reales/le-meridiem-pulido/costado-560.webp 560w, images/casos-reales/le-meridiem-pulido/costado-960.webp 960w"
-                sizes="(max-width: 767px) 100vw, 67vw"
-                alt="Dockside reflections along the polished hull of Le Meridiem"
-                loading="lazy"
-                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                width="560"
-                height="747"
-              />
+              <picture class="block w-full h-full">
+                <source media="(max-width: 767px)"
+                  srcset="images/casos-reales/le-meridiem-pulido/costado-tarjeta-480.webp 480w, images/casos-reales/le-meridiem-pulido/costado-tarjeta-800.webp 800w" sizes="100vw" />
+                <source media="(min-width: 1280px)" srcset="images/casos-reales/le-meridiem-pulido/costado-tarjeta-880.webp" />
+                <img
+                  src="images/casos-reales/le-meridiem-pulido/costado-560.webp"
+                  srcset="images/casos-reales/le-meridiem-pulido/costado-560.webp 560w, images/casos-reales/le-meridiem-pulido/costado-960.webp 960w"
+                  sizes="(max-width: 767px) 100vw, 67vw"
+                  alt="Dockside reflections along the polished hull of Le Meridiem"
+                  loading="lazy"
+                  class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  width="560"
+                  height="747"
+                />
+              </picture>
               <div
                 class="absolute inset-0 bg-gradient-to-b from-transparent to-navy-900/60 md:hidden"
               ></div>
@@ -2092,7 +2068,6 @@
                 <source media="(max-width: 767px)" srcset="images/casos-reales/le-meridiem-pulido/proa-560.webp" />
                 <img src="images/casos-reales/le-meridiem-pulido/proa-960.webp" alt="Le Meridiem yacht bow after complete polishing" loading="lazy" decoding="async" width="960" height="1280" />
               </picture>
-              <span class="home-case-badge">Real project</span>
             </div>
             <figcaption><span>Le Meridiem · 65 ft Princess</span><h3>Complete white gelcoat polishing</h3><p>3M Marine correction, refining and protection across accessible exterior surfaces.</p></figcaption>
           </figure>
@@ -2102,7 +2077,6 @@
                 <source media="(max-width: 767px)" srcset="images/casos-reales/haya-foam-deck/despues-01-560.webp" />
                 <img src="images/casos-reales/haya-foam-deck/despues-01-960.webp" alt="Custom EVA foam deck installed aboard the yacht HAYA in Cartagena" loading="lazy" decoding="async" width="960" height="1280" />
               </picture>
-              <span class="home-case-badge">Real project</span>
             </div>
             <figcaption><span>HAYA · 46 ft Azimut</span><h3>Custom EVA foam deck</h3><p>Fourteen sheets cut to fit the yacht's deck and circulation areas.</p></figcaption>
           </figure>
@@ -2112,7 +2086,6 @@
                 <source media="(max-width: 767px)" srcset="images/casos-reales/abracchi-ii-pintura-motor/despues-01-560.webp" />
                 <img src="images/casos-reales/abracchi-ii-pintura-motor/despues-01-960.webp" alt="Abracchi II outboard engine cowling after refinishing" loading="lazy" decoding="async" width="960" height="1280" />
               </picture>
-              <span class="home-case-badge">Real project</span>
             </div>
             <figcaption><span>Abracchi II · Outboard engine</span><h3>Exterior finish restoration</h3><p>Preparation and painting of the upper cowling affected by continuous sun exposure.</p></figcaption>
           </figure>
@@ -2122,7 +2095,6 @@
                 <source media="(max-width: 767px)" srcset="images/casos-reales/satori-pulido-integral/resultado-03-560.webp" />
                 <img src="images/casos-reales/satori-pulido-integral/resultado-03-960.webp" alt="Satori sailboat gelcoat after comprehensive polishing in Cartagena" loading="lazy" decoding="async" width="960" height="1280" />
               </picture>
-              <span class="home-case-badge">Real project</span>
             </div>
             <figcaption><span>Satori · 53 ft First Yacht</span><h3>Comprehensive gelcoat polishing</h3><p>Correction and polishing with the 3M Marine system across the hull, superstructure and deck.</p></figcaption>
           </figure>
@@ -2388,94 +2360,26 @@
                 <div
                   class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-slate-600"
                 >
-                  <label
-                    class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"
-                  >
-                    <input
-                      type="checkbox"
-                      name="servicio[]"
-                      value="PPF / Maximum Protection"
-                      class="accent-gold-400"
-                    />
-                    PPF / Maximum Protection
-                  </label>
-                  <label
-                    class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"
-                  >
-                    <input
-                      type="checkbox"
-                      name="servicio[]"
-                      value="Engine Painting"
-                      class="accent-gold-400"
-                    />
-                    Engine Painting
-                  </label>
-                  <label
-                    class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"
-                  >
-                    <input
-                      type="checkbox"
-                      name="servicio[]"
-                      value="Ceramic Coating"
-                      class="accent-gold-400"
-                    />
-                    Ceramic Coating
-                  </label>
-                  <label
-                    class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"
-                  >
-                    <input
-                      type="checkbox"
-                      name="servicio[]"
-                      value="Gelcoat Restoration"
-                      class="accent-gold-400"
-                    />
-                    Gelcoat Restoration
-                  </label>
-                  <label
-                    class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"
-                  >
-                    <input
-                      type="checkbox"
-                      name="servicio[]"
-                      value="Interior Detailing"
-                      class="accent-gold-400"
-                    />
-                    Interior Detailing
-                  </label>
-                  <label
-                    class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"
-                  >
-                    <input
-                      type="checkbox"
-                      name="servicio[]"
-                      value="Monthly Maintenance Plan"
-                      class="accent-gold-400"
-                    />
-                    Monthly Maintenance Plan
-                  </label>
-                  <label
-                    class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"
-                  >
-                    <input
-                      type="checkbox"
-                      name="servicio[]"
-                      value="Full Polish"
-                      class="accent-gold-400"
-                    />
-                    Full Polish
-                  </label>
-                  <label
-                    class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"
-                  >
-                    <input
-                      type="checkbox"
-                      name="servicio[]"
-                      value="Other"
-                      class="accent-gold-400"
-                    />
-                    Other
-                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="cubierta-sintetica" value="Synthetic EVA decking" class="accent-gold-400 shrink-0" /> <span>Synthetic EVA decking</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="paint-polishing" value="Gelcoat polishing" class="accent-gold-400 shrink-0" /> <span>Gelcoat polishing</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="lavado-profundo-cartagena" value="Deep cleaning" class="accent-gold-400 shrink-0" /> <span>Deep cleaning</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="gelcoat" value="Gelcoat repair" class="accent-gold-400 shrink-0" /> <span>Gelcoat repair</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="boat-painting" value="Boat painting" class="accent-gold-400 shrink-0" /> <span>Boat painting</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="interior-detailing" value="Upholstery and interior detailing" class="accent-gold-400 shrink-0" /> <span>Upholstery and interior detailing</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="electrical-systems" value="Electrical systems and air conditioning" class="accent-gold-400 shrink-0" /> <span>Electrical systems and air conditioning</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="mecanica-naval" value="Marine mechanics" class="accent-gold-400 shrink-0" /> <span>Marine mechanics</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="fibra" value="Fiberglass repair" class="accent-gold-400 shrink-0" /> <span>Fiberglass repair</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="calcomanias" value="Decals and graphics" class="accent-gold-400 shrink-0" /> <span>Decals and graphics</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="ceramic-coating" value="Ceramic coating" class="accent-gold-400 shrink-0" /> <span>Ceramic coating</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="cubierta-teka" value="Teak decking" class="accent-gold-400 shrink-0" /> <span>Teak decking</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="bottom-paint" value="Antifouling" class="accent-gold-400 shrink-0" /> <span>Antifouling</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="engine-painting" value="Engine painting" class="accent-gold-400 shrink-0" /> <span>Engine painting</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="anti-corrosion" value="Corrosion control" class="accent-gold-400 shrink-0" /> <span>Corrosion control</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="technical-wash" value="Technical wash" class="accent-gold-400 shrink-0" /> <span>Technical wash</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="polarizado" value="Ceramic window tint" class="accent-gold-400 shrink-0" /> <span>Ceramic window tint</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="hull-cleaning" value="Underwater hull cleaning" class="accent-gold-400 shrink-0" /> <span>Underwater hull cleaning</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="ppf" value="Paint protection film (PPF)" class="accent-gold-400 shrink-0" /> <span>Paint protection film (PPF)</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="otro" value="Other / I need advice" class="accent-gold-400 shrink-0" /> <span>Other / I need advice</span></label>
                 </div>
               </div>
 
@@ -2523,6 +2427,7 @@
                   e.preventDefault();
 
                   // Validar campos requeridos manualmente
+                  if (submitBtn.disabled) return;
                   if (!form.checkValidity()) {
                     form.reportValidity();
                     return;
@@ -2532,7 +2437,7 @@
                   hiddenTel.value = countrySelect.value + numInput.value;
 
                   submitBtn.disabled = true;
-                  submitBtn.textContent = "Enviando...";
+                  submitBtn.textContent = "Sending...";
 
                   try {
                     var res = await fetch(form.action, {
@@ -2541,6 +2446,7 @@
                       headers: { Accept: "application/json" },
                     });
                     if (res.ok) {
+                      if (window.CBDConsultas) window.CBDConsultas.confirmed(form);
                       form.style.display = "none";
                       successDiv.style.display = "block";
                       successDiv.focus({ preventScroll: true });
@@ -2703,6 +2609,6 @@
     <script defer src="js/main.js?v=20261124-acciones"></script>
     <script defer src="js/case-gallery.js?v=20260820-1"></script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script defer src="/js/meta-pixel.js?v=20260824-1"></script>
+    <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>
   </body>
 </html>

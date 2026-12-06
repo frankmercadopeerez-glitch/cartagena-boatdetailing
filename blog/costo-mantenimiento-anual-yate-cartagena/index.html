@@ -2,28 +2,6 @@
 <html lang="es-CO" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <!-- Google Analytics - lazy loaded for better performance -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      (function(){
-        function loadGA(){
-          if(window._gaLoaded)return;
-          window._gaLoaded=true;
-          var s=document.createElement('script');
-          s.async=true;
-          s.src='https://www.googletagmanager.com/gtag/js?id=G-01GC6QM018';
-          document.head.appendChild(s);
-          gtag('js',new Date());
-          gtag('config','G-01GC6QM018');
-        }
-        if(document.readyState==='complete'){setTimeout(loadGA,2000);}
-        else{window.addEventListener('load',function(){setTimeout(loadGA,2000);});}
-        ['click','touchstart','scroll','keydown'].forEach(function(e){
-          document.addEventListener(e,loadGA,{once:true,passive:true});
-        });
-      })();
-    </script>
     <link rel="icon" href="/favicon.ico?v=20260812" sizes="any" />
     <link rel="icon" href="/favicon.svg?v=20260812" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/images/icon-192.png?v=20260812" />
@@ -75,7 +53,7 @@
         "description": "Referencias para planificar el mantenimiento anual de un yate en Cartagena según eslora, estado, uso y alcance confirmado en inspección.",
         "url": "https://www.colombiaboatdetailing.com/blog/costo-mantenimiento-anual-yate-cartagena/",
         "datePublished": "2026-05-28",
-        "dateModified": "2026-08-20",
+        "dateModified": "2026-12-06",
         "image": "https://www.colombiaboatdetailing.com/images/blog/costo-mantenimiento-anual-yate-cartagena.webp",
         "inLanguage": "es-CO",
         "author": {
@@ -106,7 +84,7 @@
             "name": "¿Cuánto cuesta el mantenimiento anual completo de un yate de 40 pies en Cartagena?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Para un yate de 40 pies con mantenimiento completo (4 limpiezas de casco, antifouling anual, 2 lavados técnicos, pulido semestral) el presupuesto anual está entre $12.000.000 y $18.000.000 COP según el estado del casco y las protecciones activas."
+              "text": "En el ejemplo de 40 pies, los servicios de la tabla suman $14.000.000 COP antes de añadir las limpiezas de casco. Para calcular el presupuesto completo, sume el valor confirmado para su embarcación por el número de visitas acordado."
             }
           },
           {
@@ -246,8 +224,8 @@
       ]
     }
     </script>
-      <link rel="stylesheet" href="../../css/site-polish.css?v=20261124-olas-blog" />
-  <link rel="stylesheet" href="/css/public-controls.css?v=20261124-acciones">
+      <link rel="stylesheet" href="../../css/site-polish.css?v=20261206-cotizacion" />
+  <link rel="stylesheet" href="/css/public-controls.css?v=20261206-cotizacion">
 </head>
   <body
       class="cbd-article antialiased selection:bg-gold-400 selection:text-navy-900 bg-white text-slate-800"
@@ -388,7 +366,7 @@
             fetchpriority="high" width="800" height="536" />
 
           <p class="text-sm text-slate-500 mb-8">
-            Actualizado el 20 de agosto de 2026. Los valores de esta guía son referencias de planeación, no una cotización: el alcance final se confirma después de revisar la embarcación, sus accesos y el estado de cada superficie o sistema.
+            Actualizado el 6 de diciembre de 2026. Los valores de esta guía son referencias de planeación, no una cotización: el alcance final se confirma después de revisar la embarcación, sus accesos y el estado de cada superficie o sistema.
           </p>
 
           <div class="bg-slate-50 border-l-4 border-gold-400 p-6 mb-10">
@@ -437,14 +415,11 @@
                 Precio orientativo por limpieza:
               </p>
               <ul class="space-y-2 text-slate-700 font-light">
-                <li>Hasta 30 pies: $350.000 – $500.000 COP</li>
-                <li>30-45 pies: $500.000 – $800.000 COP</li>
-                <li>45-60 pies: $800.000 – $1.200.000 COP</li>
-                <li>60+ pies: Cotización</li>
+                <li>Velero de 40 pies: $150.000 COP por limpieza.</li>
+                <li>Yate de motor de 35 pies: $200.000 COP por limpieza.</li>
               </ul>
               <p class="text-slate-500 text-sm font-light mt-3">
-                ✱ 4 limpiezas anuales para yate de 40 pies:
-                <strong>aprox. $2.800.000 COP</strong>
+                Para otras embarcaciones, confirme el valor por visita antes de calcular el presupuesto anual.
               </p>
             </div>
 
@@ -541,8 +516,7 @@
               Presupuesto Anual por Eslora: Resumen
             </h2>
             <p class="text-slate-700 font-light text-lg mb-6 leading-relaxed">
-              Combinando todos los servicios de mantenimiento preventivo, estos
-              son los rangos de presupuesto anual realistas para Cartagena:
+              La tabla suma los demás servicios del ejemplo. Añada la limpieza de casco según el tipo de embarcación y el número de visitas.
             </p>
 
             <div class="overflow-x-auto mb-10">
@@ -557,10 +531,8 @@
                 </thead>
                 <tbody>
                   <tr class="border-b border-white/10 bg-white">
-                    <td class="p-4 text-slate-700">Limpieza de casco (4×)</td>
-                    <td class="p-4 text-center text-slate-700">$1.600.000</td>
-                    <td class="p-4 text-center text-slate-700">$2.800.000</td>
-                    <td class="p-4 text-center text-slate-700">$4.000.000</td>
+                    <td class="p-4 text-slate-700">Limpieza de casco</td>
+                    <td colspan="3" class="p-4 text-center text-slate-700">Por cotizar según la embarcación y la frecuencia</td>
                   </tr>
                   <tr class="border-b border-white/10 bg-slate-50">
                     <td class="p-4 text-slate-700">Antifouling anual</td>
@@ -589,15 +561,15 @@
                   <tr
                     class="bg-gold-400/10 border-t-2 border-gold-400 font-bold"
                   >
-                    <td class="p-4 text-navy-900 font-bold">TOTAL ANUAL</td>
+                    <td class="p-4 text-navy-900 font-bold">Subtotal sin limpieza de casco</td>
                     <td class="p-4 text-center text-navy-900 font-bold">
-                      ≈ $11.800.000
+                      ≈ $10.200.000
                     </td>
                     <td class="p-4 text-center text-navy-900 font-bold">
-                      ≈ $16.800.000
+                      ≈ $14.000.000
                     </td>
                     <td class="p-4 text-center text-navy-900 font-bold">
-                      ≈ $21.900.000
+                      ≈ $17.900.000
                     </td>
                   </tr>
                 </tbody>
@@ -646,10 +618,7 @@
                     Plan de Mantenimiento con Descuento
                   </h4>
                   <p class="text-slate-600 font-light text-sm">
-                    Contratar un plan anual de limpiezas (4-6 limpiezas de casco
-                    + lavados técnicos) con Colombia Boat Detailing ofrece
-                    descuentos de 15-20% sobre el precio de servicios
-                    individuales.
+                    Pida una propuesta que indique el valor por visita, la frecuencia y las tareas incluidas en cada limpieza.
                   </p>
                 </div>
               </div>
@@ -682,11 +651,7 @@
               pies en Cartagena?
             </h3>
             <p class="text-slate-700 font-light text-lg mb-6 leading-relaxed">
-              Para un yate de 40 pies con mantenimiento completo (4 limpiezas de
-              casco, antifouling anual, 2 lavados técnicos, pulido anual) el
-              presupuesto total está entre $14.000.000 y $18.000.000 COP
-              anuales. Con ceramic coating activo se puede reducir a
-              $12.000.000-15.000.000.
+              En el ejemplo de 40 pies, los servicios de la tabla suman $14.000.000 COP antes de añadir las limpiezas de casco. Para calcular el presupuesto completo, sume el valor confirmado para su embarcación por el número de visitas acordado.
             </p>
 
             <h3 class="font-serif text-2xl text-navy-900 mb-3 mt-8">
@@ -925,6 +890,6 @@
     <script defer src="/js/mobile-ui.js?v=20261124-olas-blog"></script>
     <script defer src="../../js/main.js?v=20261124-acciones"></script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script defer src="/js/meta-pixel.js?v=20260824-1"></script>
+    <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>
   </body>
 </html>

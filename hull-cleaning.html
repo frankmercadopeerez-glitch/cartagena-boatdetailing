@@ -2,28 +2,6 @@
 <html lang="es-CO" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <!-- Google Analytics - lazy loaded for better performance -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      (function(){
-        function loadGA(){
-          if(window._gaLoaded)return;
-          window._gaLoaded=true;
-          var s=document.createElement('script');
-          s.async=true;
-          s.src='https://www.googletagmanager.com/gtag/js?id=G-01GC6QM018';
-          document.head.appendChild(s);
-          gtag('js',new Date());
-          gtag('config','G-01GC6QM018');
-        }
-        if(document.readyState==='complete'){setTimeout(loadGA,2000);}
-        else{window.addEventListener('load',function(){setTimeout(loadGA,2000);});}
-        ['click','touchstart','scroll','keydown'].forEach(function(e){
-          document.addEventListener(e,loadGA,{once:true,passive:true});
-        });
-      })();
-    </script>
     <link rel="icon" href="/favicon.ico?v=20260812" sizes="any" />
     <link rel="icon" href="/favicon.svg?v=20260812" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/images/icon-192.png?v=20260812" />
@@ -33,7 +11,7 @@
     <!-- SEO Meta Tags -->
     <meta
       name="description"
-      content="Limpieza de cascos de yates, veleros y botes en el agua en Cartagena. Retiro de algas y fouling sin varar, sujeto a inspección, acceso y estado del casco."
+      content="Limpieza subacuática en Cartagena. Dos ejemplos por limpieza de casco son $150.000 COP en total para un velero de 40 pies y $200.000 COP para un yate de motor de 35 pies."
     />
     <meta
       name="keywords"
@@ -74,7 +52,7 @@
     />
     <meta
       property="og:description"
-      content="Limpieza de cascos de yates, veleros y botes en el agua en Cartagena. Retiro de algas y fouling sin varar, sujeto a inspección, acceso y estado del casco."
+      content="Limpieza subacuática en Cartagena. Dos ejemplos por limpieza de casco son $150.000 COP en total para un velero de 40 pies y $200.000 COP para un yate de motor de 35 pies."
     />
     <meta
       property="og:image"
@@ -92,7 +70,7 @@
     />
     <meta
       name="twitter:description"
-      content="Limpieza de cascos de yates, veleros y botes en el agua en Cartagena. Retiro de algas y fouling sin varar, sujeto a inspección, acceso y estado del casco."
+      content="Limpieza subacuática en Cartagena. Dos ejemplos por limpieza de casco son $150.000 COP en total para un velero de 40 pies y $200.000 COP para un yate de motor de 35 pies."
     />
     <meta
       name="twitter:image"
@@ -101,62 +79,55 @@
 
     <!-- Schema.org Service + FAQ -->
     <script type="application/ld+json">
-        {
-          "@context": "https://schema.org",
-          "@type": "Service",
-          "name": "Limpieza de Casco en Agua para Yates y Veleros en Cartagena",
-          "alternateName": [
-                  "Hull Cleaning Cartagena",
-                  "Pulido de casco velero",
-                  "Limpieza submarina embarcaciones"
-          ],
-          "description": "Servicio de limpieza de cascos de yates, veleros y embarcaciones en el agua en Cartagena, Colombia. Retiro de incrustaciones, algas y fouling sin varar. Tarifa de referencia desde $20.000 COP por pie, sujeta a estado, acceso, seguridad e impuestos.",
-          "serviceType": "Hull Cleaning / Limpieza de Cascos",
-          "url": "https://www.colombiaboatdetailing.com/hull-cleaning.html",
-          "provider": {
-                  "@type": "LocalBusiness",
-                  "@id": "https://www.colombiaboatdetailing.com/#organization",
-                  "name": "Colombia Boat Detailing",
-                  "telephone": "+57-304-430-1112",
-                  "address": {
-                          "@type": "PostalAddress",
-                          "streetAddress": "Cartagena de Indias",
-                          "addressLocality": "Cartagena de Indias",
-                          "addressRegion": "Bolívar",
-                          "addressCountry": "CO"
-                  }
+      {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": "Limpieza de Casco en Agua para Yates y Veleros en Cartagena",
+        "alternateName": [
+          "Hull Cleaning Cartagena",
+          "Pulido de casco velero",
+          "Limpieza submarina embarcaciones"
+        ],
+        "description": "Limpieza de casco bajo el agua en Cartagena. Dos ejemplos en Cartagena son $150.000 COP en total por una limpieza de un velero de 40 pies y $200.000 COP en total por una limpieza de un yate de motor de 35 pies. Para otras embarcaciones confirmamos el valor después de revisar el tipo de casco, las incrustaciones y el acceso.",
+        "serviceType": "Hull Cleaning / Limpieza de Cascos",
+        "url": "https://www.colombiaboatdetailing.com/hull-cleaning.html",
+        "provider": {
+          "@type": "LocalBusiness",
+          "@id": "https://www.colombiaboatdetailing.com/#organization",
+          "name": "Colombia Boat Detailing",
+          "telephone": "+57-304-430-1112",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Cartagena de Indias",
+            "addressLocality": "Cartagena de Indias",
+            "addressRegion": "Bolívar",
+            "addressCountry": "CO"
+          }
+        },
+        "areaServed": [
+          {
+            "@type": "City",
+            "name": "Cartagena de Indias"
           },
-          "areaServed": [
-                  {
-                          "@type": "City",
-                          "name": "Cartagena de Indias"
-                  },
-                  {
-                          "@type": "Country",
-                          "name": "Colombia"
-                  }
-          ],
-          "offers": [
-                  {
-                          "@type": "Offer",
-                          "name": "Limpieza de casco por pie",
-                          "description": "Limpieza del casco en el agua por personal de buceo",
-                          "priceSpecification": {
-                                  "@type": "UnitPriceSpecification",
-                                  "price": "20000",
-                                  "priceCurrency": "COP",
-                                  "unitText": "pie de eslora"
-                          },
-                          "availability": "https://schema.org/InStock"
-                  },
-                  {
-                          "@type": "Offer",
-                          "name": "Suscripción mensual de mantenimiento de casco",
-                          "description": "Plan de mantenimiento mensual para limpieza recurrente del casco",
-                          "availability": "https://schema.org/InStock"
-                  }
-          ]
-  }
+          {
+            "@type": "Country",
+            "name": "Colombia"
+          }
+        ],
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Limpieza individual de casco en el agua",
+            "description": "Cotización por limpieza según la embarcación, el estado del casco y el acceso."
+          },
+          {
+            "@type": "Offer",
+            "name": "Suscripción mensual de mantenimiento de casco",
+            "description": "Plan de mantenimiento mensual para limpieza recurrente del casco",
+            "availability": "https://schema.org/InStock"
+          }
+        ]
+      }
     </script>
     <script type="application/ld+json">
 {
@@ -167,6 +138,22 @@
   "sameAs": "https://maps.app.goo.gl/HnKWMGY6tKthLGde8"
 }
 </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Cuánto cuesta una limpieza de casco en el agua?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Dos ejemplos en Cartagena son $150.000 COP en total por una limpieza de un velero de 40 pies y $200.000 COP en total por una limpieza de un yate de motor de 35 pies. Para otras embarcaciones confirmamos el valor después de revisar el tipo de casco, las incrustaciones y el acceso."
+            }
+          }
+        ]
+      }
+    </script>
     <!-- Tailwind CSS (compiled) -->
     <!-- Critical CSS inline — evita flash blanco sin esperar CSS externo -->
     <style>
@@ -301,8 +288,9 @@
         display: none;
       }
     </style>
-      <link rel="stylesheet" href="css/site-polish.css?v=20261124-olas-blog" />
-  <link rel="stylesheet" href="/css/public-controls.css?v=20261124-acciones">
+      <link rel="stylesheet" href="css/site-polish.css?v=20261206-cotizacion" />
+  <link rel="stylesheet" href="/css/public-controls.css?v=20261206-cotizacion">
+<link rel="stylesheet" href="/css/service-journey.css">
 </head>
   <body
     class="bg-navy-900 text-slate-800 antialiased selection:bg-gold-400 selection:text-navy-900"
@@ -530,19 +518,12 @@
             algas y fouling directamente en el agua en Cartagena.
           </p>
           <div class="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href="https://wa.me/573044301112?text=Hola%2C%20quiero%20cotizar%20la%20limpieza%20de%20casco%20para%20mi%20embarcaci%C3%B3n%20en%20Cartagena"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="cbd-button cbd-button--gold inline-block bg-gold-400 hover:bg-gold-500 text-navy-900 px-10 py-4 rounded-sm font-bold text-sm tracking-widest uppercase transition-all transform hover:scale-105 shadow-[0_0_30px_rgba(212,175,55,0.4)] text-center"
-            >
-              Cotizar Limpieza de Casco
-            </a>
+            <a class="cbd-button cbd-button--gold" href="/cotizar.html?service=hull-cleaning#cotizar-form">Cotizar la limpieza de casco</a>
             <a
               href="#precios"
               class="cbd-button cbd-button--light inline-block border border-white/30 hover:border-gold-400 text-white hover:text-gold-400 px-10 py-4 rounded-sm font-light text-sm tracking-widest uppercase transition-all text-center"
             >
-              Ver Precios
+              Ver precios por limpieza
             </a>
           </div>
         </div>
@@ -635,8 +616,9 @@
               <div
                 class="absolute -bottom-6 -left-6 bg-gold-400 text-navy-900 p-6 rounded-sm shadow-xl"
               >
-                <p class="price-with-currency font-bold text-3xl">$20.000<span class="price-currency">&nbsp;COP</span></p>
-                <p class="text-sm font-light">por pie de eslora</p>
+                <p class="text-sm font-semibold">Velero de 40 pies</p>
+                <p class="price-with-currency font-bold text-3xl">$150.000&nbsp;COP</p>
+                <p class="text-sm font-light">Total por una limpieza</p>
               </div>
             </div>
           </div>
@@ -654,11 +636,10 @@
               >Transparencia Total</span
             >
             <h2 class="font-serif text-4xl text-navy-900 mt-3">
-              Precios Claros, Sin Sorpresas
+              Precio por limpieza de casco
             </h2>
             <p class="text-slate-500 mt-4 font-light text-lg max-w-xl mx-auto">
-              Elige el plan que se adapte a las necesidades y uso de tu
-              embarcación.
+              Estos valores corresponden a una limpieza completa en cada una de las dos embarcaciones de ejemplo.
             </p>
           </div>
 
@@ -673,13 +654,19 @@
                   >Servicio Individual</span
                 >
                 <h3 class="font-serif text-3xl text-navy-900 mt-2">
-                  Por Pie de Eslora
+                  Dos ejemplos en Cartagena
                 </h3>
               </div>
-              <div class="flex items-end gap-2 mb-8">
-                <span class="price-with-currency font-bold text-5xl text-navy-900">$20.000<span class="price-currency">&nbsp;COP</span></span>
-                <span class="text-slate-500 font-light mb-2">/ pie</span>
-              </div>
+              <dl class="mb-8" aria-label="Totales por limpieza">
+                <div class="mb-4">
+                  <dt class="text-sm text-slate-600">Velero de 40 pies</dt>
+                  <dd class="price-with-currency font-bold text-3xl text-navy-900">$150.000&nbsp;COP</dd>
+                </div>
+                <div class="mb-4">
+                  <dt class="text-sm text-slate-600">Yate de motor de 35 pies</dt>
+                  <dd class="price-with-currency font-bold text-3xl text-navy-900">$200.000&nbsp;COP</dd>
+                </div>
+              </dl>
               <ul class="space-y-3 text-slate-600 font-light mb-10">
                 <li class="flex items-start gap-3">
                   <i
@@ -715,18 +702,7 @@
                   <span>Reporte fotográfico del estado del casco</span>
                 </li>
               </ul>
-              <div
-                class="bg-white/5 border border-white/10 rounded-sm p-4 mb-8 text-sm text-slate-500"
-              >
-                <p>
-                  <strong>Ejemplo:</strong> Velero de 40 pies →
-                  <strong class="text-navy-900">$800.000 COP</strong>
-                </p>
-                <p class="mt-1">
-                  Yate de motor de 35 pies →
-                  <strong class="text-navy-900">$700.000 COP</strong>
-                </p>
-              </div>
+              <p class="mb-8 text-sm text-slate-600">Para cotizar otra embarcación, indícanos el tipo de casco, su eslora, dónde está y cuándo fue su última limpieza.</p>
               <a
                 href="https://wa.me/573044301112?text=Hola%2C%20quiero%20cotizar%20la%20limpieza%20de%20casco%20para%20mi%20embarcaci%C3%B3n%20en%20Cartagena"
                 target="_blank"
@@ -749,17 +725,17 @@
               <div class="mb-6">
                 <span
                   class="text-xs font-bold text-gold-400 uppercase tracking-widest"
-                  >Mayor Ahorro</span
+                  >Mantenimiento programado</span
                 >
                 <h3 class="font-serif text-3xl text-white mt-2">
                   Suscripción Mensual
                 </h3>
               </div>
               <div class="flex items-end gap-2 mb-2">
-                <span class="font-bold text-5xl text-gold-400">Precio</span>
+                <span class="font-bold text-3xl text-gold-400">A cotizar</span>
               </div>
               <p class="text-slate-400 font-light mb-8 text-sm">
-                Personalizado según el tamaño y frecuencia de tu embarcación
+                Cotizamos las visitas según la embarcación y la frecuencia acordada.
               </p>
               <ul class="space-y-3 text-slate-300 font-light mb-10">
                 <li class="flex items-start gap-3">
@@ -773,14 +749,6 @@
                     class="ph ph-check-circle text-gold-400 text-xl mt-0.5"
                   ></i>
                   <span>Limpiezas programadas cada 4 u 8 semanas</span>
-                </li>
-                <li class="flex items-start gap-3">
-                  <i
-                    class="ph ph-check-circle text-gold-400 text-xl mt-0.5"
-                  ></i>
-                  <span
-                    >Descuento preferencial frente al precio por servicio</span
-                  >
                 </li>
                 <li class="flex items-start gap-3">
                   <i
@@ -1006,6 +974,21 @@
               <summary
                 class="flex justify-between items-center p-6 font-semibold text-navy-900 hover:text-gold-500 transition-colors"
               >
+                ¿Cuánto cuesta una limpieza de casco en el agua?
+                <i
+                  class="ph ph-caret-down text-gold-400 group-open:rotate-180 transition-transform flex-shrink-0"
+                ></i>
+              </summary>
+              <div class="px-6 pb-6 text-slate-600 font-light leading-relaxed">
+                Dos ejemplos en Cartagena son $150.000 COP en total por una limpieza de un velero de 40 pies y $200.000 COP en total por una limpieza de un yate de motor de 35 pies. Para otras embarcaciones confirmamos el valor después de revisar el tipo de casco, las incrustaciones y el acceso.
+              </div>
+            </details>
+            <details
+              class="faq-item bg-white border border-white/10 rounded-sm overflow-hidden group"
+            >
+              <summary
+                class="flex justify-between items-center p-6 font-semibold text-navy-900 hover:text-gold-500 transition-colors"
+              >
                 ¿Tengo que sacar el bote del agua para limpiarlo?
                 <i
                   class="ph ph-caret-down text-gold-400 group-open:rotate-180 transition-transform flex-shrink-0"
@@ -1112,14 +1095,10 @@
             Contáctanos hoy por WhatsApp y agendamos la limpieza en tu puesto de
             atraque sin complicaciones.
           </p>
-          <a
-            href="https://wa.me/573044301112?text=Hola%2C%20quiero%20cotizar%20la%20limpieza%20de%20casco%20para%20mi%20embarcaci%C3%B3n%20en%20Cartagena"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="cbd-button cbd-button--gold inline-block bg-gold-400 hover:bg-gold-500 text-navy-900 px-12 py-5 rounded-sm font-bold text-sm tracking-widest uppercase transition-all transform hover:scale-105 shadow-[0_0_40px_rgba(212,175,55,0.4)]"
-          >
-            Agendar Limpieza de Casco
-          </a>
+          <div class="journey-actions">
+            <a class="cbd-button cbd-button--gold" href="/cotizar.html?service=hull-cleaning#cotizar-form">Cotizar la limpieza de casco</a>
+            <a class="cbd-button cbd-button--light" href="https://wa.me/573044301112?text=Hola%2C%20quiero%20cotizar%20la%20limpieza%20de%20casco%20para%20mi%20embarcaci%C3%B3n%20en%20Cartagena" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
+          </div>
           <p class="text-slate-500 text-xs mt-6 font-light">
             Servicio disponible en Cartagena de Indias y toda la bahía de
             Cartagena
@@ -1246,6 +1225,6 @@
     <script defer src="/js/mobile-ui.js?v=20261124-olas-blog"></script>
     <script defer src="js/main.js?v=20261124-acciones"></script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script defer src="/js/meta-pixel.js?v=20260824-1"></script>
+    <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>
   </body>
 </html>

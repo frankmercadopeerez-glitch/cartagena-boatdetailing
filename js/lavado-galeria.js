@@ -9,7 +9,10 @@
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       origin = link;
-      const text = link.querySelector('img').alt;
+      const photo = link.querySelector('img');
+      const text = photo.alt;
+      enlarged.width = Number(photo.getAttribute('width'));
+      enlarged.height = Number(photo.getAttribute('height'));
       enlarged.alt = text;
       enlarged.src = link.href;
       label.textContent = text;

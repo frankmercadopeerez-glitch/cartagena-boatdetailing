@@ -1,0 +1,174 @@
+"""Verify the public quote journey locally. Requires Playwright and Chromium or Chrome.
+
+Run from any directory with: python tools/check-quote-journey.py
+Every request to Formspree and every other external service is intercepted.
+"""
+import json
+import os
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from functools import partial
+from pathlib import Path
+from threading import Thread
+from urllib.parse import unquote_plus, urlsplit
+
+from playwright.sync_api import sync_playwright
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def copyfile(self, source, output):
+        try:
+            super().copyfile(source, output)
+        except ConnectionError:
+            pass  # Navigating away cancels outstanding image downloads.
+
+
+def events(page, name):
+    return page.evaluate(
+        "name => dataLayer.filter(x => x[0] === 'event' && x[1] === name).map(x => x[2])",
+        name,
+    )
+
+
+def verify(browser, base, width, height):
+    context = browser.new_context(
+        viewport={"width": width, "height": height},
+        is_mobile=width < 500, has_touch=width < 500, locale="es-CO", service_workers="block",
+    )
+    submissions = []
+    next_status = 422
+
+    def intercept(route):
+        request = route.request
+        url = urlsplit(request.url)
+        if url.hostname == "formspree.io":
+            if request.method == "POST":
+                submissions.append(request.post_data or "")
+            route.fulfill(
+                status=next_status if request.method == "POST" else 200,
+                headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*"},
+                content_type="application/json", body='{"ok":true}' if next_status == 200 else "{}",
+            )
+        elif request.resource_type in {"image", "media", "font"}:
+            route.abort()
+        elif url.netloc == urlsplit(base).netloc and not url.path.startswith("/_vercel/"):
+            route.continue_()
+        else:
+            route.abort()
+
+    context.route("**/*", intercept)
+    page = context.new_page()
+    page.on("dialog", lambda dialog: dialog.dismiss())
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+
+    def visit(path, referer=None):
+        page.goto(base + path, referer=referer, wait_until="domcontentloaded")
+        assert page.evaluate("!!window.CBDConsultas"), (page.url, page.title(), errors)
+
+    visit("/casos-reales.html", "https://www.google.com/")
+    assert page.evaluate("JSON.parse(sessionStorage.getItem('cbd.visit.v1')).origen") == "Buscador"
+    for tag in ["gclid", "gbraid", "wbraid", "msclkid"]:
+        visit("/cubierta-sintetica.html?" + tag + "=private-click-id", page.url)
+        entry = page.evaluate("JSON.parse(sessionStorage.getItem('cbd.visit.v1'))")
+        assert entry["entrada"] == "/cubierta-sintetica.html"
+        assert entry["origen"] == ("Microsoft Ads" if tag == "msclkid" else "Google Ads")
+        assert "private-click-id" not in page.evaluate("JSON.stringify(dataLayer)")
+    visit("/casos-reales.html?utm_source=instagram&utm_medium=social&utm_campaign=haya")
+    page.locator('#haya-foam-deck a[href*="service=cubierta-sintetica"]').first.click()
+    page.wait_for_url("**/cotizar.html?**")
+    page.wait_for_function("!!window.CBDConsultas")
+    assert page.locator('input[data-service-id="cubierta-sintetica"]').is_checked()
+    assert page.locator("input[data-service-id]").count() == 20
+    assert page.locator("body").evaluate("e => e.scrollWidth <= innerWidth")
+
+    assert "Pisos sintéticos EVA" in page.locator("#quote-selection").inner_text()
+    page.locator("#quote-services summary").click()
+
+    # The client can override the preselection, including for a WhatsApp follow-up.
+    page.locator('input[data-service-id="cubierta-sintetica"]').uncheck()
+    page.locator('input[data-service-id="ppf"]').check()
+    page.locator("#nombre").fill("Test Only")
+    page.locator("#telefono-num").fill("3000000111")
+    page.locator("#cotizar-submit-btn").click()
+    page.wait_for_function("!document.querySelector('#cotizar-submit-btn').disabled")
+    assert len(submissions) == 1 and not events(page, "generate_lead")
+    assert page.evaluate("fbq.queue.filter(x => x[1] === 'Lead').length") == 0
+
+    next_status = 200
+    page.locator("#cotizar-submit-btn").click()
+    page.locator("#success-msg").wait_for(state="visible")
+    ref = page.locator("#cotizar-form").get_attribute("data-consulta-confirmed")
+    assert ref and len(submissions) == 2
+    for expected in [ref, "ppf", "haya-foam-deck", "/casos-reales.html", "instagram", "Campaña etiquetada"]:
+        assert expected in submissions[-1], expected
+    lead = events(page, "generate_lead")
+    assert len(lead) == 1 and lead[0]["service_id"] == "ppf"
+    assert page.evaluate("fbq.queue.filter(x => x[1] === 'Lead').length") == 1
+    assert all(value not in json.dumps(lead) for value in ["Test Only", "3000000111", ref, "instagram"])
+    page.evaluate("document.addEventListener('click', e => e.preventDefault())")
+    link = page.locator('#success-msg a[href*="wa.me"]')
+    link.click()
+    message = unquote_plus(link.get_attribute("href"))
+    assert ref in message and "Servicio: ppf" in message and "instagram" in message
+    assert len(events(page, "whatsapp_click")) == len(events(page, "generate_lead")) == 1
+
+    visit("/synthetic-decking-en.html")
+    page.locator('a[href*="service=cubierta-sintetica"][href*="lang=en"]').first.click()
+    page.wait_for_function("document.documentElement.lang === 'en' && !!window.CBDConsultas")
+    assert "Synthetic EVA decking" in page.locator("#quote-selection").inner_text()
+    assert page.locator("input[data-service-id]:checked").input_value() == "Synthetic EVA decking"
+    assert "Request a" in page.locator("#cotizar-submit-btn").inner_text()
+
+    for path in ["/contacto.html", "/contact-en.html"]:
+        visit(path, "https://www.google.com/")
+        page.evaluate("window.messages=[]; window.open=url=>window.messages.push(url); void 0")
+        page.locator("#nombre").fill("Test Only")
+        page.locator("#embarcacion").fill("Boat")
+        page.locator("#servicio").select_option(index=1)
+        page.locator("form button[type=submit]").click()
+        outbound = page.evaluate("window.messages")
+        assert len(outbound) == 1 and "Buscador" in unquote_plus(outbound[0])
+        assert len(events(page, "whatsapp_click")) == 1 and not events(page, "generate_lead")
+        assert "Test Only" not in json.dumps(events(page, "whatsapp_click"))
+
+    page.evaluate("sessionStorage.clear()")
+    for english in [False, True]:
+        visit("/index-en.html" if english else "/")
+        page.locator("#form-nombre").fill("Test Only")
+        page.locator("#form-telefono-num" if english else "#form-telefono").fill("3000000111")
+        if english:
+            page.locator('input[data-service-id="cubierta-sintetica"]').check()
+        else:
+            page.locator("#form-servicio").select_option(index=1)
+        page.locator("#contact-submit-btn").click()
+        page.locator("#contact-success").wait_for(state="visible")
+        assert "Directo o sin referente" in submissions[-1] and len(events(page, "generate_lead")) == 1
+    assert not errors, errors
+    context.close()
+    print(f"{width}x{height}: service selection, ES/EN, attribution and contact events OK")
+
+
+def main():
+    handler = partial(QuietHandler, directory=str(ROOT))
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
+        Thread(target=server.serve_forever, daemon=True).start()
+        chrome = os.environ.get("CHROME_PATH")
+        installed = Path(os.environ.get("PROGRAMFILES", "/")) / "Google/Chrome/Application/chrome.exe"
+        executable = chrome or (str(installed) if installed.is_file() else None)
+        browser = pw.chromium.launch(executable_path=executable)
+        try:
+            for width, height in [(390, 844), (1366, 768)]:
+                verify(browser, f"http://127.0.0.1:{server.server_port}", width, height)
+        finally:
+            browser.close()
+            server.shutdown()
+
+
+if __name__ == "__main__":
+    main()
