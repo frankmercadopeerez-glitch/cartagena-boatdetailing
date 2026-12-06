@@ -2,8 +2,9 @@
 # (Everything not listed here is deployed from the repo root — outputDirectory ".")
 
 # One-off build/maintenance scripts
-tools/
+tools/*
 *.py
+!tools/verify_sitemap.py
 *.ps1
 
 # Source / build tooling not needed at runtime

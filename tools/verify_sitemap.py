@@ -8,7 +8,6 @@ from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
-from urllib.robotparser import RobotFileParser
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -91,13 +90,49 @@ def check_headers(config, pages, errors):
                     errors.append(f"Vercel noindex header matches public page: {url} ({rule['source']})")
 
 
+def googlebot_rules(text):
+    """Keep rules from the most specific Googlebot groups; merge equally specific groups."""
+    groups = []
+    agents, rules, sitemaps = [], [], []
+    for line in text.splitlines():
+        key, _, value = line.partition("#")[0].partition(":")
+        key, value = key.strip().lower(), value.strip()
+        if key == "user-agent":
+            if rules:
+                groups.append((agents, rules))
+                agents, rules = [], []
+            agents.append(value.lower())
+        elif key in {"allow", "disallow"} and agents:
+            rules.append((value, key == "allow"))
+        elif key == "sitemap":
+            sitemaps.append(value)
+    groups.append((agents, rules))
+    selected = []
+    for agents, rules in groups:
+        lengths = [len(agent) for agent in agents if agent and "googlebot".startswith(agent)]
+        priority = max(lengths, default=0 if "*" in agents else -1)
+        if priority >= 0:
+            selected.append((priority, rules))
+
+    highest = max((priority for priority, _ in selected), default=-1)
+    patterns = []
+    for priority, rules in selected:
+        if priority == highest:
+            for path, allowed in rules:
+                if path:
+                    pattern = re.escape(path.removesuffix("$")).replace(r"\*", ".*")
+                    if path.endswith("$"):
+                        pattern += "$"
+                    patterns.append((re.compile(pattern), len(path.encode()), allowed))
+    return patterns, sitemaps
+
+
 def verify(root):
     sitemap = ET.parse(root / "sitemap.xml")
     counts = Counter((e.text or "").strip() for e in sitemap.findall("sm:url/sm:loc", NS))
     errors = [f"Duplicate sitemap URL: {url}" for url, n in counts.items() if n > 1]
-    robots = RobotFileParser()
-    robots.parse((root / "robots.txt").read_text(encoding="utf-8").splitlines())
-    if SITE + "/sitemap.xml" not in (robots.site_maps() or []):
+    robot_rules, sitemaps = googlebot_rules((root / "robots.txt").read_text(encoding="utf-8"))
+    if SITE + "/sitemap.xml" not in sitemaps:
         errors.append("Public sitemap is missing from robots.txt")
     config = json.loads((root / "vercel.json").read_text(encoding="utf-8"))
     redirected = {
@@ -126,7 +161,9 @@ def verify(root):
             errors.append(f"Expected one canonical {url}, found {page.canonicals}")
         if page.noindex:
             errors.append(f"Public page marked noindex: {url}")
-        if not robots.can_fetch("Googlebot", url):
+        # Longest matching path wins. Google prefers Allow on equal lengths.
+        matches = ((length, allowed) for pattern, length, allowed in robot_rules if pattern.match(path))
+        if not max(matches, default=(0, True))[1]:
             errors.append(f"Googlebot blocked by robots.txt: {url}")
 
     for url in sorted(pages.keys() - counts.keys()):

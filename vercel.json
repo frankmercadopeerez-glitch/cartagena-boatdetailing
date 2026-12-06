@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "",
+  "buildCommand": "python3 tools/verify_sitemap.py",
   "outputDirectory": ".",
   "crons": [
     {
@@ -228,6 +228,11 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/tools/verify_sitemap.py",
+      "destination": "/sitemap.xml",
+      "permanent": false
+    },
     {
       "source": "/blog/frecuencia-limpieza-casco",
       "destination": "/blog/limpieza-casco-frecuencia/",
