@@ -80,8 +80,8 @@ window.BLOG_POSTS = [
   {
     slug: "precio-forros-botes-cartagena",
     url: "blog/precio-forros-botes-cartagena/",
-    title: "Forros para Botes en Cartagena: Precios desde $7 Millones",
-    excerpt: "Guía para cotizar un forro náutico a medida, con referencia desde $7 millones COP para un bote de 32 pies.",
+    title: "Forros para botes en Cartagena: precios y coberturas",
+    excerpt: "Para un bote de 32 pies, la referencia comercial es $7 millones COP. Compare medidas, cobertura y confección con otro protector cotizado.",
     dateISO: "2026-08-21",
     dateLabel: "21 Ago 2026",
     readTime: "7 min de lectura",
@@ -448,7 +448,7 @@ window.BLOG_POSTS = [
     title:
       "¿Cuánto Cuesta Preparar tu Yate para el Festival Náutico de Cartagena 2026?",
     excerpt:
-      "Precios reales de preparación de yates para el Festival Náutico de Cartagena 2026. Cuánto cuesta el pulido, limpieza de casco, ceramic coating, detailing interior y el paquete completo.",
+      "Cómo presupuestar el lavado, el pulido y la protección de un yate para el Festival Náutico de Cartagena según el alcance de cada servicio.",
     dateISO: "2026-05-27",
     dateLabel: "27 May 2026",
     readTime: "6 min de lectura",
@@ -462,7 +462,7 @@ window.BLOG_POSTS = [
     url: "blog/precio-restauracion-gelcoat-cartagena/",
     title: "Precio Restauración de Gelcoat en Cartagena 2026",
     excerpt:
-      "¿Cuánto cuesta restaurar el gelcoat de un yate en Cartagena? Precios actualizados 2026 por pie, comparativa de opciones y cuándo conviene reparar vs repintar.",
+      "Cómo distinguir un pulido de una reparación de gelcoat y qué datos se necesitan para valorar un golpe, una grieta o una zona oxidada.",
     dateISO: "2026-05-27",
     dateLabel: "27 May 2026",
     readTime: "6 min de lectura",
@@ -490,7 +490,7 @@ window.BLOG_POSTS = [
     url: "blog/precio-pintura-motores-marinos-cartagena/",
     title: "Precio Pintura Motores Marinos en Cartagena 2026",
     excerpt:
-      "Cuánto cuesta pintar motores marinos en Cartagena 2026. Fuera de borda, intraborda y diesel marino: precios por tipo y preparación anticorrosión.",
+      "Compare la pintura de una tapa, varias cubiertas o un motor completo. El número de piezas y la preparación explican las diferencias de precio.",
     dateISO: "2026-08-08",
     dateLabel: "08 Aug 2026",
     readTime: "6 min de lectura",
@@ -504,7 +504,7 @@ window.BLOG_POSTS = [
     url: "blog/precio-pintura-casco-yate-cartagena/",
     title: "Precio de Pintura de Casco para Yates en Cartagena 2026",
     excerpt:
-      "Precios de pintura de casco para yates en Cartagena 2026. Tabla por eslora, tipos de pintura, preparación y mano de obra. Cotiza tu pintura naval.",
+      "Compare la pintura de los costados y el antifouling de la obra viva. Qué cubre cada propuesta y cómo presupuestar preparación, ánodos y varada.",
     dateISO: "2026-08-01",
     dateLabel: "01 Aug 2026",
     readTime: "6 min de lectura",
@@ -546,7 +546,7 @@ window.BLOG_POSTS = [
     url: "blog/precio-ceramic-coating-yate-cartagena/",
     title: "Precio Ceramic Coating para Yates en Cartagena 2026",
     excerpt:
-      "Precios de Ceramic Coating para yates en Cartagena 2026: cobertura parcial, full exterior e interior. Cuánto cuesta por pie de eslora y qué incluye.",
+      "Cómo se cotiza el recubrimiento cerámico de un yate en Cartagena y qué cambia al incluir preparación del gelcoat o más superficies.",
     dateISO: "2026-07-01",
     dateLabel: "01 Jul 2026",
     readTime: "6 min de lectura",
@@ -574,7 +574,7 @@ window.BLOG_POSTS = [
     url: "blog/precio-ppf-yate-cartagena/",
     title: "Precio de PPF para Yate en Cartagena 2026",
     excerpt:
-      "Precios actualizados de PPF (Paint Protection Film) para yates en Cartagena 2026. Cobertura parcial, zonas críticas y película completa por pie de eslora.",
+      "Cómo se cotiza el PPF para yates en Cartagena. Un ejemplo de 32 m² y qué cambia al cubrir la consola, los costados o las tapas de motor.",
     dateISO: "2026-06-08",
     dateLabel: "08 Jun 2026",
     readTime: "6 min de lectura",
@@ -616,9 +616,9 @@ window.BLOG_POSTS = [
     slug: "costo-mantenimiento-anual-yate-cartagena",
     url: "blog/costo-mantenimiento-anual-yate-cartagena/",
     title:
-      "¿Cuánto Cuesta el Mantenimiento Anual de un Yate en Cartagena? | Colombia\n      Boat Detailing",
+      "¿Cuánto cuesta el mantenimiento anual de un yate en Cartagena?",
     excerpt:
-      "Guía completa de costos de mantenimiento anual de un yate en Cartagena: antifouling, limpieza de casco, pulido, ceramic coating, inspecciones. Presupuesto real para yates de 30, 40 y 50 pies en el Caribe colombiano.",
+      "Calcule el gasto anual de limpieza de casco a partir del valor por visita y de la frecuencia. Qué sumar para presupuestar pulido, antifouling, ánodos y marina.",
     dateISO: "2026-05-28",
     dateLabel: "28 May 2026",
     readTime: "6 min de lectura",
@@ -1214,7 +1214,7 @@ window.BLOG_POSTS = [
     title:
       "¿Cuánto Cuesta el Foam Deck en Cartagena? Precios 2026 | Colombia Boat Detailing",
     excerpt:
-      "Precios reales de foam deck para botes y yates en Cartagena 2026. Costos por metro cuadrado, por tipo de embarcación, factores que influyen y cómo obtener la mejor cotización.",
+      "Qué incluye el precio de una lámina EVA, cómo calcular el material y la instalación y qué medidas se necesitan para cotizar su cubierta.",
     dateISO: "2026-06-25",
     dateLabel: "25 Jun 2026",
     readTime: "6 min de lectura",
