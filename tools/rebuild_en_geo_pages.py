@@ -169,15 +169,23 @@ SCRIPTS = """    <script defer src="js/main.js"></script>
 # PAGE DATA PER LOCATION
 # ================================================================
 
+CITY_CLEANING_QUOTE = (
+    'One in-water hull cleaning in Cartagena is COP 150,000 for a 40-foot sailboat or COP 200,000 for a '
+    '35-foot motor yacht. Contact us for a total based on your vessel and location.'
+)
+ISLAND_CLEANING_QUOTE = (
+    'We confirm the total for each visit after reviewing hull condition, vessel type and travel to the anchorage.'
+)
+
 pages = {
     'hull-cleaning-baru-en.html': {
         'title': 'Hull Cleaning in Barú | Certified Divers | Colombia Boat Detailing',
-        'description': 'Professional in-water hull cleaning service for yachts and sailboats in Barú, Cartagena. Certified divers remove fouling without hauling out. From COP 20,000/ft.',
+        'description': 'Professional in-water hull cleaning service for yachts and sailboats in Barú, Cartagena. Certified divers remove fouling without hauling out. Request a quote per visit.',
         'keywords': 'hull cleaning Baru, boat cleaning Baru Cartagena, yacht hull cleaning Baru, underwater hull cleaning Colombia, fouling removal Baru',
         'canonical': 'https://www.colombiaboatdetailing.com/hull-cleaning-baru-en.html',
         'hreflang_es': 'https://www.colombiaboatdetailing.com/limpieza-casco-baru.html',
         'og_title': 'Hull Cleaning in Barú | Colombia Boat Detailing',
-        'og_description': 'Underwater hull cleaning for yachts and sailboats in Barú. Certified divers, no haulout required. COP 20,000/ft.',
+        'og_description': 'Underwater hull cleaning for yachts and sailboats in Barú. Certified divers, no haulout required. Request a quote per visit.',
         'og_url': 'https://www.colombiaboatdetailing.com/hull-cleaning-baru-en.html',
         'schema_area': 'Barú, Bolívar, Colombia',
         'schema_name': 'Hull Cleaning Service in Barú - Colombia Boat Detailing',
@@ -193,7 +201,7 @@ pages = {
             'Preventive maintenance with photo reports after every service',
             'No haulout, no transport costs, no downtime',
         ],
-        'pricing_note': 'COP 20,000 per foot. Monthly maintenance plans available for charter fleets and active vessels operating between Cartagena and Barú.',
+        'pricing_note': ISLAND_CLEANING_QUOTE,
         'conditions_h2': 'Sea Conditions in Barú',
         'conditions': [
             'The Barú Peninsula sits approximately 25 km southwest of Cartagena and hosts intense nautical activity: tourist catamarans, cruising yachts, and charter boats anchored at Playa Blanca and private docks. Its proximity to the Parque Nacional Natural Corales del Rosario y San Bernardo means highly biodiverse waters — which translates to more aggressive fouling than in the city\'s inner bay.',
@@ -221,12 +229,12 @@ pages = {
     },
     'hull-cleaning-bocagrande-en.html': {
         'title': 'Hull Cleaning in Bocagrande | Certified Divers | Colombia Boat Detailing',
-        'description': 'In-water hull cleaning in Bocagrande, Cartagena. Certified divers at Club Náutico, Club de Pesca and private docks. No dry dock required. From COP 20,000/ft.',
+        'description': 'In-water hull cleaning in Bocagrande, Cartagena. Certified divers at Club Náutico, Club de Pesca and private docks. No dry dock required. Request a quote per visit.',
         'keywords': 'hull cleaning Bocagrande, boat hull cleaning Bocagrande Cartagena, Club Nautico hull cleaning, yacht fouling removal Bocagrande',
         'canonical': 'https://www.colombiaboatdetailing.com/hull-cleaning-bocagrande-en.html',
         'hreflang_es': 'https://www.colombiaboatdetailing.com/limpieza-casco-bocagrande.html',
         'og_title': 'Hull Cleaning in Bocagrande | Colombia Boat Detailing',
-        'og_description': 'Underwater hull cleaning service in Bocagrande, Cartagena. Club Náutico, Club de Pesca and private docks. No haulout. COP 20,000/ft.',
+        'og_description': 'Underwater hull cleaning service in Bocagrande, Cartagena. Club Náutico, Club de Pesca and private docks. No haulout. Request a quote per visit.',
         'og_url': 'https://www.colombiaboatdetailing.com/hull-cleaning-bocagrande-en.html',
         'schema_area': 'Bocagrande, Cartagena de Indias, Colombia',
         'schema_name': 'Hull Cleaning Service in Bocagrande - Colombia Boat Detailing',
@@ -242,7 +250,7 @@ pages = {
             'Propeller and shaft cleaning restores full engine efficiency and reduces vibration',
             'Photo documentation provided after every service for insurance and maintenance records',
         ],
-        'pricing_note': 'COP 20,000 per foot. Monthly maintenance subscription plans available for Bocagrande marinas and yacht clubs.',
+        'pricing_note': CITY_CLEANING_QUOTE,
         'conditions_h2': 'Sea Conditions in Bocagrande',
         'conditions': [
             'Bocagrande has the highest concentration of recreational vessels in Cartagena. Club Náutico, Club de Pesca, and the neighbourhood\'s private docks keep hundreds of yachts, sailboats, and sport-fishing boats active year-round. The semi-enclosed inner bay combines high water temperatures with organic nutrients from the surrounding urban environment — conditions that dramatically accelerate algae and barnacle growth on hull bottoms.',
@@ -256,7 +264,7 @@ pages = {
             ('How often should I schedule hull cleaning in Bocagrande?',
              'We recommend every 4–6 weeks for boats in regular use in Bocagrande. The semi-enclosed bay and urban nutrient runoff create faster-than-average fouling conditions. Charter and sport-fishing vessels may need monthly cleanings.'),
             ('What is the price for hull cleaning in Bocagrande?',
-             'The rate is COP 20,000 per foot of overall length. For a typical 35-foot sailboat that works out to COP 700,000. Monthly subscription plans are available at a discount — contact us on WhatsApp for a personalised quote.'),
+             CITY_CLEANING_QUOTE),
             ('Do your divers clean propellers and shafts in Bocagrande?',
              'Yes. Every hull cleaning service includes propeller, shaft, and rudder cleaning. We also perform a visual check of sacrificial anodes and report any abnormalities. If anodes need replacing, we can schedule that as a separate service.'),
         ],
@@ -270,12 +278,12 @@ pages = {
     },
     'hull-cleaning-manzanillo-en.html': {
         'title': 'Hull Cleaning at Marina Manzanillo | Cartagena | Colombia Boat Detailing',
-        'description': 'Professional hull cleaning at Marina Manzanillo del Mar, Cartagena. Certified divers service yachts, sailboats, and work vessels. No haulout required. COP 20,000/ft.',
+        'description': 'Professional hull cleaning at Marina Manzanillo del Mar, Cartagena. Certified divers service yachts, sailboats, and work vessels. No haulout required. Request a quote per visit.',
         'keywords': 'hull cleaning Manzanillo, Marina Manzanillo hull cleaning, boat cleaning Cartagena marina, yacht hull service Manzanillo Cartagena',
         'canonical': 'https://www.colombiaboatdetailing.com/hull-cleaning-manzanillo-en.html',
         'hreflang_es': 'https://www.colombiaboatdetailing.com/limpieza-casco-manzanillo.html',
         'og_title': 'Hull Cleaning at Marina Manzanillo | Colombia Boat Detailing',
-        'og_description': 'Underwater hull cleaning at Marina Manzanillo del Mar, Cartagena. Certified divers, no haulout. COP 20,000/ft.',
+        'og_description': 'Underwater hull cleaning at Marina Manzanillo del Mar, Cartagena. Certified divers, no haulout. Request a quote per visit.',
         'og_url': 'https://www.colombiaboatdetailing.com/hull-cleaning-manzanillo-en.html',
         'schema_area': 'Marina Manzanillo del Mar, Cartagena de Indias, Colombia',
         'schema_name': 'Hull Cleaning Service at Marina Manzanillo - Colombia Boat Detailing',
@@ -291,7 +299,7 @@ pages = {
             'Convenient scheduling: we work around your marina berth without disrupting neighbours',
             'Photo report included — useful for insurance documentation and maintenance logs',
         ],
-        'pricing_note': 'COP 20,000 per foot of overall length. Monthly and quarterly maintenance plans available for marina residents at Manzanillo.',
+        'pricing_note': CITY_CLEANING_QUOTE,
         'conditions_h2': 'Sea Conditions at Marina Manzanillo',
         'conditions': [
             'Marina Manzanillo del Mar and the surrounding docks host the most diverse mix of vessels in Cartagena: recreational yachts, sport-fishing launches, port support boats, and transiting sailboats. The marina\'s proximity to the Cartagena port access channel brings higher water turbidity and elevated concentrations of suspended organic matter — conditions that accelerate biofouling even on hulls with active antifouling paint.',
@@ -319,12 +327,12 @@ pages = {
     },
     'hull-cleaning-rosario-en.html': {
         'title': 'Hull Cleaning at Islas del Rosario | Colombia Boat Detailing',
-        'description': 'Underwater hull cleaning service at Islas del Rosario near Cartagena. Certified divers remove barnacles and marine fouling from anchored yachts and sailboats. COP 20,000/ft.',
+        'description': 'Underwater hull cleaning service at Islas del Rosario near Cartagena. Certified divers remove barnacles and marine fouling from anchored yachts and sailboats. Request a quote per visit.',
         'keywords': 'hull cleaning Islas del Rosario, yacht hull cleaning Rosario islands Colombia, boat maintenance Rosario Cartagena, underwater cleaning anchored yacht',
         'canonical': 'https://www.colombiaboatdetailing.com/hull-cleaning-rosario-en.html',
         'hreflang_es': 'https://www.colombiaboatdetailing.com/limpieza-casco-islas-del-rosario.html',
         'og_title': 'Hull Cleaning at Islas del Rosario | Colombia Boat Detailing',
-        'og_description': 'Professional hull cleaning for anchored yachts at Islas del Rosario. Certified divers, no haulout. COP 20,000/ft.',
+        'og_description': 'Professional hull cleaning for anchored yachts at Islas del Rosario. Certified divers, no haulout. Request a quote per visit.',
         'og_url': 'https://www.colombiaboatdetailing.com/hull-cleaning-rosario-en.html',
         'schema_area': 'Islas del Rosario, Bolívar, Colombia',
         'schema_name': 'Hull Cleaning Service at Islas del Rosario - Colombia Boat Detailing',
@@ -340,7 +348,7 @@ pages = {
             'Propeller and shaft service included to maintain maximum propulsion efficiency',
             'Photo report after each service for charter compliance documentation',
         ],
-        'pricing_note': 'COP 20,000 per foot of overall length. Travel fee applies for Islas del Rosario — contact us for a full quote including logistics.',
+        'pricing_note': ISLAND_CLEANING_QUOTE,
         'conditions_h2': 'Sea Conditions at Islas del Rosario',
         'conditions': [
             'The Rosario Archipelago lies approximately 45 km from Cartagena and forms part of the Parque Nacional Natural Corales del Rosario y San Bernardo. Its crystal-clear, biologically rich waters make for some of the most aggressive fouling in the entire region: barnacles, oysters, calcified algae, and polychaete worms colonise hull bottoms within just 3–4 weeks under typical anchoring conditions.',
@@ -393,16 +401,6 @@ def build_page(filename, data):
       "areaServed": {{
         "@type": "Place",
         "name": "{schema_area}"
-      }},
-      "offers": {{
-        "@type": "Offer",
-        "priceSpecification": {{
-          "@type": "UnitPriceSpecification",
-          "price": "20000",
-          "priceCurrency": "COP",
-          "unitText": "per foot LOA"
-        }},
-        "availability": "https://schema.org/InStock"
       }}
     }}
     </script>

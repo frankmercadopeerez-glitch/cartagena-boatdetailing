@@ -490,7 +490,7 @@ window.BLOG_POSTS = [
     url: "blog/precio-pintura-motores-marinos-cartagena/",
     title: "Precio Pintura Motores Marinos en Cartagena 2026",
     excerpt:
-      "Compare la pintura de una tapa, varias cubiertas o un motor completo. El número de piezas y la preparación explican las diferencias de precio.",
+      "Pintar una tapa superior de motor con calcomanías nuevas cuesta $1.000.000 COP. Qué se necesita para cotizar otras piezas.",
     dateISO: "2026-08-08",
     dateLabel: "08 Aug 2026",
     readTime: "6 min de lectura",
