@@ -542,11 +542,11 @@ function styleGlobalMobileMenu() {
   closeButton &&
     Object.assign(closeButton.style, {
       display: "flex",
-      width: "40px",
-      height: "40px",
+      width: "44px",
+      height: "44px",
       alignItems: "center",
       justifyContent: "center",
-      flex: "0 0 40px",
+      flex: "0 0 44px",
     });
   closeIcon &&
     Object.assign(closeIcon.style, {
@@ -578,7 +578,8 @@ function styleGlobalMobileMenu() {
     Object.assign(phoneLink.style, {
       paddingTop: "10px",
       paddingBottom: "10px",
-      fontSize: "12px",
+      justifyContent: "center",
+      fontSize: "14px",
     });
 }
 function initGlobalLayout() {
@@ -1131,7 +1132,7 @@ function initParallax() {
     );
 }
 function initFormValidation() {
-  document.querySelectorAll("form").forEach((e) => {
+  document.querySelectorAll("form:not([data-quote-request])").forEach((e) => {
     e.addEventListener("submit", function (e) {
       const t = this.querySelectorAll(
         "input[required], textarea[required], select[required]",

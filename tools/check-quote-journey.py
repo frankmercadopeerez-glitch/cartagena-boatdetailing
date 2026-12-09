@@ -63,7 +63,11 @@ def verify(browser, base, width, height):
 
     context.route("**/*", intercept)
     page = context.new_page()
-    page.on("dialog", lambda dialog: dialog.dismiss())
+    dialogs = []
+    def dismiss_dialog(dialog):
+        dialogs.append(dialog.message)
+        dialog.dismiss()
+    page.on("dialog", dismiss_dialog)
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
 
@@ -94,11 +98,14 @@ def verify(browser, base, width, height):
     page.locator('input[data-service-id="cubierta-sintetica"]').uncheck()
     page.locator('input[data-service-id="ppf"]').check()
     page.locator("#nombre").fill("Test Only")
-    page.locator("#telefono-num").fill("3000000111")
+    page.locator("#telefono-num").fill("+57 (300) 000-0111")
     page.locator("#cotizar-submit-btn").click()
     page.wait_for_function("!document.querySelector('#cotizar-submit-btn').disabled")
     assert len(submissions) == 1 and not events(page, "generate_lead")
     assert page.evaluate("fbq.queue.filter(x => x[1] === 'Lead').length") == 0
+    assert page.locator("[data-send-error]").is_visible()
+    assert page.locator("#nombre").input_value() == "Test Only"
+    assert "+573000000111" in submissions[0] and "+57573000000111" not in submissions[0]
 
     next_status = 200
     page.locator("#cotizar-submit-btn").click()
@@ -150,6 +157,7 @@ def verify(browser, base, width, height):
         page.locator("#contact-success").wait_for(state="visible")
         assert "Directo o sin referente" in submissions[-1] and len(events(page, "generate_lead")) == 1
     assert not errors, errors
+    assert not dialogs, dialogs
     context.close()
     print(f"{width}x{height}: service selection, ES/EN, attribution and contact events OK")
 

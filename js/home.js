@@ -134,22 +134,7 @@
     }
   });
 
-  document.addEventListener("submit", function (event) {
-    var form = event.target;
-    if (!(form instanceof HTMLFormElement)) return;
-    var valid = true;
-    form
-      .querySelectorAll("input[required], textarea[required], select[required]")
-      .forEach(function (field) {
-        var missing = !field.value.trim();
-        field.classList.toggle("border-red-500", missing);
-        if (missing) valid = false;
-      });
-    if (!valid) {
-      event.preventDefault();
-      window.alert("Por favor, complete todos los campos requeridos.");
-    }
-  });
+
   }
 
   if (document.readyState === "loading") {

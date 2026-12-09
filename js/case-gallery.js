@@ -4,6 +4,7 @@
   var AUTOPLAY_DELAY = 5600;
   var MOBILE_QUERY = window.matchMedia("(max-width: 767px)");
   var REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var MOUSE = window.matchMedia("(hover: hover) and (pointer: fine)");
 
   function split(value, separator) {
     return (value || "")
@@ -31,11 +32,13 @@
     if (!Number.isFinite(index) || index < 0 || index >= frames.length) index = 0;
 
     var timer = 0;
-    var paused = false;
+    var inView = false;
+    var pendingIndex = index;
     var requestToken = 0;
 
     var controls = document.createElement("div");
     controls.className = "home-case-gallery-controls";
+    controls.setAttribute("role", "group");
     controls.setAttribute(
       "aria-label",
       language === "en" ? "Project photo gallery" : "Galería de fotos del proyecto",
@@ -103,7 +106,8 @@
 
     function schedule(extraDelay) {
       window.clearTimeout(timer);
-      if (paused || REDUCED_MOTION.matches || document.hidden) return;
+      if (!inView || !MOUSE.matches || REDUCED_MOTION.matches || document.hidden ||
+          gallery.matches(":hover, :focus-within")) return;
       timer = window.setTimeout(function () {
         show(index + 1, false);
       }, AUTOPLAY_DELAY + (extraDelay || 0));
@@ -111,12 +115,14 @@
 
     function show(requestedIndex, userInitiated) {
       var nextIndex = (requestedIndex + frames.length) % frames.length;
+      var token = ++requestToken;
+      pendingIndex = nextIndex;
       if (nextIndex === index) {
+        gallery.classList.remove("is-changing");
         schedule();
         return;
       }
 
-      var token = ++requestToken;
       var mobileUrl = path + frames[nextIndex] + "-560.webp";
       var desktopUrl = path + frames[nextIndex] + "-960.webp";
       var preloader = new Image();
@@ -136,33 +142,53 @@
       }
 
       preloader.onload = commit;
-      preloader.onerror = commit;
+      preloader.onerror = function () {
+        if (token !== requestToken) return;
+        pendingIndex = index;
+        gallery.classList.remove("is-changing");
+        if (userInitiated) {
+          status.textContent = language === "en" ? "Could not load that photo." : "No se pudo cargar esa foto.";
+        }
+        schedule();
+      };
       preloader.src = MOBILE_QUERY.matches ? mobileUrl : desktopUrl;
     }
 
     previous.addEventListener("click", function () {
-      show(index - 1, true);
+      show(pendingIndex - 1, true);
     });
     next.addEventListener("click", function () {
-      show(index + 1, true);
+      show(pendingIndex + 1, true);
     });
 
+    var touchStart;
+    picture.addEventListener("touchstart", function (event) {
+      touchStart = event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    picture.addEventListener("touchcancel", function () { touchStart = null; }, { passive: true });
+    picture.addEventListener("touchend", function (event) {
+      if (!touchStart || event.touches.length || !event.changedTouches.length) return;
+      var touch = event.changedTouches[0];
+      var dx = touch.clientX - touchStart.clientX;
+      var dy = touch.clientY - touchStart.clientY;
+      touchStart = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        show(pendingIndex + (dx < 0 ? 1 : -1), true);
+      }
+    }, { passive: true });
+
     gallery.addEventListener("mouseenter", function () {
-      paused = true;
       window.clearTimeout(timer);
     });
     gallery.addEventListener("mouseleave", function () {
-      paused = false;
       schedule();
     });
     gallery.addEventListener("focusin", function () {
-      paused = true;
       window.clearTimeout(timer);
     });
     gallery.addEventListener("focusout", function (event) {
       if (gallery.contains(event.relatedTarget)) return;
-      paused = false;
-      schedule();
+      window.requestAnimationFrame(function () { schedule(); });
     });
     document.addEventListener("visibilitychange", function () {
       schedule();
@@ -171,8 +197,14 @@
       schedule();
     });
 
+    if ("IntersectionObserver" in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        inView = entries[0].isIntersecting;
+        schedule(galleryIndex * 900);
+      });
+      observer.observe(gallery);
+    }
     updateControls(false);
-    schedule(galleryIndex * 900);
   }
 
   function initialize() {

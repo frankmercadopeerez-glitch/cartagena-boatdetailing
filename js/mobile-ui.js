@@ -45,25 +45,47 @@ function initPublicMobileMenu() {
   const close = document.getElementById("close-menu-btn");
   if (!menu || !opener || !close) return;
 
+  const backdrop = document.createElement("div");
+  backdrop.className = "mobile-nav-backdrop";
+  backdrop.setAttribute("aria-hidden", "true");
+  backdrop.hidden = true;
+  menu.before(backdrop);
+  const background = new Set();
+
   function setOpen(open, restoreFocus = true) {
+    backdrop.hidden = !open;
     menu.classList.toggle("translate-x-full", !open);
     menu.classList.toggle("pointer-events-none", !open);
     opener.setAttribute("aria-expanded", String(open));
     document.documentElement.classList.toggle("mobile-nav-open", open);
-    if (!open && restoreFocus) opener.focus({ preventScroll: true });
+    if (!open) {
+      for (const element of background) element.inert = false;
+      background.clear();
+      if (restoreFocus) opener.focus({ preventScroll: true });
+    }
     menu.inert = !open;
     menu.setAttribute("aria-hidden", String(!open));
     if (open) {
       menu.scrollTop = 0;
       close.focus({ preventScroll: true });
+      // Leave pre-existing inert regions exactly as the page configured them.
+      for (let node = menu; node !== document.body; node = node.parentElement) {
+        for (const sibling of node.parentElement.children) {
+          if (sibling === node || sibling === backdrop || sibling.inert ||
+              sibling.matches("script, style, link, template")) continue;
+          sibling.inert = true;
+          background.add(sibling);
+        }
+      }
     }
   }
 
   setOpen(false, false);
   opener.addEventListener("click", () => setOpen(true));
   close.addEventListener("click", () => setOpen(false));
+  backdrop.addEventListener("click", () => setOpen(false));
   menu.addEventListener("click", event => {
-    if (event.target.closest("a[href]")) setOpen(false);
+    if (event.target.closest("a[href], [data-translate-help]")) setOpen(false);
   });
   menu.addEventListener("keydown", event => {
     if (event.key === "Escape") {
