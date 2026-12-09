@@ -41,6 +41,9 @@
     error.textContent = "";
     error.hidden = true;
     const label = Array.from(button.childNodes);
+    // Keep the service selection and the confirmed enquiry in sync while sending.
+    const fields = form.querySelectorAll("input:not([type=hidden]):enabled, select:enabled, textarea:enabled");
+    for (const field of fields) field.disabled = true;
     button.disabled = true;
     button.replaceChildren(english ? "Sending…" : "Enviando…");
     form.setAttribute("aria-busy", "true");
@@ -55,6 +58,7 @@
       // A connection failure and a rejected request both allow a manual retry.
     }
     form.removeAttribute("aria-busy");
+    for (const field of fields) field.disabled = false;
     if (received) {
       form.style.display = "none";
       success.style.display = "block";

@@ -41,6 +41,7 @@ def verify(browser, base, width, height):
         is_mobile=width < 500, has_touch=width < 500, locale="es-CO", service_workers="block",
     )
     submissions = []
+    pending = []
     next_status = 422
 
     def intercept(route):
@@ -49,6 +50,10 @@ def verify(browser, base, width, height):
         if url.hostname == "formspree.io":
             if request.method == "POST":
                 submissions.append(request.post_data or "")
+                if next_status is None:
+                    pending.append(route)
+                    page.evaluate("window.testQuotePending = true")
+                    return
             route.fulfill(
                 status=next_status if request.method == "POST" else 200,
                 headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*"},
@@ -107,8 +112,15 @@ def verify(browser, base, width, height):
     assert page.locator("#nombre").input_value() == "Test Only"
     assert "+573000000111" in submissions[0] and "+57573000000111" not in submissions[0]
 
-    next_status = 200
+    next_status = None
     page.locator("#cotizar-submit-btn").click()
+    page.wait_for_function("window.testQuotePending && document.querySelector('#cotizar-form').getAttribute('aria-busy') === 'true'")
+    assert page.locator('input[data-service-id="ppf"]').is_disabled()
+    assert page.locator("#telefono-num").is_disabled()
+    assert len(pending) == 1
+    pending.pop().fulfill(status=200, headers={"access-control-allow-origin": "*"},
+                          content_type="application/json", body='{"ok":true}')
+    next_status = 200
     page.locator("#success-msg").wait_for(state="visible")
     ref = page.locator("#cotizar-form").get_attribute("data-consulta-confirmed")
     assert ref and len(submissions) == 2
@@ -135,9 +147,17 @@ def verify(browser, base, width, height):
     for path in ["/contacto.html", "/contact-en.html"]:
         visit(path, "https://www.google.com/")
         page.evaluate("window.messages=[]; window.open=url=>window.messages.push(url); void 0")
-        page.locator("#nombre").fill("Test Only")
-        page.locator("#embarcacion").fill("Boat")
+        page.locator("#nombre").fill("  ")
+        page.locator("#embarcacion").fill("  ")
         page.locator("#servicio").select_option(index=1)
+        page.locator("form button[type=submit]").click()
+        assert page.locator("#nombre:invalid").count() == 1
+        assert not page.evaluate("window.messages")
+        page.locator("#nombre").fill("Test Only")
+        page.locator("form button[type=submit]").click()
+        assert page.locator("#embarcacion:invalid").count() == 1
+        assert not page.evaluate("window.messages")
+        page.locator("#embarcacion").fill("Boat")
         page.locator("form button[type=submit]").click()
         outbound = page.evaluate("window.messages")
         assert len(outbound) == 1 and "Buscador" in unquote_plus(outbound[0])

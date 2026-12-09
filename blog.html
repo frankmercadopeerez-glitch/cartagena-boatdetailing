@@ -368,7 +368,7 @@
         ]
       }
     </script>
-    <link rel="stylesheet" href="/css/public-controls.css?v=20261208-movil">
+    <link rel="stylesheet" href="/css/public-controls.css?v=20261208-escritorio">
 </head>
   <body
     class="bg-navy-900 text-slate-800 antialiased selection:bg-gold-400 selection:text-navy-900"
@@ -949,8 +949,9 @@
         const filters = ["Todos", "Destacados", ...categories];
         const pageSize = 12;
 
-        let currentFilter = "Todos";
-        let currentPage = 1;
+        const saved = history.state?.blogCatalog;
+        let currentFilter = filters.includes(saved?.filter) ? saved.filter : "Todos";
+        let currentPage = Number.isInteger(saved?.page) && saved.page > 0 ? saved.page : 1;
 
         function escapeHtml(value) {
           return String(value || "")
@@ -1046,7 +1047,6 @@
 
         function renderPagination(totalItems) {
           const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
-          if (currentPage > totalPages) currentPage = totalPages;
 
           if (totalPages === 1) {
             pagination.innerHTML = "";
@@ -1080,6 +1080,9 @@
 
         function renderCards() {
           const filtered = getFilteredPosts();
+          const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+          currentPage = Math.min(currentPage, pages);
+          history.replaceState({...history.state, blogCatalog: {filter: currentFilter, page: currentPage}}, "");
           const start = (currentPage - 1) * pageSize;
           const end = start + pageSize;
           const pageItems = filtered.slice(start, end);
@@ -1090,15 +1093,14 @@
           renderFilters();
           renderPagination(filtered.length);
           const total = currentFilter === "Todos" ? curatedPosts.length : filtered.length;
-          const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
           resultStatus.textContent = `${currentFilter}: ${total} artículos. Página ${currentPage} de ${pages}.`;
         }
 
         renderCards();
       });
     </script>
-    <script defer src="/js/mobile-ui.js?v=20261208-movil"></script>
-    <script defer src="js/main.js?v=20261208-movil"></script>
+    <script defer src="/js/mobile-ui.js?v=20261208-escritorio"></script>
+    <script defer src="js/main.js?v=20261208-escritorio"></script>
     <script defer src="/_vercel/insights/script.js"></script>
     <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>
   </body>

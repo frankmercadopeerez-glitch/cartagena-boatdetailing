@@ -111,6 +111,29 @@ def check_wave(page, selector):
         rule.evaluate("e=>e.remove()")
 
 
+def check_laptop_layout(page, url):
+    page.goto(url + "/services.html")
+    email = page.locator("footer a[href^='mailto:']").first
+    assert email.evaluate("""e => {
+        const range = document.createRange();
+        range.selectNodeContents(e);
+        return Array.from(range.getClientRects()).every(r =>
+            r.left >= 0 && r.right <= document.documentElement.clientWidth);
+    }"""), "Footer email extends past the viewport"
+
+    page.goto(url + "/blog/festival-nautico-cartagena-2026/")
+    title_accent = page.locator("h1 .text-gold-400")
+    assert style(title_accent, "color") == "rgb(212, 175, 55)", "Unreadable title on navy"
+    hero = page.locator(".cbd-article-hero")
+    photo = page.locator(".blog-hero-img")
+    assert photo.bounding_box()["y"] >= hero.bounding_box()["y"] + hero.bounding_box()["height"]
+
+    page.goto(url + "/blog/cuidado-cojineria/")
+    nav = page.locator("#navbar")
+    assert nav.is_visible()
+    assert page.locator(".back-link").bounding_box()["y"] >= nav.bounding_box()["height"]
+
+
 def run(page, url, width):
     def open_page(path):
         response = page.goto(url + path, wait_until="load", timeout=45000)
@@ -173,6 +196,11 @@ if __name__ == "__main__":
     binary = args.browser or (str(chrome) if chrome.is_file() else shutil.which("chromium"))
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=binary)
+        laptop = browser.new_page(viewport={"width": 1024, "height": 768})
+        if args.base_url == LOCAL:
+            laptop.route("**/*", local_route)
+        check_laptop_layout(laptop, args.base_url.rstrip("/"))
+        laptop.close()
         for width,height in [(390,844),(1366,768),(1920,900)]:
             page = browser.new_page(viewport={"width":width,"height":height})
             if args.base_url == LOCAL:

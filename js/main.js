@@ -158,28 +158,43 @@ function i18nSetPref(e) {
     localStorage.setItem("cbd_lang_pref", e);
   } catch (e) {}
 }
-function i18nBanner(e) {
-  if (!document.getElementById("cbd-lang-banner")) {
-    var t = document.createElement("div");
-    ((t.id = "cbd-lang-banner"),
-      t.setAttribute("role", "region"),
-      t.setAttribute("aria-label", "Language"),
-      (t.innerHTML =
-        '<div class="cbd-lang-inner">' +
-        e +
-        '<button type="button" class="cbd-lang-close" data-lang-dismiss aria-label="Close">&times;</button></div>'),
-      document.body.appendChild(t),
-      requestAnimationFrame(function () {
-        t.classList.add("show");
-      }));
+function i18nTranslateHelp(opener) {
+  const existing = document.getElementById("cbd-lang-banner");
+  if (existing) {
+    existing.focus({ preventScroll: true });
+    return;
   }
-}
-function i18nTranslateHelp() {
-  i18nBanner(
-    '<i class="ph ph-globe" aria-hidden="true"></i><span>An English version of this page is coming soon. Meanwhile, use your browser\'s <strong>Translate</strong> option to read it in any language. Full English pages: <a href="' +
-      getLayoutContext().prefix +
-      'hull-cleaning-en.html">Hull Cleaning</a>.</span>',
-  );
+  const banner = document.createElement("div");
+  banner.id = "cbd-lang-banner";
+  banner.lang = "en";
+  banner.tabIndex = -1;
+  banner.setAttribute("role", "region");
+  banner.setAttribute("aria-label", "Read this page in English");
+  banner.innerHTML =
+    '<div class="cbd-lang-inner"><i class="ph ph-globe" aria-hidden="true"></i>' +
+    '<span>Use your browser\'s <strong>Translate</strong> option to read this page in English, or visit our ' +
+    '<a href="' + getLayoutContext().prefix + 'services-en.html">services in English</a>.</span>' +
+    '<button type="button" class="cbd-lang-close" data-lang-dismiss aria-label="Close">&times;</button></div>';
+  function dismiss() {
+    const restoreFocus = banner.contains(document.activeElement);
+    document.removeEventListener("keydown", onKeyDown);
+    banner.remove();
+    i18nSetPref("dismissed");
+    if (restoreFocus) {
+      const target = opener.closest("[inert]") ? document.getElementById("mobile-menu-btn") : opener;
+      target?.focus({ preventScroll: true });
+    }
+  }
+  function onKeyDown(event) {
+    if (event.key === "Escape") dismiss();
+  }
+  document.body.appendChild(banner);
+  banner.querySelector("button").addEventListener("click", dismiss);
+  document.addEventListener("keydown", onKeyDown);
+  requestAnimationFrame(() => {
+    banner.classList.add("show");
+    banner.focus({ preventScroll: true });
+  });
 }
 function i18nAutoDetect() {
   var e = i18nInfo();
@@ -210,27 +225,15 @@ function i18nInjectStyles() {
 function initLangSwitcher() {
   (i18nInjectStyles(),
     document.addEventListener("click", function (e) {
-      if (e.target.closest("[data-translate-help]"))
+      const opener = e.target.closest("[data-translate-help]");
+      if (opener)
         return (
           e.preventDefault(),
           i18nSetPref("en"),
-          void i18nTranslateHelp()
+          void i18nTranslateHelp(opener)
         );
-      if (e.target.closest("[data-lang-dismiss]")) {
-        (e.preventDefault(), i18nSetPref("dismissed"));
-        var t = document.getElementById("cbd-lang-banner");
-        t &&
-          (t.classList.remove("show"),
-          setTimeout(function () {
-            t.remove();
-          }, 400));
-      } else {
-        if (e.target.closest("[data-lang-go]")) i18nSetPref("en");
-        else {
-          var a = e.target.closest(".lang-switch a.lang-opt");
-          a && i18nSetPref("en" === a.getAttribute("lang") ? "en" : "es");
-        }
-      }
+      const language = e.target.closest(".lang-switch a.lang-opt");
+      if (language) i18nSetPref(language.lang === "en" ? "en" : "es");
     }));
 }
 function initLangAutoDetect() {

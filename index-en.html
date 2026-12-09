@@ -1030,7 +1030,7 @@
         ]
       }
     </script>
-    <link rel="stylesheet" href="/css/public-controls.css?v=20261208-movil">
+    <link rel="stylesheet" href="/css/public-controls.css?v=20261208-escritorio">
 </head>
   <body
     class="bg-navy-900 text-slate-800 antialiased selection:bg-gold-400 selection:text-navy-900"
@@ -1625,12 +1625,12 @@
 
         <!-- ── Otros Servicios ────────────────────────────── -->
         <div
-          class="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 justify-items-center"
+          class="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6"
         >
           <!-- EVA Flooring -->
           <a
             href="synthetic-decking-en.html"
-            class="cbd-card shine-on-hover group relative overflow-hidden rounded-sm shadow-lg aspect-[3/4]"
+            class="cbd-card shine-on-hover group relative overflow-hidden rounded-sm shadow-lg w-full aspect-[3/4]"
           >
             <img
               sizes="(max-width: 767px) 100vw, 720px"
@@ -1671,7 +1671,7 @@
           <!-- Gelcoat Repair -->
           <a
             href="gelcoat-en.html"
-            class="cbd-card shine-on-hover group relative overflow-hidden rounded-sm shadow-lg aspect-[3/4]"
+            class="cbd-card shine-on-hover group relative overflow-hidden rounded-sm shadow-lg w-full aspect-[3/4]"
           >
             <img
               src="images/services/restauracion-gelcoat.webp"
@@ -1710,7 +1710,7 @@
           <!-- Upholstery Cleaning -->
           <a
             href="interior-detailing-en.html"
-            class="cbd-card shine-on-hover group relative overflow-hidden rounded-sm shadow-lg aspect-[3/4]"
+            class="cbd-card shine-on-hover group relative overflow-hidden rounded-sm shadow-lg w-full aspect-[3/4]"
           >
             <img
               src="images/cojineria.webp"
@@ -1749,7 +1749,7 @@
           <!-- Marine Painting -->
           <a
             href="boat-painting.html"
-            class="cbd-card shine-on-hover group relative overflow-hidden rounded-sm shadow-lg aspect-[3/4]"
+            class="cbd-card shine-on-hover group relative overflow-hidden rounded-sm shadow-lg w-full aspect-[3/4]"
           >
             <img
               src="images/services/pintura-completa.webp"
@@ -1794,7 +1794,7 @@
           <!-- Marine Electrical and A/C -->
           <a
             href="electrical-systems-en.html"
-            class="cbd-card shine-on-hover group relative overflow-hidden rounded-sm shadow-lg aspect-[3/4]"
+            class="cbd-card shine-on-hover group relative overflow-hidden rounded-sm shadow-lg w-full aspect-[3/4]"
           >
             <img
               src="images/services/sistemas-electricos.webp"
@@ -1833,7 +1833,7 @@
           <!-- Marine Mechanics -->
           <a
             href="marine-mechanics-en.html"
-            class="cbd-card shine-on-hover group relative overflow-hidden rounded-sm shadow-lg aspect-[3/4]"
+            class="cbd-card shine-on-hover group relative overflow-hidden rounded-sm shadow-lg w-full aspect-[3/4]"
           >
             <img
               sizes="(max-width: 767px) 100vw, 720px"
@@ -2346,17 +2346,16 @@
                     <option>Cartagena de Indias</option>
                     <option>Club de Pesca</option>
                     <option>Club Náutico</option>
-                    <option>Muelle Privado</option>
+                    <option value="Muelle Privado">Private dock</option>
                     <option>Other</option>
                   </select>
                 </div>
               </div>
 
-              <div class="space-y-3">
-                <label
+              <fieldset class="space-y-3">
+                <legend
                   class="text-xs uppercase tracking-widest text-slate-500 font-bold"
-                  >Main Interest</label
-                >
+                >Services of interest (select all that apply)</legend>
                 <div
                   class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-slate-600"
                 >
@@ -2381,7 +2380,7 @@
                     <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="ppf" value="Paint protection film (PPF)" class="accent-gold-400 shrink-0" /> <span>Paint protection film (PPF)</span></label>
                     <label class="flex items-center gap-2 cursor-pointer p-2 border border-slate-100 rounded hover:bg-white/10 transition-colors"><input type="checkbox" name="servicio[]" data-service-id="otro" value="Other / I need advice" class="accent-gold-400 shrink-0" /> <span>Other / I need advice</span></label>
                 </div>
-              </div>
+              </fieldset>
 
               <div class="space-y-2">
                 <label
@@ -2409,7 +2408,7 @@
               </button>
             </form>
 
-            <script defer src="/js/quote-form.js?v=20261208-movil"></script>
+            <script defer src="/js/quote-form.js?v=20261208-escritorio"></script>
           </div>
         </div>
       </div>
@@ -2549,9 +2548,9 @@
     </a>
 
     <!-- Main Scripts -->
-    <script defer src="/js/mobile-ui.js?v=20261208-movil"></script>
-    <script defer src="js/main.js?v=20261208-movil"></script>
-    <script defer src="js/case-gallery.js?v=20261208-movil"></script>
+    <script defer src="/js/mobile-ui.js?v=20261208-escritorio"></script>
+    <script defer src="js/main.js?v=20261208-escritorio"></script>
+    <script defer src="js/case-gallery.js?v=20261208-escritorio"></script>
     <script defer src="/_vercel/insights/script.js"></script>
     <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>
   </body>

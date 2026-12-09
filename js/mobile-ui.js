@@ -6,7 +6,9 @@ function initPublicServiceMenu() {
   if (!menu || !group) return;
 
   let pinned = false;
+  let closeTimer;
   function display(open) {
+    clearTimeout(closeTimer);
     menu.classList.toggle("nav-open", open);
     // Keep CSS hover, keyboard focus and the announced disclosure state in sync.
     menu.style.visibility = open ? "visible" : "hidden";
@@ -24,7 +26,23 @@ function initPublicServiceMenu() {
     if (event.pointerType === "mouse") display(true);
   });
   group.addEventListener("pointerleave", event => {
-    if (event.pointerType === "mouse" && !pinned && !menu.contains(document.activeElement)) display(false);
+    if (event.pointerType === "mouse" && !pinned && !menu.contains(document.activeElement)) {
+      // Allow a diagonal pointer path from the narrow trigger to either column.
+      closeTimer = setTimeout(() => display(false), 280);
+    }
+  });
+  group.addEventListener("keydown", event => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const links = [...menu.querySelectorAll("a[href]")];
+    if (!links.length) return;
+    event.preventDefault();
+    const forward = event.key === "ArrowDown";
+    const index = links.indexOf(document.activeElement);
+    pinned = true;
+    display(true);
+    const next = index < 0 ? (forward ? 0 : links.length - 1)
+      : (index + (forward ? 1 : -1) + links.length) % links.length;
+    links[next].focus();
   });
   group.addEventListener("focusout", event => {
     if (!group.contains(event.relatedTarget)) display(false);
@@ -36,6 +54,9 @@ function initPublicServiceMenu() {
     if (event.key !== "Escape" || menu.inert) return;
     if (group.contains(document.activeElement)) trigger.focus({ preventScroll: true });
     display(false);
+  });
+  window.matchMedia("(min-width: 1024px)").addEventListener("change", event => {
+    if (!event.matches) display(false);
   });
 }
 

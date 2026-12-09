@@ -161,6 +161,16 @@
       show(pendingIndex + 1, true);
     });
 
+    controls.addEventListener("keydown", function (event) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      var direction = event.key === "ArrowLeft" ? -1 : 1;
+      var target = (pendingIndex + direction + frames.length) % frames.length;
+      show(target, true);
+      if (dotButtons.includes(event.target)) dotButtons[target].focus({preventScroll: true});
+    });
+
     var touchStart;
     picture.addEventListener("touchstart", function (event) {
       touchStart = event.touches.length === 1 ? event.touches[0] : null;

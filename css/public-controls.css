@@ -10,7 +10,7 @@
 /* The nearest surface determines the readable foreground, including nested cards. */
 :where(.bg-navy-800, .bg-navy-900, .bg-slate-800, .bg-slate-900, .bg-black,
   #navbar, #mobile-menu, footer, header.text-white, header:has(picture),
-  .article-nav, .article-hero, .answer, .cases-hero, .case-cta, .case-photo figcaption,
+  .article-nav, .article-hero, .cbd-article-hero, .answer, .cases-hero, .case-cta, .case-photo figcaption,
   .about-founder-brand, .service-guidance-box, .about-trust-card, .quote-form-panel,
   .blog-card, .shine-on-hover:has(> img), .cbd-on-dark) {
   --cbd-accent-text: var(--cbd-gold);
@@ -175,6 +175,13 @@ body :is(a, button).cbd-button:focus-visible {
   input[type="number"], input[type="date"]) {
   border-radius: var(--cbd-corner-radius);
 }
+:is(#contact-form, #cotizar-form, #quote-form) :is(input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--cbd-ink);
+  outline-offset: 2px;
+}
+#cotizar-form :is(input, select, textarea, summary):focus-visible {
+  outline-color: var(--cbd-gold);
+}
 body button:not(.home-case-gallery-dot, .rounded-full),
 body input:is([type="submit"], [type="button"], [type="reset"]),
 body [role="button"]:not(.rounded-full),
@@ -211,6 +218,8 @@ body :is(a.cbd-action-link, .case-service-link a):hover {
   text-decoration: none;
 }
 .mobile-blog-filter { display: none; }
+/* Provide the navigation surface on pages that place it directly over a photograph. */
+:where(#navbar:not(.glass-nav)) { background-color: rgb(10 25 47 / 92%); }
 html.mobile-nav-open, html.mobile-nav-open body { overflow: hidden; }
 .mobile-nav-backdrop:not([hidden]) {
   position: fixed;
@@ -226,6 +235,49 @@ html.mobile-nav-open, html.mobile-nav-open body { overflow: hidden; }
   min-width: 44px;
   min-height: 44px;
 }
+@media (min-width: 1024px) {
+  #navbar .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: .2rem;
+    color: #bdcbd9;
+    font-size: .75rem;
+    letter-spacing: .08em;
+  }
+  #navbar .lang-opt {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.65rem;
+    min-height: 2.25rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  #navbar .lang-opt:is([aria-current="true"], :hover, :focus-visible) {
+    color: var(--cbd-gold);
+  }
+  #navbar .lang-opt[aria-current="true"] { font-weight: 700; }
+  #navbar .lang-sep { opacity: .55; }
+  #navbar .lang-switch .ph-globe { color: var(--cbd-gold); font-size: 1rem; }
+  #navbar .nav-dropdown-content {
+    left: 50%;
+    translate: -40% 0;
+    max-height: calc(100vh - 5rem);
+    max-height: calc(100dvh - 5rem);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    transition-property: opacity, transform;
+  }
+  #navbar .nav-dropdown-content.nav-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  #navbar .nav-dropdown-content[inert] {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
 @media (pointer: coarse) and (min-width: 1024px) {
   #navbar .hidden.md\:flex > a,
   #navbar [data-dropdown-toggle],
@@ -234,6 +286,13 @@ html.mobile-nav-open, html.mobile-nav-open body { overflow: hidden; }
     align-items: center;
     min-height: 44px;
   }
+  #navbar .lang-opt { min-width: 44px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  #navbar .hidden.md\:flex { gap: 1rem; }
+  #navbar .hidden.md\:flex > a,
+  #navbar [data-dropdown-toggle] { white-space: nowrap; }
+  #navbar .cbd-button { padding-inline: 1rem; }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   #navbar .hidden.md\:flex { display: none; }
@@ -366,6 +425,14 @@ html.mobile-nav-open, html.mobile-nav-open body { overflow: hidden; }
   :root { --cbd-photo-limit: calc(100svh - 112px); }
 }
 body img { max-width: 100%; max-height: var(--cbd-photo-limit); }
+body .about-founder-brand img { object-fit: contain; }
+body footer a[href^="mailto:"] { min-width: 0; overflow-wrap: anywhere; }
+@media (min-width: 1024px) and (max-width: 1199px) {
+  footer .grid.lg\:grid-cols-4 {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1.25fr);
+    column-gap: 1.5rem;
+  }
+}
 body .photo-portrait { justify-self: center; width: fit-content; max-width: 100%; }
 body .photo-portrait img,
 body .service-photo img,
@@ -381,6 +448,11 @@ body.cbd-article :is(figure, article, .article-body) img:not(.rounded-full) {
 body .service-photo { border: 0; padding: 0; box-shadow: none; background: transparent; }
 body .service-photo figcaption { padding-inline: 0; }
 body :is(section, article, main, figure) img:not(.rounded-full, .absolute, [src$=".svg"], .whatsapp-float img, header img, .absolute img) {
+  border-radius: var(--cbd-corner-radius);
+}
+/* Keep the lead image below the wave, with all four corners visible. */
+body.cbd-article .cbd-article-hero + .-mt-8:has(img) { margin-top: clamp(1rem, 2vw, 2rem); }
+body.cbd-article .cbd-article-hero span:is(.bg-gold-400, .bg-white\/10) {
   border-radius: var(--cbd-corner-radius);
 }
 /* Some article templates place their lead photo between the header and main. */
