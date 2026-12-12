@@ -21,7 +21,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.js"></script>
-    <script src="/js/operations-engine.js?v=10"></script>
+    <script src="/js/operations-engine.js?v=11"></script>
   </head>
   <body>
     <div class="loading-screen" id="loading-screen" aria-live="polite">
@@ -266,6 +266,7 @@
           </div>
           <label>Frentes del trabajo<textarea id="project-scope" rows="4" placeholder="Escribe cada trabajo en una línea. Al guardar, cada línea se convierte en un checkbox."></textarea><small class="field-help">Ejemplo: Pasacabos de popa ↵ Piso de foam — revisar desprendimiento</small></label>
           <label>Bloqueo actual <span class="optional-label">Opcional</span><textarea id="project-blocker" rows="2" placeholder="Qué está impidiendo avanzar y de quién depende"></textarea></label>
+          <label class="work-account-separate"><input type="checkbox" id="project-profit-for-frank" /> Este proyecto aporta el 100% de su margen al profit de Frank</label>
           <label>Notas de coordinación<textarea id="project-notes" rows="3" placeholder="Accesos, contacto, restricciones, decisiones…"></textarea></label>
         </form>
 
@@ -388,6 +389,6 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="/js/operations-arl.js?v=3"></script>
     <script src="/js/operations-personnel.js?v=3"></script>
-    <script src="/js/operaciones.js?v=38"></script>
+    <script src="/js/operaciones.js?v=39"></script>
   </body>
 </html>

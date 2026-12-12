@@ -116,6 +116,21 @@ assert.deepEqual(
 // incluso si después fue editada, cambió de tipo o liberó profit.
 const importedDeletionMeta = { openingBalance: 80000, sourceTotalIncome: 100000, sourceTotalExpenses: 20000, sourceProfitTotal: 80000 };
 const deletedIncome = { tipo: "gasto", monto: 60000, categoria: "Retiro de Profit", imported: true, originalType: "ingreso", originalAmount: 100000, originalCategory: "Otros Ingresos", releasedProjectProfit: 30000, archived: true };
+const ownProject = { name: "Game On 1", profitForFrankOnly: true };
+const ownMovements = [
+  { tipo: "ingreso", monto: 1800000, proyecto: ownProject.name },
+  { tipo: "gasto", monto: 400000, proyecto: ownProject.name },
+  { tipo: "gasto", monto: 300000, proyecto: ownProject.name },
+];
+const ownProfitMeta = { openingBalance: 7022499, sourceTotalIncome: 80239510, sourceTotalExpenses: 53324467, sourceProfitTotal: 28256918 };
+assert.deepEqual(engine.financeTotals(ownMovements, ownProfitMeta, [ownProject]), {
+  income: 82039510, expenses: 54024467, result: 29356918, profit: 29356918,
+  frankProfit: 15228459, releasedProfit: 0, available: 8122499, count: 3, importedCount: 0,
+});
+const ownWithdrawal = { tipo: "gasto", monto: 200000, proyecto: ownProject.name, categoria: "Retiro de Profit", releasedProjectProfit: 1100000 };
+const afterOwnWithdrawal = engine.financeTotals([...ownMovements, ownWithdrawal], ownProfitMeta, [ownProject]);
+assert.equal(afterOwnWithdrawal.frankProfit, 15228459, "el margen propio ya se atribuyó por completo al realizarse");
+assert.equal(afterOwnWithdrawal.available, 7922499, "el retiro personal sí reduce la caja");
 const remainingExpense = { tipo: "gasto", monto: 20000, categoria: "Materiales", imported: true, originalType: "gasto", originalAmount: 20000, originalCategory: "Materiales" };
 assert.deepEqual(engine.financeTotals([deletedIncome, remainingExpense], importedDeletionMeta), {
   income: 0, expenses: 20000, result: -20000, profit: -20000, frankProfit: -10000,

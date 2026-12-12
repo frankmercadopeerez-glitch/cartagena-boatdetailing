@@ -376,25 +376,34 @@
     return { total, current: total - deferred, deferred, deferredCount };
   }
 
-  function financeTotals(transactions, financeMeta) {
+  function financeTotals(transactions, financeMeta, projects = []) {
     const active = (transactions || []).filter((transaction) => transaction && transaction.archived !== true);
     // El corte histórico ya incluye los importados. Conservar su original al
     // archivarlos permite descontarlo del corte sin volver a mostrar la fila.
     const accountingRows = (transactions || []).filter((transaction) => transaction && (transaction.archived !== true || transaction.imported));
     const meta = financeMeta && typeof financeMeta === 'object' ? financeMeta : { openingBalance: financeMeta };
     const hasSourceTotals = Number.isFinite(Number(meta.sourceTotalIncome)) && Number.isFinite(Number(meta.sourceTotalExpenses));
+    const personalProjects = new Set(projects.filter((project) => project.profitForFrankOnly === true)
+      .map((project) => normalize(project.financeProjectName || project.name)).filter(Boolean));
     let currentIncome = 0;
     let currentExpenses = 0;
     let incomeDelta = 0;
     let expenseDelta = 0;
     let balanceDelta = 0;
     let releasedProfit = 0;
+    let personalProfit = 0;
     accountingRows.forEach((transaction) => {
       const amount = transaction.archived === true ? 0 : Math.max(0, Number(transaction.monto) || 0);
       const currentProfitWithdrawal = isProfitWithdrawal(transaction);
+      const personal = personalProjects.has(normalize(transaction.proyecto || transaction.project));
       if (transaction.tipo === 'ingreso') currentIncome += amount;
       if (transaction.tipo === 'gasto' && !currentProfitWithdrawal) currentExpenses += amount;
-      if (transaction.archived !== true) releasedProfit += Math.max(0, Number(transaction.releasedProjectProfit) || 0);
+      if (personal) {
+        if (transaction.tipo === 'ingreso') personalProfit += amount;
+        if (transaction.tipo === 'gasto' && !currentProfitWithdrawal) personalProfit -= amount;
+      } else if (transaction.archived !== true) {
+        releasedProfit += Math.max(0, Number(transaction.releasedProjectProfit) || 0);
+      }
       if (transaction.imported) {
         const originalAmount = Math.max(0, Number(transaction.originalAmount) || 0);
         const originalType = transaction.originalType || transaction.tipo;
@@ -418,7 +427,7 @@
       expenses,
       result: profit,
       profit,
-      frankProfit: profit / 2,
+      frankProfit: (profit - personalProfit) / 2 + personalProfit,
       releasedProfit,
       available: (Number(meta.openingBalance) || 0) + balanceDelta,
       count: active.length,

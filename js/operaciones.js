@@ -187,6 +187,7 @@
       nextPaymentAmount: Math.max(0, Number(project.nextPaymentAmount) || 0),
       paidOpening: Math.max(0, Number(project.paidOpening) || 0),
       paidOpeningLedger: Math.max(0, Number(project.paidOpeningLedger) || 0),
+      profitForFrankOnly: project.profitForFrankOnly === true,
       tasks: Array.isArray(project.tasks) ? project.tasks.map((item) => ({ ...item })) : [],
       workAccounts: Array.isArray(project.workAccounts) ? project.workAccounts.map((item) => ({
         id: item.id || uuid("account"),
@@ -914,12 +915,12 @@
 
   function renderFinance() {
     if (!els.financeMetrics) return;
-    const totals = Engine.financeTotals(state.financeTransactions, state.financeMeta || {});
+    const totals = Engine.financeTotals(state.financeTransactions, state.financeMeta || {}, state.operationDocs);
     els.financeMetrics.innerHTML = [
       financeMetric("Disponible en mi cuenta", totals.available, "Saldo disponible de Frank", "wallet", "is-primary"),
       financeMetric("Ingresos totales", totals.income, "Mismo total base de CBD Finanzas, ajustado aquí", "trending-up", "is-income"),
       financeMetric("Gastos totales", totals.expenses, "Mismo total base de CBD Finanzas, ajustado aquí", "trending-down", "is-expense"),
-      financeMetric("Profit de Frank (50%)", totals.frankProfit, "Tu mitad del profit realizado; los retiros no son gasto", "chart-no-axes-combined", "is-profit"),
+      financeMetric("Profit de Frank", totals.frankProfit, "50% del profit compartido y 100% de tus trabajos propios", "chart-no-axes-combined", "is-profit"),
     ].join("");
     const cutoff = state.financeMeta && state.financeMeta.sourceCutoff;
     els.financeCutoff.textContent = cutoff
@@ -1168,6 +1169,7 @@
     renderFinance();
     renderProjectLedger();
     if (state.draft) {
+      renderProjectFinanceOverview();
       renderProjectHealth();
       renderWorkAccounts();
       renderEvidence();
@@ -1258,6 +1260,7 @@
     els.projectScope.value = state.draft.scope;
     els.projectBlocker.value = state.draft.blocker;
     els.projectNotes.value = state.draft.notes;
+    byId("project-profit-for-frank").checked = state.draft.profitForFrankOnly;
     els.projectNextAction.value = state.draft.followUp.action;
     els.projectActionDate.value = state.draft.followUp.dueDate;
     els.projectCrew.value = state.draft.followUp.crew;
@@ -1282,7 +1285,7 @@
 
   function projectDraftSnapshot() {
     if (!state.draft) return "";
-    const fields = Array.from(byId("project-form").elements).map((field) => [field.id, field.value]);
+    const fields = Array.from(byId("project-form").elements).map((field) => [field.id, field.type === "checkbox" ? field.checked : field.value]);
     return JSON.stringify([state.draft, fields]);
   }
 
@@ -1401,6 +1404,7 @@
       scope,
       blocker: els.projectBlocker.value.trim(),
       notes: els.projectNotes.value.trim(),
+      profitForFrankOnly: byId("project-profit-for-frank").checked === true,
       followUp: followUpFromForm(),
       progress: Engine.taskProgress(state.draft.tasks, state.draft.progress),
     });
@@ -1450,6 +1454,7 @@
       nextPaymentAmount: state.draft.nextPaymentAmount,
       paidOpening: state.draft.paidOpening,
       paidOpeningLedger: state.draft.paidOpeningLedger,
+      profitForFrankOnly: state.draft.profitForFrankOnly,
       scope: state.draft.scope,
       blocker: state.draft.blocker,
       notes: state.draft.notes,
