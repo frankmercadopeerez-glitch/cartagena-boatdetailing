@@ -16,12 +16,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/css/operaciones.css?v=30" />
+    <link rel="stylesheet" href="/css/operaciones.css?v=31" />
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.js"></script>
-    <script src="/js/operations-engine.js?v=12"></script>
+    <script src="/js/operations-engine.js?v=13"></script>
   </head>
   <body>
     <div class="loading-screen" id="loading-screen" aria-live="polite">
@@ -189,7 +189,7 @@
         <section class="view" id="view-finance">
           <div class="finance-hero">
             <div><p class="eyebrow">LIBRO PERSONAL DE FRANK</p><h2>Todas las transacciones</h2><p>Consulta cada ingreso y gasto, filtra por proyecto y corrige cualquier movimiento.</p><p id="finance-cutoff">Preparando la copia histórica independiente…</p></div>
-            <div class="finance-actions"><button class="btn btn-secondary" data-new-movement="gasto"><i data-lucide="arrow-down"></i>Registrar gasto</button><button class="btn btn-primary" data-new-movement="ingreso"><i data-lucide="arrow-up"></i>Registrar ingreso</button></div>
+            <div class="finance-actions"><button class="btn btn-secondary" id="open-cash-reconciliation"><i data-lucide="wallet"></i>Conciliar saldo</button><button class="btn btn-secondary" data-new-movement="gasto"><i data-lucide="arrow-down"></i>Registrar gasto</button><button class="btn btn-primary" data-new-movement="ingreso"><i data-lucide="arrow-up"></i>Registrar ingreso</button></div>
           </div>
           <div class="finance-metrics" id="finance-metrics"></div>
           <div class="finance-reserves" id="finance-reserves" hidden></div>
@@ -319,6 +319,15 @@
       </form>
     </dialog>
 
+    <dialog class="modal" id="cash-reconciliation-modal" aria-labelledby="cash-reconciliation-title">
+      <form method="dialog" id="cash-reconciliation-form">
+        <div class="modal-heading"><div><p class="eyebrow">MI CUENTA</p><h2 id="cash-reconciliation-title">Conciliar saldo</h2></div><button class="icon-button" value="cancel" formnovalidate aria-label="Cerrar"><i data-lucide="x"></i></button></div>
+        <label>Saldo real en mi cuenta<input id="cash-reconciliation-balance" inputmode="numeric" pattern="[0-9.]+" autocomplete="off" required placeholder="$ 0" /></label>
+        <p class="field-help">Ingresa el total que ves en tu cuenta bancaria. El portal aplica la diferencia al saldo de caja.</p>
+        <div class="modal-actions"><button class="btn btn-secondary" value="cancel" formnovalidate>Cancelar</button><button class="btn btn-primary" id="save-cash-reconciliation">Guardar saldo</button></div>
+      </form>
+    </dialog>
+
     <dialog class="modal finance-modal" id="finance-modal">
       <form method="dialog" id="finance-form">
         <input type="hidden" id="finance-id" />
@@ -391,6 +400,6 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="/js/operations-arl.js?v=3"></script>
     <script src="/js/operations-personnel.js?v=3"></script>
-    <script src="/js/operaciones.js?v=40"></script>
+    <script src="/js/operaciones.js?v=41"></script>
   </body>
 </html>

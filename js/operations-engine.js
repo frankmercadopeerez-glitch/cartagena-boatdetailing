@@ -431,6 +431,8 @@
       : income - expenses + releasedProfit;
     const profit = profitBeforeReserves - reservedFunds;
     const personalProfitAfterReserve = personalProfit - personalReserve;
+    const recordedBalance = (Number(meta.openingBalance) || 0) + balanceDelta;
+    const cashBalance = recordedBalance + (Number(meta.cashReconciliation?.adjustment) || 0);
     return {
       income,
       expenses,
@@ -438,7 +440,8 @@
       profit,
       frankProfit: (profit - personalProfitAfterReserve) / 2 + personalProfitAfterReserve,
       releasedProfit,
-      available: (Number(meta.openingBalance) || 0) + balanceDelta - reservedFunds,
+      cashBalance,
+      available: cashBalance - reservedFunds,
       reservedFunds,
       count: active.length,
       importedCount: active.filter((transaction) => transaction.imported).length,

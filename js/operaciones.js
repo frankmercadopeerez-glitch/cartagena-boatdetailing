@@ -917,8 +917,11 @@
   function renderFinance() {
     if (!els.financeMetrics) return;
     const totals = Engine.financeTotals(state.financeTransactions, state.financeMeta || {}, state.operationDocs);
+    const reconciled = state.financeMeta?.cashReconciliation;
     els.financeMetrics.innerHTML = [
-      financeMetric("Disponible en mi cuenta", totals.available, totals.reservedFunds ? "Saldo después de apartar las reservas" : "Saldo disponible de Frank", "wallet", "is-primary"),
+      reconciled
+        ? financeMetric("Saldo real en mi cuenta", totals.cashBalance, `Conciliado el ${formatDate(reconciled.date, { long: true })} y ajustado por movimientos`, "wallet", "is-primary")
+        : financeMetric("Disponible en mi cuenta", totals.available, totals.reservedFunds ? "Saldo después de apartar las reservas" : "Saldo disponible de Frank", "wallet", "is-primary"),
       financeMetric("Ingresos totales", totals.income, "Mismo total base de CBD Finanzas, ajustado aquí", "trending-up", "is-income"),
       financeMetric("Gastos totales", totals.expenses, "Mismo total base de CBD Finanzas, ajustado aquí", "trending-down", "is-expense"),
       financeMetric("Profit de Frank", totals.frankProfit, totals.reservedFunds ? "Tu parte del profit después de descontar las reservas" : "50% del profit compartido y 100% de tus trabajos propios", "chart-no-axes-combined", "is-profit"),
@@ -928,7 +931,7 @@
     if (totals.reservedFunds) {
       const reserves = state.operationDocs.filter((project) => Number(project.reservedFunds) > 0);
       reserveSummary.innerHTML = `<strong>Fondos reservados</strong><ul>${reserves.map((project) =>
-        `<li>${escapeHtml(project.name || project.financeProjectName)} <strong>${escapeHtml(formatMoney(project.reservedFunds))}</strong></li>`).join("")}</ul>`;
+        `<li>${escapeHtml(project.name || project.financeProjectName)} <strong>${escapeHtml(formatMoney(project.reservedFunds))}</strong></li>`).join("")}</ul><span>${totals.available < 0 ? "Faltante para cubrir reservas" : "Disponible después de reservas"} <strong>${escapeHtml(formatMoney(Math.abs(totals.available)))}</strong></span>`;
     } else reserveSummary.innerHTML = "";
     const cutoff = state.financeMeta && state.financeMeta.sourceCutoff;
     els.financeCutoff.textContent = cutoff
@@ -955,6 +958,53 @@
       : `<div class="empty-state"><i data-lucide="receipt-text"></i><strong>No hay movimientos para este filtro</strong><span>Registra un ingreso o gasto para comenzar.</span></div>`;
     els.financeShowMore.hidden = transactions.length <= state.financeLimit;
     if (!els.financeShowMore.hidden) els.financeShowMore.textContent = `Mostrar ${Math.min(60, transactions.length - state.financeLimit)} movimientos más`;
+  }
+
+  async function reconcileCash(event) {
+    event.preventDefault();
+    const modal = byId("cash-reconciliation-modal");
+    if (event.submitter?.value === "cancel") {
+      if (!state.reconcilingCash) modal.close();
+      return;
+    }
+    if (!state.user || state.reconcilingCash) return;
+    const input = byId("cash-reconciliation-balance");
+    if (!input.value.trim()) return input.reportValidity();
+    const button = byId("save-cash-reconciliation");
+    state.reconcilingCash = true;
+    button.disabled = true;
+    try {
+      const ref = state.db.collection("operaciones_finanzas_meta").doc("frank");
+      const snapshot = await state.db.collection("operaciones_finanzas_transacciones").get({ source: "server" });
+      const movements = snapshot.docs.map((doc) => doc.data());
+      const balance = parseMoneyInput(input.value);
+      const date = Engine.operationsDay();
+      const cashReconciliation = await state.db.runTransaction(async (transaction) => {
+        const current = await transaction.get(ref);
+        if (!current.exists) throw new Error("Falta el saldo histórico de Operaciones");
+        const recordedBalance = Engine.financeTotals(movements, { ...current.data(), cashReconciliation: null }).cashBalance;
+        const reconciliation = {
+          balance,
+          adjustment: balance - recordedBalance,
+          date,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedBy: state.user.email || state.user.uid,
+        };
+        transaction.set(ref, { cashReconciliation: reconciliation }, { merge: true });
+        return reconciliation;
+      });
+      state.financeMeta = { ...state.financeMeta, cashReconciliation };
+      renderFinance();
+      refreshIcons();
+      modal.close();
+      toast("Saldo de cuenta conciliado");
+    } catch (error) {
+      console.error("No se pudo conciliar el saldo", error);
+      toast("No se pudo conciliar el saldo. Revisa la conexión e inténtalo de nuevo.");
+    } finally {
+      state.reconcilingCash = false;
+      button.disabled = false;
+    }
   }
 
   function renderFinanceCategories(selected) {
@@ -1922,7 +1972,7 @@
     });
 
     window.addEventListener("beforeunload", (event) => {
-      if (!hasProjectChanges() && !state.savingProject && !state.savingMovement && !state.creatingProject) return;
+      if (!hasProjectChanges() && !state.savingProject && !state.savingMovement && !state.creatingProject && !state.reconcilingCash) return;
       event.preventDefault();
       event.returnValue = "";
     });
@@ -1932,6 +1982,20 @@
     });
     byId("project-form").addEventListener("input", () => {
       if (state.draft) els.saveStatus.textContent = "Cambios pendientes de guardar";
+    });
+    const cashModal = byId("cash-reconciliation-modal");
+    byId("open-cash-reconciliation").addEventListener("click", () => {
+      const input = byId("cash-reconciliation-balance");
+      input.value = "";
+      cashModal.showModal();
+      input.focus();
+    });
+    cashModal.addEventListener("cancel", (event) => {
+      if (state.reconcilingCash) event.preventDefault();
+    });
+    byId("cash-reconciliation-form").addEventListener("submit", reconcileCash);
+    byId("cash-reconciliation-balance").addEventListener("input", (event) => {
+      if (event.target.value !== "0") keepMoneyFormatted(event.target);
     });
     [els.financeModal, els.newProjectModal].forEach((modal) => {
       modal.addEventListener("cancel", (event) => {
@@ -2556,6 +2620,16 @@
       els.loadingScreen.querySelector("p").textContent = "No se pudo completar la copia histórica. Recarga para intentarlo de nuevo.";
       return;
     }
+    state.subscriptions.push(
+      state.db.collection("operaciones_finanzas_meta").doc("frank").onSnapshot((snapshot) => {
+        if (!snapshot.exists) return;
+        state.financeMeta = snapshot.data();
+        if (state.financeReady && state.operationsReady) {
+          renderFinance();
+          refreshIcons();
+        }
+      }, (error) => console.warn("No se pudo actualizar el saldo conciliado", error)),
+    );
     state.subscriptions.push(
       state.db.collection("operaciones_proyectos").onSnapshot(
         { includeMetadataChanges: true },

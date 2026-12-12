@@ -57,14 +57,14 @@ assert.deepEqual(
     { tipo: "ingreso", monto: 120000, imported: true, originalType: "ingreso", originalAmount: 100000 },
     { tipo: "gasto", monto: 10000, imported: false },
   ], { openingBalance: 366499 }),
-  { income: 120000, expenses: 10000, result: 110000, profit: 110000, frankProfit: 55000, releasedProfit: 0, available: 376499, reservedFunds: 0, count: 2, importedCount: 1 },
+  { income: 120000, expenses: 10000, result: 110000, profit: 110000, frankProfit: 55000, releasedProfit: 0, cashBalance: 376499, available: 376499, reservedFunds: 0, count: 2, importedCount: 1 },
 );
 assert.deepEqual(
   engine.financeTotals([
     { tipo: "ingreso", monto: 120000, imported: true, originalType: "ingreso", originalAmount: 100000 },
     { tipo: "gasto", monto: 10000, imported: false },
   ], { openingBalance: 366499, sourceTotalIncome: 57289510, sourceTotalExpenses: 40830467, sourceProfitTotal: 17800918 }),
-  { income: 57309510, expenses: 40840467, result: 17810918, profit: 17810918, frankProfit: 8905459, releasedProfit: 0, available: 376499, reservedFunds: 0, count: 2, importedCount: 1 },
+  { income: 57309510, expenses: 40840467, result: 17810918, profit: 17810918, frankProfit: 8905459, releasedProfit: 0, cashBalance: 376499, available: 376499, reservedFunds: 0, count: 2, importedCount: 1 },
 );
 
 assert.deepEqual(
@@ -73,7 +73,7 @@ assert.deepEqual(
     { tipo: "gasto", monto: 200000, categoria: "Materiales / Insumos", imported: false },
     { tipo: "gasto", monto: 100000, categoria: "Retiro de Profit", imported: false, releasedProjectProfit: 900000 },
   ], { openingBalance: 4000000, sourceTotalIncome: 57289510, sourceTotalExpenses: 40830467, sourceProfitTotal: 17800918 }),
-  { income: 57289510, expenses: 41030467, result: 18500918, profit: 18500918, frankProfit: 9250459, releasedProfit: 900000, available: -100000, reservedFunds: 0, count: 3, importedCount: 0 },
+  { income: 57289510, expenses: 41030467, result: 18500918, profit: 18500918, frankProfit: 9250459, releasedProfit: 900000, cashBalance: -100000, available: -100000, reservedFunds: 0, count: 3, importedCount: 0 },
 );
 
 assert.deepEqual(
@@ -109,7 +109,7 @@ assert.deepEqual(
     [{ tipo: "gasto", monto: 100000, categoria: "Retiro de Profit", imported: true, originalType: "gasto", originalAmount: 100000, originalCategory: "Materiales / Insumos" }],
     { openingBalance: 4000000, sourceTotalIncome: 57289510, sourceTotalExpenses: 40830467, sourceProfitTotal: 17800918 },
   ),
-  { income: 57289510, expenses: 40730467, result: 17900918, profit: 17900918, frankProfit: 8950459, releasedProfit: 0, available: 4000000, reservedFunds: 0, count: 1, importedCount: 1 },
+  { income: 57289510, expenses: 40730467, result: 17900918, profit: 17900918, frankProfit: 8950459, releasedProfit: 0, cashBalance: 4000000, available: 4000000, reservedFunds: 0, count: 1, importedCount: 1 },
 );
 
 // Archivar una fila importada revierte el valor original incluido en el corte,
@@ -125,7 +125,7 @@ const ownMovements = [
 const ownProfitMeta = { openingBalance: 7022499, sourceTotalIncome: 80239510, sourceTotalExpenses: 53324467, sourceProfitTotal: 28256918 };
 assert.deepEqual(engine.financeTotals(ownMovements, ownProfitMeta, [ownProject]), {
   income: 82039510, expenses: 54024467, result: 29356918, profit: 29356918,
-  frankProfit: 15228459, releasedProfit: 0, available: 8122499, reservedFunds: 0, count: 3, importedCount: 0,
+  frankProfit: 15228459, releasedProfit: 0, cashBalance: 8122499, available: 8122499, reservedFunds: 0, count: 3, importedCount: 0,
 });
 const ownWithdrawal = { tipo: "gasto", monto: 200000, proyecto: ownProject.name, categoria: "Retiro de Profit", releasedProjectProfit: 1100000 };
 const afterOwnWithdrawal = engine.financeTotals([...ownMovements, ownWithdrawal], ownProfitMeta, [ownProject]);
@@ -146,10 +146,15 @@ const ownReservation = engine.financeTotals(ownMovements, ownProfitMeta, [{ ...o
 assert.equal(ownReservation.frankProfit, 14728459, "el descuento de una reserva propia se aplica íntegro a Frank");
 assert.equal(ownReservation.available, 7622499);
 assert.deepEqual(engine.financeTotals(ledgerWithMelissa, ownProfitMeta, [ownProject, { ...melissaReserve, reservedFunds: 0 }]), unreservedTotals);
+const cashReconciliationMeta = { ...ownProfitMeta, cashReconciliation: { adjustment: 1000000 - reservedTotals.cashBalance } };
+assert.deepEqual(engine.financeTotals(ledgerWithMelissa, cashReconciliationMeta, [ownProject, melissaReserve]), {
+  ...reservedTotals, cashBalance: 1000000, available: -4000000,
+}, "la conciliación ajusta caja sin generar gastos ni cambiar el profit");
+assert.equal(engine.financeTotals([...ledgerWithMelissa, { tipo: "ingreso", monto: 100000 }], cashReconciliationMeta, [ownProject, melissaReserve]).cashBalance, 1100000);
 const remainingExpense = { tipo: "gasto", monto: 20000, categoria: "Materiales", imported: true, originalType: "gasto", originalAmount: 20000, originalCategory: "Materiales" };
 assert.deepEqual(engine.financeTotals([deletedIncome, remainingExpense], importedDeletionMeta), {
   income: 0, expenses: 20000, result: -20000, profit: -20000, frankProfit: -10000,
-  releasedProfit: 0, available: -20000, reservedFunds: 0, count: 1, importedCount: 1,
+  releasedProfit: 0, cashBalance: -20000, available: -20000, reservedFunds: 0, count: 1, importedCount: 1,
 });
 assert.deepEqual(engine.financeTotals([
   { tipo: "ingreso", monto: 100000, imported: true, originalType: "ingreso", originalAmount: 100000 },
@@ -157,7 +162,7 @@ assert.deepEqual(engine.financeTotals([
   { tipo: "gasto", monto: 9000, archived: true },
 ], importedDeletionMeta), {
   income: 100000, expenses: 0, result: 100000, profit: 100000, frankProfit: 50000,
-  releasedProfit: 0, available: 100000, reservedFunds: 0, count: 1, importedCount: 1,
+  releasedProfit: 0, cashBalance: 100000, available: 100000, reservedFunds: 0, count: 1, importedCount: 1,
 });
 assert.equal(engine.projectFinancials({ name: "Prueba", contractValue: 100000 }, [
   { ...deletedIncome, proyecto: "Prueba" },

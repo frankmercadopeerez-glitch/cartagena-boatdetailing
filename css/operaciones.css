@@ -428,6 +428,7 @@ input:hover, textarea:hover, select:hover, input:focus, textarea:focus, select:f
 @media (max-width: 650px) {
   .finance-hero { align-items: stretch; flex-direction: column; padding: 17px; }
   .finance-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  #open-cash-reconciliation { grid-column: 1 / -1; }
   .finance-actions .btn { padding-inline: 9px; font-size: 10px; }
   .finance-metrics { gap: 8px; }
   .finance-metric { min-height: 112px; padding: 14px; }
