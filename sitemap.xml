@@ -11,7 +11,7 @@
   <!-- Página Principal -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -37,19 +37,19 @@
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/cotizar.html</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/services.html</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog.html</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -788,19 +788,19 @@
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/preguntas-frecuentes-cotizacion-cobertura-cartagena/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/index-en.html</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/services-en.html</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>

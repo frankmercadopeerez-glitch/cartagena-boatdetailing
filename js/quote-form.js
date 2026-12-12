@@ -10,6 +10,39 @@
   const success = document.getElementById(form.dataset.quoteRequest);
   const error = form.querySelector("[data-send-error]");
 
+  function cleanPhone(value) {
+    return value.replace(/[^0-9+ ().-]/g, "").replace(/(?!^)\+/g, "");
+  }
+
+  function cleanLength(value) {
+    const numeric = value.replace(/[^0-9.,]/g, "");
+    return numeric.replace(/([.,].*)/g, part => part[0] + part.slice(1).replace(/[.,]/g, ""));
+  }
+
+  function limitNumericInput(field, clean) {
+    // Preserve the caret when a keyboard, paste or autofill inserts mixed text.
+    function update() {
+      const raw = field.value;
+      const value = clean(raw);
+      if (raw === value) return;
+      const start = clean(raw.slice(0, field.selectionStart)).length;
+      const end = clean(raw.slice(0, field.selectionEnd)).length;
+      field.value = value;
+      field.setSelectionRange(start, end);
+    }
+    field.addEventListener("beforeinput", event => {
+      if (event.isComposing || event.inputType !== "insertText" || !event.data) return;
+      const next = field.value.slice(0, field.selectionStart) + event.data + field.value.slice(field.selectionEnd);
+      if (event.data.length === 1 && next !== clean(next)) event.preventDefault();
+    });
+    field.addEventListener("input", event => { if (!event.isComposing) update(); });
+    field.addEventListener("compositionend", update);
+    field.addEventListener("change", update);
+  }
+
+  limitNumericInput(phone, cleanPhone);
+  limitNumericInput(form.elements.namedItem("eslora_pies"), cleanLength);
+
   for (const field of [name, phone]) {
     field.addEventListener("input", () => field.setCustomValidity(""));
   }

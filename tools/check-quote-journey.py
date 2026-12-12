@@ -35,6 +35,33 @@ def events(page, name):
     )
 
 
+def check_numeric_fields(page):
+    phone = page.locator('input[name="telefono"]')
+    length = page.locator('input[name="eslora_pies"]')
+    phone.fill("")
+    phone.press_sequentially("wkhw+57300abc")
+    assert phone.input_value() == "+57300"
+    phone.evaluate("e => e.setSelectionRange(2, 4)")
+    phone.press("x")
+    assert phone.input_value() == "+57300"
+    phone.evaluate("""e => {
+      const pasted = "+57 (300)ABC 000-0111";
+      e.setRangeText(pasted, 0, e.value.length, "end");
+      e.dispatchEvent(new InputEvent("input", {bubbles:true, inputType:"insertFromPaste", data:pasted}));
+    }""")
+    assert phone.input_value() == "+57 (300) 000-0111" and phone.evaluate("e => e.checkValidity()")
+    length.fill("")
+    length.press_sequentially("4a2,5ft")
+    assert length.input_value() == "42,5" and length.evaluate("e => e.checkValidity()")
+    length.evaluate("""e => {
+      e.value = "42.5 pies";
+      e.dispatchEvent(new Event("change", {bubbles:true}));
+    }""")
+    assert length.input_value() == "42.5" and length.evaluate("e => e.checkValidity()")
+    length.fill("")
+    assert length.evaluate("e => e.checkValidity()")
+
+
 def verify(browser, base, width, height):
     context = browser.new_context(
         viewport={"width": width, "height": height},
@@ -92,6 +119,7 @@ def verify(browser, base, width, height):
     page.locator('#haya-foam-deck a[href*="service=cubierta-sintetica"]').first.click()
     page.wait_for_url("**/cotizar.html?**")
     page.wait_for_function("!!window.CBDConsultas")
+    check_numeric_fields(page)
     assert page.locator('input[data-service-id="cubierta-sintetica"]').is_checked()
     assert page.locator("input[data-service-id]").count() == 20
     assert page.locator("body").evaluate("e => e.scrollWidth <= innerWidth")
@@ -167,6 +195,7 @@ def verify(browser, base, width, height):
     page.evaluate("sessionStorage.clear()")
     for english in [False, True]:
         visit("/index-en.html" if english else "/")
+        check_numeric_fields(page)
         page.locator("#form-nombre").fill("Test Only")
         page.locator("#form-telefono-num" if english else "#form-telefono").fill("3000000111")
         if english:

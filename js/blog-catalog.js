@@ -219,7 +219,7 @@ window.BLOG_POSTS = [
     slug: "preguntas-frecuentes-cotizacion-cobertura-cartagena",
     url: "blog/preguntas-frecuentes-cotizacion-cobertura-cartagena/",
     title:
-      "Preguntas Frecuentes: Cotización, Cobertura y Agendamiento de Servicios",
+      "Cómo cotizar y agendar un servicio en Cartagena",
     excerpt:
       "Cómo cotizar, formas de pago, zonas de cobertura en Cartagena, tiempos de respuesta, garantía y cómo agendar los servicios de detailing y mantenimiento naval de Colombia Boat Detailing.",
     dateISO: "2026-06-22",

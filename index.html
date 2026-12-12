@@ -2182,6 +2182,7 @@
                     name="telefono"
                     required
                     inputmode="tel"
+                    pattern="\+?[0-9\s\(\)\.\-]+"
                     autocomplete="tel"
                     class="w-full border-b border-slate-300 py-2 focus:outline-none focus:border-gold-400 transition-colors bg-transparent placeholder-slate-300"
                     placeholder="+57 300 000 0000"
@@ -2237,6 +2238,7 @@
                     type="text"
                     name="eslora_pies"
                     inputmode="decimal"
+                    pattern="(?:[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+)"
                     class="w-full border-b border-slate-300 py-2 focus:outline-none focus:border-gold-400 transition-colors bg-transparent placeholder-slate-300"
                     placeholder="Ej: 42"
                   />
@@ -2278,7 +2280,7 @@
               </a>
             </form>
 
-            <script defer src="/js/quote-form.js?v=20261208-escritorio"></script>
+            <script defer src="/js/quote-form.js?v=20261211-numeros"></script>
           </div>
         </div>
       </div>

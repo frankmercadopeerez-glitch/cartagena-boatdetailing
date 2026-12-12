@@ -78,6 +78,40 @@ def check_article_surfaces(page, url):
     print(f"{len(paths)} blog articles verified at {page.viewport_size['width']}px", flush=True)
 
 
+def check_all_layouts(page, base):
+    entries = ElementTree.parse(ROOT / "sitemap.xml").findall(
+        ".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
+    )
+    for entry in entries:
+        path = urlsplit(entry.text).path
+        response = page.goto(base + path, wait_until="load")
+        assert response and response.ok, path
+        problems = page.evaluate("""async () => {
+          await document.fonts.ready;
+          const width = document.documentElement.clientWidth;
+          const issues = [];
+          if (document.documentElement.scrollWidth > width + 1) issues.push("horizontal overflow");
+          for (const el of document.querySelectorAll("h1,h2,h3,p")) {
+            const r = el.getBoundingClientRect();
+            if (!r.height || el.closest("nav,footer,[aria-hidden=true]")) continue;
+            const style = getComputedStyle(el);
+            const font = parseFloat(style.fontSize);
+            const line = parseFloat(style.lineHeight) || font * 1.25;
+            const words = el.textContent.trim().split(/\\s+/).length;
+            if (words >= 3 && r.width < font * 4.5 && r.height > line * 3.5)
+              issues.push("text squeezed into a narrow column: " + el.textContent.trim().slice(0,65));
+          }
+          const photos = Array.from(document.images).filter(i => i.getAttribute("src") && i.offsetWidth);
+          await Promise.all(photos.map(async i => {
+            i.loading = "eager";
+            try { await i.decode(); } catch { issues.push("unavailable image: " + i.getAttribute("src")); }
+          }));
+          return issues;
+        }""")
+        assert not problems, (path, problems)
+    print(f"{len(entries)} public page layouts verified at {page.viewport_size['width']}px", flush=True)
+
+
 def check_wave(page, selector):
     # Count dark pixels in each column of the actual separator. A rectangular gap
     # introduces either a full-height column or a vertical jump in the silhouette.
@@ -156,6 +190,8 @@ def run(page, url, width):
     sizes = cards.evaluate_all("es=>es.map(e=>[e.offsetWidth,e.offsetHeight])")
     for axis in range(2):
         assert max(v[axis] for v in sizes) - min(v[axis] for v in sizes) <= 1, sizes
+    if width == 390:
+        assert max(height for _, height in sizes) < page.viewport_size["height"] / 3, sizes
     images = page.locator(".secondary-service-grid img")
     assert images.count() == 11
     assert images.evaluate_all("async xs=>{await Promise.all(xs.map(e=>{e.loading='eager';return e.decode()}));return xs.every(e=>e.naturalWidth)}")
@@ -164,11 +200,22 @@ def run(page, url, width):
     portrait.scroll_into_view_if_needed()
     assert portrait.evaluate("async e=>{await e.decode();return e.height<=innerHeight-100 && Math.abs(e.width/e.height-e.naturalWidth/e.naturalHeight)<.015}")
     open_page("/blog.html")
-    check_corners(page, ".blog-service-routes a, .blog-filter-btn, .blog-category-tag")
+    check_corners(page, ".blog-service-routes a, #blog-category-mobile, .blog-category-tag")
+    picker = page.locator("#blog-category-mobile")
+    picker.select_option("Pisos EVA")
+    assert page.locator("#blog-grid .blog-card").count()
+    assert set(page.locator("#blog-grid .blog-category-tag").all_text_contents()) == {"Pisos EVA"}
+    picker.select_option("Todos")
+    assert page.locator("#blog-featured a").first.bounding_box()["y"] < page.viewport_size["height"]
     open_page("/blog/cubierta-eva-foamdeck-cartagena/")
     check_action_link(page, "header .cbd-action-link")
     open_page("/case-studies.html")
     check_action_link(page, ".case-service-link a")
+    page.locator("button[data-filter=deck]").click()
+    assert page.locator(".folio-card:visible").count() == 1
+    page.locator("#haya-foam-deck .folio-cover").click()
+    assert page.locator("dialog[open] img").evaluate("async e => {await e.decode(); return !!e.naturalWidth}")
+    page.keyboard.press("Escape")
     open_page(CHARTER)
     check_corners(page, ".answer, .article-image")
     assert style(page.locator(".cbd-article-hero"), "mask-image", "::after") != "none"
@@ -191,6 +238,8 @@ if __name__ == "__main__":
     parser.add_argument("--base-url", default=LOCAL)
     parser.add_argument("--browser")
     parser.add_argument("--all-articles", action="store_true")
+    parser.add_argument("--all-pages", action=argparse.BooleanOptionalAction, default=True,
+                        help="Check every public sitemap route on mobile and desktop (default)")
     args = parser.parse_args()
     chrome = Path(os.getenv("PROGRAMFILES", "")) / "Google/Chrome/Application/chrome.exe"
     binary = args.browser or (str(chrome) if chrome.is_file() else shutil.which("chromium"))
@@ -208,5 +257,7 @@ if __name__ == "__main__":
             run(page,args.base_url.rstrip("/"),width)
             if args.all_articles and width in (390, 1366):
                 check_article_surfaces(page, args.base_url.rstrip("/"))
+            if args.all_pages and width in (390, 1366):
+                check_all_layouts(page, args.base_url.rstrip("/"))
             page.close()
         browser.close()

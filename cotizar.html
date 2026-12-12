@@ -788,6 +788,21 @@
   <link rel="stylesheet" href="/css/public-controls.css?v=20261208-escritorio">
   <script defer src="/js/mobile-ui.js?v=20261208-escritorio"></script>
     <style>
+      .quote-layout { display: grid; gap: 2rem; grid-template-areas: "intro" "form" "support"; }
+      .quote-intro { grid-area: intro; }
+      .quote-intro > p:last-child { margin-bottom: 0; }
+      .quote-form-panel { grid-area: form; min-width: 0; background: #102940; }
+      .quote-support { grid-area: support; }
+      @media (min-width: 1024px) {
+        .quote-layout {
+          grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+          grid-template-rows: auto 1fr;
+          grid-template-areas: "intro form" "support form";
+          align-items: start;
+        }
+      }
+      #quote-services { background: #17354e; border: 1px solid #63798b; padding: .25rem .75rem; border-radius: var(--cbd-corner-radius); }
+      #quote-services > summary { min-height: 44px; }
       #quote-selection { margin: 0 0 1rem; padding: .8rem 1rem; color: #fff; background: #123451; border-left: 3px solid var(--cbd-accent, #d4af37); border-radius: .5rem; }
       #quote-services > summary { cursor: pointer; padding: .65rem 0; color: #fff; font-weight: 600; }
       #quote-services > summary small { color: #cbd5e1; font-weight: 400; }
@@ -844,19 +859,19 @@
             style="
               background: linear-gradient(
                 to bottom,
-                rgba(6, 6, 7, 0.6) 0%,
-                rgba(6, 6, 7, 0.98) 100%
+                rgba(4, 23, 44, 0.78) 0%,
+                rgba(4, 23, 44, 0.98) 100%
               );
             "
           ></div>
         </div>
 
-        <div class="relative z-10 max-w-5xl mx-auto px-6 py-16 md:py-24">
+        <div class="relative z-10 max-w-5xl mx-auto px-6 py-8 md:py-12">
           <div
-            class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start"
+            class="quote-layout"
           >
-            <!-- LEFT: copy -->
-            <div>
+            <!-- Introduction -->
+            <div class="quote-intro">
               <p
                 class="text-gold-400 text-xs tracking-[0.2em] uppercase font-bold mb-4"
               >
@@ -874,7 +889,9 @@
                 propuesta.
               </p>
 
-              <div class="lg:hidden mb-8"><a href="#cotizar-form" class="cbd-button cbd-button--gold">Ir al formulario</a></div>
+            </div>
+
+            <div class="quote-support">
               <!-- How it works -->
               <div class="space-y-5 mb-10">
                 <div class="flex items-start gap-4">
@@ -1009,7 +1026,7 @@
                   value="Nueva solicitud de cotización web"
                 />
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div class="grid grid-cols-1 gap-5">
                   <div class="space-y-1.5">
                     <label
                       for="nombre"
@@ -1042,7 +1059,7 @@
                         name="codigo_pais"
                         aria-label="Código de país"
                         class="text-white/70 text-sm py-2.5 px-3 bg-transparent focus:outline-none cursor-pointer border-r border-white/10 shrink-0"
-                        style="max-width: 108px"
+                        style="width: 7rem; max-width: 7rem !important; padding-inline: .375rem"
                       >
                         <option value="+57" selected>🇨🇴 +57</option>
                         <option value="+58">🇻🇪 +58</option>
@@ -1080,6 +1097,7 @@
                         name="telefono"
                         type="tel"
                         inputmode="tel"
+                        pattern="\+?[0-9\s\(\)\.\-]+"
                         maxlength="40"
                         required
                         class="flex-1 bg-transparent text-white py-2.5 px-3 focus:outline-none placeholder-white/30 text-sm"
@@ -1141,6 +1159,8 @@
                       id="eslora"
                       type="text"
                       name="eslora_pies"
+                      inputmode="decimal"
+                      pattern="(?:[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+)"
                       class="form-input"
                       placeholder="Ej: 42, 60, 80..."
                     />
@@ -1167,7 +1187,7 @@
                   </select>
                 </div>
 
-                <details id="quote-services" open>
+                <details id="quote-services">
                   <summary><span data-es="Servicios de interés" data-en-label="Services of interest">Servicios de interés</span> <small data-es="(puede marcar varios)" data-en-label="(select all that apply)">(puede marcar varios)</small></summary>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <label class="flex items-center gap-2.5 cursor-pointer p-2.5 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-sm text-white/70"><input type="checkbox" name="servicio[]" data-service-id="cubierta-sintetica" value="Pisos sintéticos EVA" class="accent-gold-400 shrink-0" /> <span data-en="Synthetic EVA decking">Pisos sintéticos EVA</span></label>
@@ -1323,7 +1343,7 @@
       />
     </a>
 
-    <script defer src="/js/quote-form.js?v=20261208-escritorio"></script>
+    <script defer src="/js/quote-form.js?v=20261211-numeros"></script>
     <script defer src="/js/quote-language.js?v=20261206"></script>
     <script defer src="/_vercel/insights/script.js"></script>
     <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>

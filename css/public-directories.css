@@ -1,0 +1,64 @@
+/* The service and article directories put their listings immediately after the introduction. */
+.directory-hero {
+  min-height: 0;
+  padding-block: 7rem 2.5rem;
+}
+.directory-hero h1 { font-size: clamp(2.25rem, 4.6vw, 4rem); }
+.directory-list { padding-block: clamp(2rem, 5vw, 4rem); }
+.directory-list > .container > .service-catalog-grid { margin-top: 1.5rem; }
+.directory-list .catalog-proof-row { margin-top: 2rem; }
+
+header.blog-directory-hero {
+  height: auto;
+  min-height: 0;
+  padding-block: 7.5rem 2.5rem;
+}
+.blog-directory-hero h1 { margin-bottom: .6rem; font-size: clamp(2.2rem, 5vw, 4rem); }
+#blog-hub { padding-top: clamp(1.5rem, 3.5vw, 3.5rem); }
+.blog-directory-tools {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+.blog-directory-tools h2 { font-size: clamp(1.65rem, 3vw, 2.35rem); }
+.blog-category-picker:not([hidden]) { display: grid; gap: .35rem; color: white; font-size: .9rem; }
+.blog-category-picker select {
+  max-width: 100%;
+  min-height: 44px;
+  padding: .55rem .75rem;
+  border: 1px solid #88a1b4;
+  border-radius: var(--cbd-corner-radius);
+  color: white;
+  background: #102b46;
+  color-scheme: dark;
+  font: inherit;
+}
+.blog-directory-services { margin-top: 2.5rem; }
+.blog-directory-services h2 { margin-bottom: 1rem; font-size: 1.5rem; }
+
+@media (max-width: 767px) {
+  .directory-hero { padding-block: 6.5rem 1.25rem; }
+  header.blog-directory-hero { padding-block: 6.5rem 1.75rem; }
+  .service-catalog-grid { gap: .7rem; }
+  .service-catalog-card {
+    display: grid;
+    grid-template-columns: clamp(4.8rem, 23vw, 8rem) minmax(0, 1fr);
+    min-height: 12.5rem;
+  }
+  .service-catalog-media { height: 100%; min-height: 0; }
+  .service-catalog-media img { position: absolute; inset: 0; }
+  .service-catalog-body { min-height: 0; padding: .85rem 1rem; }
+  .service-catalog-body h3 { margin: 0; font-size: 1.25rem; }
+  .service-catalog-body p { margin-top: .4rem; font-size: .9rem; line-height: 1.45; }
+  .service-catalog-link { padding-top: .45rem; }
+  .service-catalog-tag, .service-catalog-kicker { display: none; }
+  .blog-directory-tools { align-items: start; }
+  .blog-category-picker { width: 100%; }
+  .blog-category-picker select { font-size: 1rem; }
+}
+@media (max-width: 349px) {
+  .service-catalog-card { min-height: 14rem; }
+}
