@@ -385,6 +385,13 @@
     const hasSourceTotals = Number.isFinite(Number(meta.sourceTotalIncome)) && Number.isFinite(Number(meta.sourceTotalExpenses));
     const personalProjects = new Set(projects.filter((project) => project.profitForFrankOnly === true)
       .map((project) => normalize(project.financeProjectName || project.name)).filter(Boolean));
+    let reservedFunds = 0;
+    let personalReserve = 0;
+    projects.forEach((project) => {
+      const amount = Math.max(0, Number(project.reservedFunds) || 0);
+      reservedFunds += amount;
+      if (project.profitForFrankOnly === true) personalReserve += amount;
+    });
     let currentIncome = 0;
     let currentExpenses = 0;
     let incomeDelta = 0;
@@ -419,17 +426,20 @@
     });
     const income = hasSourceTotals ? Number(meta.sourceTotalIncome) + incomeDelta : currentIncome;
     const expenses = hasSourceTotals ? Number(meta.sourceTotalExpenses) + expenseDelta : currentExpenses;
-    const profit = Number.isFinite(Number(meta.sourceProfitTotal))
+    const profitBeforeReserves = Number.isFinite(Number(meta.sourceProfitTotal))
       ? Number(meta.sourceProfitTotal) + incomeDelta - expenseDelta + releasedProfit
       : income - expenses + releasedProfit;
+    const profit = profitBeforeReserves - reservedFunds;
+    const personalProfitAfterReserve = personalProfit - personalReserve;
     return {
       income,
       expenses,
       result: profit,
       profit,
-      frankProfit: (profit - personalProfit) / 2 + personalProfit,
+      frankProfit: (profit - personalProfitAfterReserve) / 2 + personalProfitAfterReserve,
       releasedProfit,
-      available: (Number(meta.openingBalance) || 0) + balanceDelta,
+      available: (Number(meta.openingBalance) || 0) + balanceDelta - reservedFunds,
+      reservedFunds,
       count: active.length,
       importedCount: active.filter((transaction) => transaction.imported).length,
     };

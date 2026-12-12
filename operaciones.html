@@ -16,12 +16,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/css/operaciones.css?v=29" />
+    <link rel="stylesheet" href="/css/operaciones.css?v=30" />
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.js"></script>
-    <script src="/js/operations-engine.js?v=11"></script>
+    <script src="/js/operations-engine.js?v=12"></script>
   </head>
   <body>
     <div class="loading-screen" id="loading-screen" aria-live="polite">
@@ -192,6 +192,7 @@
             <div class="finance-actions"><button class="btn btn-secondary" data-new-movement="gasto"><i data-lucide="arrow-down"></i>Registrar gasto</button><button class="btn btn-primary" data-new-movement="ingreso"><i data-lucide="arrow-up"></i>Registrar ingreso</button></div>
           </div>
           <div class="finance-metrics" id="finance-metrics"></div>
+          <div class="finance-reserves" id="finance-reserves" hidden></div>
           <section class="panel finance-panel">
             <div class="panel-heading finance-heading"><div><p class="eyebrow">HISTORIAL EDITABLE</p><h2>Movimientos de la empresa</h2></div></div>
             <div class="finance-toolbar"><div class="search-box"><i data-lucide="search"></i><input id="finance-search" type="search" aria-label="Buscar transacciones" placeholder="Buscar descripción o categoría" /></div><select id="finance-project-filter" aria-label="Filtrar por proyecto"><option value="all">Todos los proyectos</option><option value="__none__">Sin proyecto</option></select><select id="finance-type-filter" aria-label="Filtrar por tipo"><option value="all">Todos los tipos</option><option value="ingreso">Ingresos</option><option value="gasto">Gastos</option></select></div>
@@ -267,6 +268,7 @@
           <label>Frentes del trabajo<textarea id="project-scope" rows="4" placeholder="Escribe cada trabajo en una línea. Al guardar, cada línea se convierte en un checkbox."></textarea><small class="field-help">Ejemplo: Pasacabos de popa ↵ Piso de foam — revisar desprendimiento</small></label>
           <label>Bloqueo actual <span class="optional-label">Opcional</span><textarea id="project-blocker" rows="2" placeholder="Qué está impidiendo avanzar y de quién depende"></textarea></label>
           <label class="work-account-separate"><input type="checkbox" id="project-profit-for-frank" /> Este proyecto aporta el 100% de su margen al profit de Frank</label>
+          <label>Fondos reservados<input id="project-reserved-funds" class="money-input" inputmode="numeric" placeholder="$ 0" /><small class="field-help">Se descuentan del disponible y del profit general. Actualiza el importe al conciliar el proyecto.</small></label>
           <label>Notas de coordinación<textarea id="project-notes" rows="3" placeholder="Accesos, contacto, restricciones, decisiones…"></textarea></label>
         </form>
 
@@ -389,6 +391,6 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="/js/operations-arl.js?v=3"></script>
     <script src="/js/operations-personnel.js?v=3"></script>
-    <script src="/js/operaciones.js?v=39"></script>
+    <script src="/js/operaciones.js?v=40"></script>
   </body>
 </html>

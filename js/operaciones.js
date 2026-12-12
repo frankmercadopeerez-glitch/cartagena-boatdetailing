@@ -188,6 +188,7 @@
       paidOpening: Math.max(0, Number(project.paidOpening) || 0),
       paidOpeningLedger: Math.max(0, Number(project.paidOpeningLedger) || 0),
       profitForFrankOnly: project.profitForFrankOnly === true,
+      reservedFunds: Math.max(0, Number(project.reservedFunds) || 0),
       tasks: Array.isArray(project.tasks) ? project.tasks.map((item) => ({ ...item })) : [],
       workAccounts: Array.isArray(project.workAccounts) ? project.workAccounts.map((item) => ({
         id: item.id || uuid("account"),
@@ -917,11 +918,18 @@
     if (!els.financeMetrics) return;
     const totals = Engine.financeTotals(state.financeTransactions, state.financeMeta || {}, state.operationDocs);
     els.financeMetrics.innerHTML = [
-      financeMetric("Disponible en mi cuenta", totals.available, "Saldo disponible de Frank", "wallet", "is-primary"),
+      financeMetric("Disponible en mi cuenta", totals.available, totals.reservedFunds ? "Saldo después de apartar las reservas" : "Saldo disponible de Frank", "wallet", "is-primary"),
       financeMetric("Ingresos totales", totals.income, "Mismo total base de CBD Finanzas, ajustado aquí", "trending-up", "is-income"),
       financeMetric("Gastos totales", totals.expenses, "Mismo total base de CBD Finanzas, ajustado aquí", "trending-down", "is-expense"),
-      financeMetric("Profit de Frank", totals.frankProfit, "50% del profit compartido y 100% de tus trabajos propios", "chart-no-axes-combined", "is-profit"),
+      financeMetric("Profit de Frank", totals.frankProfit, totals.reservedFunds ? "Tu parte del profit después de descontar las reservas" : "50% del profit compartido y 100% de tus trabajos propios", "chart-no-axes-combined", "is-profit"),
     ].join("");
+    const reserveSummary = byId("finance-reserves");
+    reserveSummary.hidden = !totals.reservedFunds;
+    if (totals.reservedFunds) {
+      const reserves = state.operationDocs.filter((project) => Number(project.reservedFunds) > 0);
+      reserveSummary.innerHTML = `<strong>Fondos reservados</strong><ul>${reserves.map((project) =>
+        `<li>${escapeHtml(project.name || project.financeProjectName)} <strong>${escapeHtml(formatMoney(project.reservedFunds))}</strong></li>`).join("")}</ul>`;
+    } else reserveSummary.innerHTML = "";
     const cutoff = state.financeMeta && state.financeMeta.sourceCutoff;
     els.financeCutoff.textContent = cutoff
       ? `Datos históricos cargados el ${formatDate(cutoff, { long: true })}.`
@@ -1261,6 +1269,7 @@
     els.projectBlocker.value = state.draft.blocker;
     els.projectNotes.value = state.draft.notes;
     byId("project-profit-for-frank").checked = state.draft.profitForFrankOnly;
+    byId("project-reserved-funds").value = formatMoneyInput(state.draft.reservedFunds);
     els.projectNextAction.value = state.draft.followUp.action;
     els.projectActionDate.value = state.draft.followUp.dueDate;
     els.projectCrew.value = state.draft.followUp.crew;
@@ -1405,6 +1414,7 @@
       blocker: els.projectBlocker.value.trim(),
       notes: els.projectNotes.value.trim(),
       profitForFrankOnly: byId("project-profit-for-frank").checked === true,
+      reservedFunds: parseMoneyInput(byId("project-reserved-funds").value),
       followUp: followUpFromForm(),
       progress: Engine.taskProgress(state.draft.tasks, state.draft.progress),
     });
@@ -1455,6 +1465,7 @@
       paidOpening: state.draft.paidOpening,
       paidOpeningLedger: state.draft.paidOpeningLedger,
       profitForFrankOnly: state.draft.profitForFrankOnly,
+      reservedFunds: state.draft.reservedFunds,
       scope: state.draft.scope,
       blocker: state.draft.blocker,
       notes: state.draft.notes,
