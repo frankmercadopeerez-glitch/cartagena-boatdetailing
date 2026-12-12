@@ -16,12 +16,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/css/operaciones.css?v=31" />
+    <link rel="stylesheet" href="/css/operaciones.css?v=32" />
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.js"></script>
-    <script src="/js/operations-engine.js?v=13"></script>
+    <script src="/js/operations-engine.js?v=14"></script>
   </head>
   <body>
     <div class="loading-screen" id="loading-screen" aria-live="polite">
@@ -90,6 +90,16 @@
 
         <section class="view is-active" id="view-dashboard">
           <div class="metrics-grid" id="metrics-grid"></div>
+          <section class="panel cash-plan" id="cash-plan" aria-labelledby="cash-plan-title">
+            <div class="panel-heading">
+              <h2 id="cash-plan-title">Caja para próximos pagos</h2>
+              <div class="cash-plan-actions">
+                <button class="btn btn-secondary btn-compact" type="button" id="open-cash-plan">Configurar</button>
+                <button class="btn btn-primary btn-compact" type="button" id="open-plan-collection" hidden>Registrar cobro</button>
+              </div>
+            </div>
+            <div class="cash-plan-body" id="cash-plan-summary" aria-live="polite"></div>
+          </section>
           <div class="control-total-grid">
             <section class="panel today-panel">
               <div class="panel-heading">
@@ -319,6 +329,17 @@
       </form>
     </dialog>
 
+    <dialog class="modal" id="cash-plan-modal" aria-labelledby="cash-plan-form-title">
+      <form method="dialog" id="cash-plan-form">
+        <div class="modal-heading"><h2 id="cash-plan-form-title">Configurar caja para próximos pagos</h2><button class="icon-button" value="cancel" formnovalidate aria-label="Cerrar"><i data-lucide="x"></i></button></div>
+        <label>Proyecto por cobrar<select id="cash-plan-project" required></select></label>
+        <label>Primer compromiso<select id="cash-plan-first" required></select></label>
+        <label>Segundo compromiso<select id="cash-plan-second" required></select></label>
+        <p class="field-help" id="cash-plan-error" role="status"></p>
+        <div class="modal-actions"><button class="btn btn-secondary" value="cancel" formnovalidate>Cancelar</button><button class="btn btn-primary" id="save-cash-plan">Guardar cálculo</button></div>
+      </form>
+    </dialog>
+
     <dialog class="modal" id="cash-reconciliation-modal" aria-labelledby="cash-reconciliation-title">
       <form method="dialog" id="cash-reconciliation-form">
         <div class="modal-heading"><div><p class="eyebrow">MI CUENTA</p><h2 id="cash-reconciliation-title">Conciliar saldo</h2></div><button class="icon-button" value="cancel" formnovalidate aria-label="Cerrar"><i data-lucide="x"></i></button></div>
@@ -400,6 +421,6 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="/js/operations-arl.js?v=3"></script>
     <script src="/js/operations-personnel.js?v=3"></script>
-    <script src="/js/operaciones.js?v=41"></script>
+    <script src="/js/operaciones.js?v=42"></script>
   </body>
 </html>

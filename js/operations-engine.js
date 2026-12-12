@@ -376,6 +376,15 @@
     return { total, current: total - deferred, deferred, deferredCount };
   }
 
+  function cashPlanSummary(cash, baseline, current, obligations) {
+    const amount = (value) => Math.max(0, Number(value) || 0);
+    const received = Math.max(0, amount(current.paid) - amount(baseline.paid));
+    const pending = Math.min(amount(current.pending), Math.max(0, amount(baseline.pending) - received));
+    const due = obligations.reduce((sum, value) => sum + amount(value), 0);
+    const today = (Number(cash) || 0) - due;
+    return { pending, due, today, afterCollection: today + pending };
+  }
+
   function financeTotals(transactions, financeMeta, projects = []) {
     const active = (transactions || []).filter((transaction) => transaction && transaction.archived !== true);
     // El corte histórico ya incluye los importados. Conservar su original al
@@ -462,6 +471,7 @@
     isProfitWithdrawal,
     snapshotTransaction,
     financeTotals,
+    cashPlanSummary,
     projectFinancials,
     splitWorkProfit,
     mergeProjects,

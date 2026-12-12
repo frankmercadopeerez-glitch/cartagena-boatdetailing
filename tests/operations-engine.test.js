@@ -147,6 +147,17 @@ assert.equal(ownReservation.frankProfit, 14728459, "el descuento de una reserva 
 assert.equal(ownReservation.available, 7622499);
 assert.deepEqual(engine.financeTotals(ledgerWithMelissa, ownProfitMeta, [ownProject, { ...melissaReserve, reservedFunds: 0 }]), unreservedTotals);
 const cashReconciliationMeta = { ...ownProfitMeta, cashReconciliation: { adjustment: 1000000 - reservedTotals.cashBalance } };
+const antigoneCollection = { paid: 9600000, pending: 2450000 };
+assert.deepEqual(engine.cashPlanSummary(1000000, antigoneCollection, antigoneCollection, [3250000, 500000]), {
+  pending: 2450000, due: 3750000, today: -2750000, afterCollection: -300000,
+});
+assert.deepEqual(engine.cashPlanSummary(2000000, antigoneCollection, { paid: 10600000, pending: 2450000 }, [3250000, 500000]), {
+  pending: 1450000, due: 3750000, today: -1750000, afterCollection: -300000,
+}, "un abono registrado se cuenta en caja una sola vez aunque el saldo de la ficha siga sin editar");
+assert.deepEqual(engine.cashPlanSummary(3450000, antigoneCollection, { paid: 12050000, pending: 2450000 }, [3250000, 500000]), {
+  pending: 0, due: 3750000, today: -300000, afterCollection: -300000,
+});
+assert.equal(engine.cashPlanSummary(2000000, antigoneCollection, { paid: 10600000, pending: 1450000 }, [0, 500000]).afterCollection, 2950000);
 assert.deepEqual(engine.financeTotals(ledgerWithMelissa, cashReconciliationMeta, [ownProject, melissaReserve]), {
   ...reservedTotals, cashBalance: 1000000, available: -4000000,
 }, "la conciliación ajusta caja sin generar gastos ni cambiar el profit");

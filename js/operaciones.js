@@ -917,6 +917,7 @@
   function renderFinance() {
     if (!els.financeMetrics) return;
     const totals = Engine.financeTotals(state.financeTransactions, state.financeMeta || {}, state.operationDocs);
+    renderCashPlan(totals.cashBalance);
     const reconciled = state.financeMeta?.cashReconciliation;
     els.financeMetrics.innerHTML = [
       reconciled
@@ -958,6 +959,109 @@
       : `<div class="empty-state"><i data-lucide="receipt-text"></i><strong>No hay movimientos para este filtro</strong><span>Registra un ingreso o gasto para comenzar.</span></div>`;
     els.financeShowMore.hidden = transactions.length <= state.financeLimit;
     if (!els.financeShowMore.hidden) els.financeShowMore.textContent = `Mostrar ${Math.min(60, transactions.length - state.financeLimit)} movimientos más`;
+  }
+
+  function cashPlanCommitments() {
+    return allReminders().filter((reminder) => reminder.type === "payment" && Number(reminder.amount) > 0);
+  }
+
+  function renderCashPlan(cash) {
+    const plan = state.financeMeta?.cashPlan;
+    const target = byId("cash-plan-summary");
+    const collect = byId("open-plan-collection");
+    const project = plan && findProject(plan.projectKey);
+    collect.hidden = true;
+    if (!project) {
+      target.textContent = "Elige un cobro pendiente y los compromisos que quieres cubrir.";
+      return;
+    }
+
+    const reminders = cashPlanCommitments();
+    const first = reminders.find((item) => item.id === plan.first.id);
+    const second = reminders.find((item) => item.id === plan.second.id);
+    if (!first || !second) {
+      target.textContent = "Revisa la configuración. Uno de los compromisos ya no aparece en la agenda.";
+      return;
+    }
+
+    const amounts = [first, second].map((item) => item.done ? 0 : Number(item.amount));
+    const current = { paid: projectFinancialSummary(project).ledgerPaid, pending: projectReceivableValue(project) };
+    const totals = Engine.cashPlanSummary(cash, plan.baseline, current, amounts);
+    const money = (value) => escapeHtml(formatMoney(value));
+    const result = (value, when) => `<div class="cash-plan-result" data-tone="${value < 0 ? "short" : "covered"}"><dt>${value < 0 ? "Faltante" : "Saldo restante"} ${when}</dt><dd>${money(Math.abs(value))}</dd></div>`;
+    target.innerHTML = `
+      <dl class="cash-plan-results">
+        ${result(totals.today, "hoy")}
+        ${totals.pending > 0 ? result(totals.afterCollection, "al cobrar") : ""}
+      </dl>
+      <dl class="cash-plan-inputs">
+        <div><dt>Saldo real en cuenta</dt><dd>${money(cash)}</dd></div>
+        <div><dt>Por cobrar · ${escapeHtml(project.name)}</dt><dd>${money(totals.pending)}</dd></div>
+        <div><dt>${escapeHtml(first.title)}</dt><dd>${money(amounts[0])}</dd></div>
+        <div><dt>${escapeHtml(second.title)}</dt><dd>${money(amounts[1])}</dd></div>
+        <div><dt>Total para ambos pagos</dt><dd>${money(totals.due)}</dd></div>
+      </dl>`;
+    collect.hidden = totals.pending <= 0;
+  }
+
+  function openCashPlan() {
+    const plan = state.financeMeta?.cashPlan;
+    const projectSelect = byId("cash-plan-project");
+    projectSelect.innerHTML = '<option value="">Elige un proyecto</option>' + state.projects.map((project) =>
+      `<option value="${escapeHtml(getProjectKey(project))}">${escapeHtml(project.name)}</option>`).join("");
+    projectSelect.value = plan?.projectKey || "";
+    const reminders = cashPlanCommitments();
+    const options = (items) => '<option value="">Elige un compromiso</option>' + items.map((item) =>
+      `<option value="${escapeHtml(item.id)}">${escapeHtml(item.projectName)} · ${escapeHtml(item.title)}${item.done ? " · Cerrado" : ""}</option>`).join("");
+    byId("cash-plan-first").innerHTML = options(reminders.filter((item) => !item.done || item.id === plan?.first.id));
+    byId("cash-plan-second").innerHTML = options(reminders.filter((item) => !item.done || item.id === plan?.second.id));
+    byId("cash-plan-first").value = plan?.first.id || "";
+    byId("cash-plan-second").value = plan?.second.id || "";
+    byId("cash-plan-error").textContent = "";
+    byId("cash-plan-modal").showModal();
+  }
+
+  async function saveCashPlan(event) {
+    event.preventDefault();
+    const modal = byId("cash-plan-modal");
+    const save = byId("save-cash-plan");
+    if (event.submitter?.value === "cancel") {
+      if (!save.disabled) modal.close();
+      return;
+    }
+    if (save.disabled || !state.user) return;
+    const projectKey = byId("cash-plan-project").value;
+    const project = findProject(projectKey);
+    const firstId = byId("cash-plan-first").value;
+    const secondId = byId("cash-plan-second").value;
+    const reminders = cashPlanCommitments();
+    const first = reminders.find((item) => item.id === firstId);
+    const second = reminders.find((item) => item.id === secondId);
+    const error = byId("cash-plan-error");
+    if (!project || !first || !second || firstId === secondId) {
+      error.textContent = "Elige un proyecto y dos compromisos distintos.";
+      return;
+    }
+    const existing = state.financeMeta?.cashPlan;
+    const baseline = existing?.projectKey === projectKey ? existing.baseline : {
+      paid: projectFinancialSummary(project).ledgerPaid,
+      pending: projectReceivableValue(project),
+    };
+    const cashPlan = { projectKey, baseline, first: { id: firstId }, second: { id: secondId } };
+    save.disabled = true;
+    try {
+      await state.db.collection("operaciones_finanzas_meta").doc("frank").set({ cashPlan }, { merge: true });
+      state.financeMeta = { ...state.financeMeta, cashPlan };
+      renderFinance();
+      refreshIcons();
+      modal.close();
+      toast("Cálculo de caja guardado");
+    } catch (problem) {
+      console.error("No se pudo guardar el cálculo de caja", problem);
+      error.textContent = "No se pudo guardar el cálculo. Revisa la conexión e inténtalo de nuevo.";
+    } finally {
+      save.disabled = false;
+    }
   }
 
   async function reconcileCash(event) {
@@ -1994,6 +2098,17 @@
       if (state.reconcilingCash) event.preventDefault();
     });
     byId("cash-reconciliation-form").addEventListener("submit", reconcileCash);
+    byId("open-cash-plan").addEventListener("click", openCashPlan);
+    byId("cash-plan-form").addEventListener("submit", saveCashPlan);
+    byId("cash-plan-modal").addEventListener("cancel", (event) => {
+      if (byId("save-cash-plan").disabled) event.preventDefault();
+    });
+    byId("open-plan-collection").addEventListener("click", () => {
+      const project = findProject(state.financeMeta?.cashPlan?.projectKey);
+      if (!project) return;
+      openFinanceModal("ingreso", null, project.financeProjectName || project.name);
+      if (FINANCE_CATEGORIES.ingreso.includes("Saldo Final")) els.financeCategory.value = "Saldo Final";
+    });
     byId("cash-reconciliation-balance").addEventListener("input", (event) => {
       if (event.target.value !== "0") keepMoneyFormatted(event.target);
     });
