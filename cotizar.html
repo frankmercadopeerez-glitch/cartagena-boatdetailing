@@ -721,27 +721,6 @@
         background: #071428;
         font-family: "Inter", sans-serif;
       }
-      .form-input {
-        width: 100%;
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 4px;
-        padding: 12px 16px;
-        color: #fff;
-        font-size: 14px;
-        transition: border-color 0.2s;
-        outline: none;
-      }
-      .form-input::placeholder {
-        color: rgba(255, 255, 255, 0.35);
-      }
-      .form-input:focus {
-        border-color: #d4af37;
-      }
-      select.form-input option {
-        background: #0e0e10;
-        color: #fff;
-      }
       .trust-badge {
         display: flex;
         align-items: center;
@@ -767,7 +746,7 @@
         flex-shrink: 0;
       }
       @media (max-width: 480px) {
-        .quote-form-panel { padding: 1.1rem; }
+        .quote-form-panel { padding: 1rem; }
         .quote-form-panel #success-msg { padding: 1.25rem .85rem; }
       }
       /* Success message */
@@ -785,7 +764,7 @@
       }
     </style>
       <link rel="stylesheet" href="css/site-polish.css?v=20261206-cotizacion" />
-  <link rel="stylesheet" href="/css/public-controls.css?v=20261208-escritorio">
+  <link rel="stylesheet" href="/css/public-controls.css?v=20261213-campos">
   <script defer src="/js/mobile-ui.js?v=20261208-escritorio"></script>
     <style>
       .quote-layout { display: grid; gap: 2rem; grid-template-areas: "intro" "form" "support"; }
@@ -1039,7 +1018,7 @@
                       type="text"
                       name="nombre"
                       required
-                      class="form-input"
+                      class="w-full"
                       placeholder="Su nombre completo"
                       autocomplete="name"
                     />
@@ -1051,15 +1030,12 @@
                     >
                       Teléfono / WhatsApp <span class="text-gold-400">*</span>
                     </label>
-                    <div
-                      class="flex items-center border-b border-white/20 focus-within:border-gold-400 transition-colors bg-white/5"
-                    >
+                    <div class="phone-fields">
                       <select
                         id="country-code"
                         name="codigo_pais"
                         aria-label="Código de país"
-                        class="text-white/70 text-sm py-2.5 px-3 bg-transparent focus:outline-none cursor-pointer border-r border-white/10 shrink-0"
-                        style="width: 7rem; max-width: 7rem !important; padding-inline: .375rem"
+                        class="w-full"
                       >
                         <option value="+57" selected>🇨🇴 +57</option>
                         <option value="+58">🇻🇪 +58</option>
@@ -1100,7 +1076,7 @@
                         pattern="\+?[0-9\s\(\)\.\-]+"
                         maxlength="40"
                         required
-                        class="flex-1 bg-transparent text-white py-2.5 px-3 focus:outline-none placeholder-white/30 text-sm"
+                        class="w-full"
                         placeholder="300 000 0000"
                         autocomplete="tel-national"
                       />
@@ -1120,7 +1096,7 @@
                     id="email"
                     type="email"
                     name="email"
-                    class="form-input"
+                    class="w-full"
                     placeholder="su@email.com (opcional)"
                     autocomplete="email"
                   />
@@ -1137,7 +1113,7 @@
                     <select
                       id="tipo-embarcacion"
                       name="tipo_embarcacion"
-                      class="form-input"
+                      class="w-full"
                     >
                       <option value="">Seleccionar...</option>
                       <option>Yate a motor</option>
@@ -1161,8 +1137,8 @@
                       name="eslora_pies"
                       inputmode="decimal"
                       pattern="(?:[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+)"
-                      class="form-input"
-                      placeholder="Ej: 42, 60, 80..."
+                      class="w-full"
+                      placeholder="Ej. 42"
                     />
                   </div>
                 </div>
@@ -1174,7 +1150,7 @@
                   >
                     Ubicación de la Embarcación
                   </label>
-                  <select id="ubicacion" name="ubicacion" class="form-input">
+                  <select id="ubicacion" name="ubicacion" class="w-full">
                     <option value="">Seleccionar marina...</option>
                     <option>Cartagena de Indias</option>
                     <option>Club de Pesca</option>
@@ -1224,7 +1200,7 @@
                     id="mensaje"
                     name="mensaje"
                     rows="3"
-                    class="form-input resize-none"
+                    class="w-full"
                     placeholder="Cuéntenos el estado de su embarcación, fecha preferida, etc."
                   ></textarea>
                 </div>
@@ -1344,7 +1320,7 @@
     </a>
 
     <script defer src="/js/quote-form.js?v=20261211-numeros"></script>
-    <script defer src="/js/quote-language.js?v=20261206"></script>
+    <script defer src="/js/quote-language.js?v=20261213-campos"></script>
     <script defer src="/_vercel/insights/script.js"></script>
     <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>
   </body>

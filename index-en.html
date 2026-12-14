@@ -1030,7 +1030,7 @@
         ]
       }
     </script>
-    <link rel="stylesheet" href="/css/public-controls.css?v=20261208-escritorio">
+    <link rel="stylesheet" href="/css/public-controls.css?v=20261213-campos">
 </head>
   <body
     class="bg-navy-900 text-slate-800 antialiased selection:bg-gold-400 selection:text-navy-900"
@@ -2250,7 +2250,7 @@
                     name="nombre"
                     autocomplete="name"
                     required
-                    class="w-full border-b border-slate-300 py-2 focus:outline-none focus:border-gold-400 transition-colors bg-transparent placeholder-slate-300"
+                    class="w-full"
                     placeholder="Your Name"
                   />
                 </div>
@@ -2260,15 +2260,12 @@
                     class="text-xs uppercase tracking-widest text-slate-500 font-bold"
                     >Phone</label
                   >
-                  <div
-                    class="flex items-center border-b border-slate-300 focus-within:border-gold-400 transition-colors"
-                  >
+                  <div class="phone-fields">
                     <select
                       id="form-country-code"
                       name="codigo_pais"
                       aria-label="Country calling code"
-                      class="text-slate-500 text-sm py-2 pr-2 bg-transparent focus:outline-none cursor-pointer border-r border-white/10 mr-2 shrink-0"
-                      style="width: 7rem; max-width: 7rem !important; padding-inline: .375rem"
+                      class="w-full"
                     >
                       <option value="+57" selected>🇨🇴 +57</option>
                       <option value="+58">🇻🇪 +58</option>
@@ -2309,7 +2306,7 @@
                       pattern="\+?[0-9\s\(\)\.\-]+"
                       maxlength="40"
                       required
-                      class="flex-1 py-2 focus:outline-none bg-transparent placeholder-slate-300"
+                      class="w-full"
                       placeholder="300 000 0000"
                       autocomplete="tel-national"
                     />
@@ -2318,7 +2315,7 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="space-y-2 w-full">
                   <label
                     for="form-eslora"
@@ -2331,8 +2328,8 @@
                     name="eslora_pies"
                     inputmode="decimal"
                     pattern="(?:[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+)"
-                    class="w-full border-b border-slate-300 py-2 focus:outline-none focus:border-gold-400 transition-colors bg-transparent placeholder-slate-300"
-                    placeholder="e.g. 42, 60, 80..."
+                    class="w-full"
+                    placeholder="e.g. 42"
                   />
                 </div>
                 <div class="space-y-2 w-full">
@@ -2344,7 +2341,7 @@
                   <select
                     id="form-ubicacion"
                     name="ubicacion"
-                    class="w-full border-b border-slate-300 py-2 focus:outline-none focus:border-gold-400 transition-colors bg-transparent text-slate-600"
+                    class="w-full"
                   >
                     <option>Cartagena de Indias</option>
                     <option>Club de Pesca</option>
@@ -2396,8 +2393,8 @@
                   id="form-descripcion"
                   name="descripcion"
                   rows="3"
-                  class="w-full border border-white/10 rounded py-2 px-3 text-sm focus:outline-none focus:border-gold-400 transition-colors bg-transparent placeholder-slate-300 resize-none"
-                  placeholder="Describe your vessel's condition, the service you're looking for, tentative date..."
+                  class="w-full"
+                  placeholder="Vessel condition, service needed and preferred date"
                 ></textarea>
               </div>
 

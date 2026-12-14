@@ -38,7 +38,7 @@
     "Lancha / Bote": "Powerboat", "Embarcación comercial": "Commercial vessel", "Otro": "Other",
     "Muelle Privado": "Private dock", "Muelle privado": "Private dock",
     "Su nombre completo": "Your full name", "su@email.com (opcional)": "Your email (optional)",
-    "Ej: 42, 60, 80...": "e.g. 42, 60, 80...", "Cuéntenos el estado de su embarcación, fecha preferida, etc.": "Describe your vessel's condition and your preferred date.",
+    "Ej. 42": "e.g. 42", "Cuéntenos el estado de su embarcación, fecha preferida, etc.": "Describe your vessel's condition and your preferred date.",
     "Formulario para cotizar un servicio": "Service quote form", "Código de país": "Country code",
     "Llamar al +57 304 430 1112": "Call +57 304 430 1112", "Cotizar por WhatsApp": "Request a quote on WhatsApp",
   };

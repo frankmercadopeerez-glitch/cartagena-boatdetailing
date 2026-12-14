@@ -167,7 +167,7 @@
         background: rgba(255,255,255,0.03);
       }
     </style>
-    <link rel="stylesheet" href="/css/public-controls.css?v=20261208-escritorio">
+    <link rel="stylesheet" href="/css/public-controls.css?v=20261213-campos">
 </head>
   <body class="bg-navy-900 text-slate-800 antialiased selection:bg-gold-400 selection:text-navy-900">
 
@@ -399,7 +399,7 @@
                     pattern=".*\S.*"
                     required
                     placeholder="e.g. Carlos López"
-                    class="w-full border border-slate-300 rounded-sm px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gold-400 focus:border-gold-400"
+                    class="w-full"
                   />
                 </div>
                 <div>
@@ -410,8 +410,8 @@
                     name="embarcacion"
                     pattern=".*\S.*"
                     required
-                    placeholder="e.g. 38 ft yacht, 45 ft sailboat, 25 ft center console"
-                    class="w-full border border-slate-300 rounded-sm px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gold-400 focus:border-gold-400"
+                    placeholder="e.g. 38 ft yacht"
+                    class="w-full"
                   />
                 </div>
                 <div>
@@ -420,9 +420,9 @@
                     id="servicio"
                     name="servicio"
                     required
-                    class="w-full border border-slate-300 rounded-sm px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gold-400 focus:border-gold-400 bg-white"
+                    class="w-full"
                   >
-                    <option value="">— Select a service —</option>
+                    <option value="">Select a service</option>
                     <option data-service-id="cubierta-sintetica">Synthetic EVA decking</option>
                     <option data-service-id="paint-polishing">Gelcoat polishing</option>
                     <option data-service-id="lavado-profundo-cartagena">Deep cleaning</option>
@@ -446,13 +446,13 @@
                   </select>
                 </div>
                 <div>
-                  <label for="mensaje" class="block text-sm font-semibold text-navy-900 mb-1">Additional details <span class="text-slate-400 font-normal">(optional)</span></label>
+                  <label for="mensaje" class="block text-sm font-semibold text-navy-900 mb-1">Additional details <span class="text-slate-600 font-normal">(optional)</span></label>
                   <textarea
                     id="mensaje"
                     name="mensaje"
                     rows="3"
                     placeholder="Current condition, preferred date, marina or location..."
-                    class="w-full border border-slate-300 rounded-sm px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gold-400 focus:border-gold-400 resize-none"
+                    class="w-full"
                   ></textarea>
                 </div>
                 <button
@@ -461,7 +461,7 @@
                 >
                   Quote on WhatsApp →
                 </button>
-                <p class="text-center text-xs text-slate-400">Submitting opens WhatsApp with your prepared message.</p>
+                <p class="text-center text-xs text-slate-600">Submitting opens WhatsApp with your prepared message.</p>
               </form>
 
               <script>

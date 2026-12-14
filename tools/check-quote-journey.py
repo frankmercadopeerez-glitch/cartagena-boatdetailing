@@ -35,6 +35,19 @@ def events(page, name):
     )
 
 
+def check_field_layout(page):
+    fields = page.locator('form input:not([type="hidden"], [type="checkbox"]), form select, form textarea')
+    assert fields.count(), page.url
+    defects = fields.evaluate_all("""fields => fields.filter(field => {
+        const style = getComputedStyle(field);
+        const box = field.getBoundingClientRect();
+        return style.borderWidth !== "1px" || style.borderStyle !== "solid" ||
+            style.borderRadius !== "9px" || parseFloat(style.paddingInlineStart) < 6 ||
+            box.height < 44 || box.left < 0 || box.right > innerWidth;
+    }).map(field => field.id)""")
+    assert not defects, (page.url, defects)
+
+
 def check_numeric_fields(page):
     phone = page.locator('input[name="telefono"]')
     length = page.locator('input[name="eslora_pies"]')
@@ -119,6 +132,7 @@ def verify(browser, base, width, height):
     page.locator('#haya-foam-deck a[href*="service=cubierta-sintetica"]').first.click()
     page.wait_for_url("**/cotizar.html?**")
     page.wait_for_function("!!window.CBDConsultas")
+    check_field_layout(page)
     check_numeric_fields(page)
     assert page.locator('input[data-service-id="cubierta-sintetica"]').is_checked()
     assert page.locator("input[data-service-id]").count() == 20
@@ -171,9 +185,11 @@ def verify(browser, base, width, height):
     assert "Synthetic EVA decking" in page.locator("#quote-selection").inner_text()
     assert page.locator("input[data-service-id]:checked").input_value() == "Synthetic EVA decking"
     assert "Request a" in page.locator("#cotizar-submit-btn").inner_text()
+    assert page.locator("#eslora").get_attribute("placeholder") == "e.g. 42"
 
     for path in ["/contacto.html", "/contact-en.html"]:
         visit(path, "https://www.google.com/")
+        check_field_layout(page)
         page.evaluate("window.messages=[]; window.open=url=>window.messages.push(url); void 0")
         page.locator("#nombre").fill("  ")
         page.locator("#embarcacion").fill("  ")
@@ -195,6 +211,7 @@ def verify(browser, base, width, height):
     page.evaluate("sessionStorage.clear()")
     for english in [False, True]:
         visit("/index-en.html" if english else "/")
+        check_field_layout(page)
         check_numeric_fields(page)
         page.locator("#form-nombre").fill("Test Only")
         page.locator("#form-telefono-num" if english else "#form-telefono").fill("3000000111")

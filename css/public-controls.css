@@ -170,10 +170,59 @@ body :is(a, button).cbd-button:focus-visible {
   box-shadow: 0 0 0 7px #1a517c;
 }
 .cbd-button > i { margin-inline: 0; }
+
+/* Give each editable field its own outline, including both parts of a phone number. */
+#cotizar-form {
+  --field-surface: #19364f;
+  --field-edge: #8298ae;
+  --field-ink: #fff;
+  --field-hint: #becddd;
+  color-scheme: dark;
+}
 :is(#contact-form, #cotizar-form, #quote-form) :is(textarea, select,
   input:not([type]), input[type="text"], input[type="tel"], input[type="email"],
   input[type="number"], input[type="date"]) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid;
+  border-color: var(--field-edge, #798ca3) !important;
   border-radius: var(--cbd-corner-radius);
+  background-color: var(--field-surface, #fff);
+  color: var(--field-ink, var(--cbd-ink));
+  font-size: 16px;
+  line-height: 1.5;
+}
+:is(#contact-form, #cotizar-form, #quote-form) textarea[rows] {
+  min-height: 104px;
+  resize: vertical;
+}
+:is(#contact-form, #cotizar-form, #quote-form) ::placeholder {
+  color: var(--field-hint, #586d84) !important;
+  opacity: 1;
+}
+:is(#contact-form, #cotizar-form) .phone-fields {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 8px;
+}
+:is(#contact-form, #cotizar-form) select[name="codigo_pais"] {
+  padding-inline: 6px;
+}
+@media (max-width: 359px) {
+  :is(#contact-form, #cotizar-form) .phone-fields {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+  }
+  :is(#contact-form, #cotizar-form) .phone-fields input[type="tel"] {
+    padding-inline: 6px;
+  }
+}
+#contact-form input[type="checkbox"] {
+  min-height: 0;
+  width: 1rem;
+  height: 1rem;
 }
 :is(#contact-form, #cotizar-form, #quote-form) :is(input, select, textarea, summary):focus-visible {
   outline: 2px solid var(--cbd-ink);
@@ -365,13 +414,6 @@ html.mobile-nav-open, html.mobile-nav-open body { overflow: hidden; }
   .mobile-blog-filter:not([hidden]) + #blog-filters { display: none; }
 }
 @media (max-width: 767px), (hover: none) and (max-width: 1024px) {
-  :is(#quote-form, #contact-form, #cotizar-form) :is(input:not([type="hidden"], [type="checkbox"]), select, textarea) {
-    min-width: 0;
-    min-height: 44px;
-    font-size: 16px;
-  }
-  :is(#cotizar-form #country-code, #contact-form #form-country-code) { max-width: 5.5rem !important; }
-  :is(#cotizar-form #telefono-num, #contact-form #form-telefono-num) { width: 0; flex: 1 1 0%; }
   :is(#contact-form, #cotizar-form) label:has(input[type="checkbox"]),
   #quote-services summary {
     min-height: 44px;

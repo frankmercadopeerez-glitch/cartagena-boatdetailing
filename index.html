@@ -524,7 +524,7 @@
         }
       }
     </style>
-    <link rel="stylesheet" href="/css/public-controls.css?v=20261208-escritorio">
+    <link rel="stylesheet" href="/css/public-controls.css?v=20261213-campos">
 </head>
   <body
     class="bg-navy-900 text-slate-800 antialiased selection:bg-gold-400 selection:text-navy-900"
@@ -2153,7 +2153,7 @@
               action="https://formspree.io/f/xdajpzpj"
               method="POST"
             >
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div class="space-y-2 w-full">
                   <label
                     for="form-nombre"
@@ -2166,7 +2166,7 @@
                     name="nombre"
                     required
                     autocomplete="name"
-                    class="w-full border-b border-slate-300 py-2 focus:outline-none focus:border-gold-400 transition-colors bg-transparent placeholder-slate-300"
+                    class="w-full"
                     placeholder="Su nombre"
                   />
                 </div>
@@ -2184,13 +2184,13 @@
                     inputmode="tel"
                     pattern="\+?[0-9\s\(\)\.\-]+"
                     autocomplete="tel"
-                    class="w-full border-b border-slate-300 py-2 focus:outline-none focus:border-gold-400 transition-colors bg-transparent placeholder-slate-300"
+                    class="w-full"
                     placeholder="+57 300 000 0000"
                   />
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div class="space-y-2 w-full">
                   <label
                     for="form-servicio"
@@ -2201,7 +2201,7 @@
                     id="form-servicio"
                     name="servicio"
                     required
-                    class="w-full border-b border-slate-300 py-2 focus:outline-none focus:border-gold-400 transition-colors bg-transparent text-slate-600"
+                    class="w-full"
                   >
                     <option value="" selected disabled>Seleccione un servicio</option>
                     <option data-service-id="cubierta-sintetica">Pisos sintéticos EVA</option>
@@ -2239,8 +2239,8 @@
                     name="eslora_pies"
                     inputmode="decimal"
                     pattern="(?:[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+)"
-                    class="w-full border-b border-slate-300 py-2 focus:outline-none focus:border-gold-400 transition-colors bg-transparent placeholder-slate-300"
-                    placeholder="Ej: 42"
+                    class="w-full"
+                    placeholder="Ej. 42"
                   />
                 </div>
               </div>
@@ -2256,8 +2256,8 @@
                   id="form-descripcion"
                   name="descripcion"
                   rows="3"
-                  class="w-full border border-white/10 rounded py-2 px-3 text-sm focus:outline-none focus:border-gold-400 transition-colors bg-transparent placeholder-slate-300 resize-none"
-                  placeholder="Describa el estado de su embarcación, el servicio que busca, fecha tentativa..."
+                  class="w-full"
+                  placeholder="Estado de la embarcación, servicio y fecha tentativa"
                 ></textarea>
               </div>
 
@@ -2276,7 +2276,7 @@
                 class="cbd-button cbd-button--gold w-full inline-flex items-center justify-center gap-2 border border-green-500 text-navy-900 font-bold text-sm tracking-wider uppercase py-3 hover:bg-green-500 hover:text-white transition-colors"
               >
                 <i class="ph-fill ph-whatsapp-logo" aria-hidden="true"></i>
-                Hablar directamente por WhatsApp
+                Hablar por WhatsApp
               </a>
             </form>
 
