@@ -1,6 +1,6 @@
 const CACHE_STATIC = "cbd-static-v7";
 const CACHE_PAGES = "cbd-pages-v3";
-const FINANZAS_CACHE = "cbd-private-apps-v96";
+const FINANZAS_CACHE = "cbd-private-apps-v97";
 
 // Archivos del shell estático (CSS, JS, fuentes, imágenes críticas)
 const STATIC_SHELL = [
@@ -22,9 +22,11 @@ const FINANZAS_PATHS = [
   "/operaciones.html",
   "/operaciones-manifest.json",
   "/css/operaciones.css",
+  "/css/operations-fleet.css",
   "/js/operations-engine.js",
   "/js/operations-arl.js",
   "/js/operations-personnel.js",
+  "/js/operations-fleet.js",
   "/js/operaciones.js",
   "/images/operations-icon.svg",
 ];
@@ -77,8 +79,8 @@ self.addEventListener("fetch", (e) => {
 
   const url = new URL(e.request.url);
   const path = url.pathname;
-  // Protected personnel data is never placed in an offline cache.
-  if (path === "/api/operaciones/personal") return;
+  // Never cache private records or their photos.
+  if (path.startsWith("/api/operaciones/")) return;
 
   // Finanzas: network-first with cache fallback
   if (FINANZAS_PATHS.includes(path)) {

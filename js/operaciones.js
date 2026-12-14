@@ -49,6 +49,7 @@
     operationsReady: false,
     operationsDataStarted: false,
     personnel: null,
+    fleet: null,
     currentView: "dashboard",
     selectedProject: null,
     draft: null,
@@ -227,6 +228,7 @@
           project,
         }));
       })
+      .concat(state.fleet?.reminders() || [])
       .filter((reminder) => includeDone || !reminder.done)
       .sort((a, b) => String(a.dueDate || "9999").localeCompare(String(b.dueDate || "9999")));
   }
@@ -699,11 +701,12 @@
     els.completedProjects.innerHTML = filteredCompleted.map(card).join("");
     els.activeProjectSection.hidden = !filteredActive.length;
     els.completedProjectSection.hidden = !filteredCompleted.length;
-    els.projectFilterEmpty.hidden = filtered.size > 0;
+    const hasManagedBoats = state.fleet?.renderList(state.filter, searchKey(state.search));
+    els.projectFilterEmpty.hidden = filtered.size > 0 || Boolean(hasManagedBoats);
     els.projectFilterHelp.hidden = state.filter !== "review";
     els.activeProjectCount.textContent = filteredActive.length;
     els.completedProjectCount.textContent = filteredCompleted.length;
-    els.navProjectCount.textContent = active.length;
+    els.navProjectCount.textContent = active.length + (state.fleet?.count || 0);
     els.reviewProjectCount.textContent = active.filter((project) => Engine.projectFollowUp(project, today).needsReview).length;
   }
 
@@ -712,6 +715,9 @@
     const dateClass = days !== null && days < 0 ? "is-late" : "";
     const amount = reminder.amount ? ` · ${formatMoney(reminder.amount)}` : "";
     const isDeadline = reminder.type === "deadline";
+    if (reminder.vessel) {
+      return `<a class="agenda-item fleet-agenda" href="#administrados/${escapeHtml(reminder.vessel)}"><span class="agenda-symbol"><i data-lucide="anchor"></i></span><div><h3>${escapeHtml(reminder.title)}</h3><p>${escapeHtml(reminder.projectName)}</p></div><span class="agenda-date ${dateClass}">${escapeHtml(formatDate(reminder.dueDate))}</span></a>`;
+    }
     return `<article class="agenda-item"><span class="agenda-symbol" data-type="${escapeHtml(reminder.type)}"><i data-lucide="${reminderIcon(reminder.type)}"></i></span><div><h3>${escapeHtml(isDeadline ? reminder.projectName : reminder.title)}</h3><p>${escapeHtml(isDeadline ? "Fecha límite del trabajo" : reminder.projectName)}${escapeHtml(amount)}</p></div><span class="agenda-date ${dateClass}">${escapeHtml(formatDate(reminder.dueDate))}</span></article>`;
   }
 
@@ -724,6 +730,9 @@
 
   function todayItem(item) {
     const meta = item.meta ? `<span>${escapeHtml(item.meta)}</span>` : "";
+    if (item.vessel) {
+      return `<a class="today-item fleet-agenda" href="#administrados/${escapeHtml(item.vessel)}" data-severity="${escapeHtml(item.severity)}"><i data-lucide="anchor"></i><span><strong>${escapeHtml(item.title)}</strong>${meta}</span><i data-lucide="chevron-right"></i></a>`;
+    }
     const amount = Number(item.amount) > 0 ? `<small class="today-amount">Por cobrar ${escapeHtml(formatMoney(item.amount))}</small>` : "";
     return `<button class="today-item" type="button" data-action="open-today-project" data-project-key="${escapeHtml(item.projectKey)}" data-issue-code="${escapeHtml(item.issueCode || "")}" data-severity="${escapeHtml(item.severity || "normal")}"><i data-lucide="${escapeHtml(item.icon || "circle")}"></i><span><strong>${escapeHtml(item.title)}</strong>${meta}${amount}</span><i data-lucide="chevron-right"></i></button>`;
   }
@@ -796,7 +805,7 @@
       const days = Engine.calendarDaysUntil(reminder.dueDate, today);
       if (days === null || days > 7) return;
       const isDeadline = reminder.type === "deadline";
-      schedule.push({ title: isDeadline ? reminder.projectName : reminder.title, meta: `${isDeadline ? "Fecha límite" : reminder.projectName} · ${relativeDate(reminder.dueDate, today)}`, projectKey: reminder.projectKey, severity: days < 0 ? "critical" : isDeadline && days <= 1 ? "warning" : "normal", icon: reminderIcon(reminder.type), dueDate: reminder.dueDate });
+      schedule.push({ title: isDeadline ? reminder.projectName : reminder.title, meta: `${isDeadline ? "Fecha límite" : reminder.projectName} · ${relativeDate(reminder.dueDate, today)}`, projectKey: reminder.projectKey, vessel: reminder.vessel, severity: days < 0 ? "critical" : isDeadline && days <= 1 ? "warning" : "normal", icon: reminderIcon(reminder.type), dueDate: reminder.dueDate });
     });
 
     const urgentItems = urgent.sort(bySeverity).slice(0, 5);
@@ -816,6 +825,15 @@
     const days = Engine.daysUntil(reminder.dueDate);
     const isDeadline = reminder.type === "deadline";
     const dateClass = days !== null && days < 0 ? "is-late" : "";
+    if (reminder.vessel) {
+      return `<a class="agenda-row fleet-agenda" href="#administrados/${escapeHtml(reminder.vessel)}">
+        <span class="check-button" aria-hidden="true"><i data-lucide="anchor"></i></span>
+        <div><h3>${escapeHtml(reminder.title)}</h3><p>${escapeHtml(reminder.projectName)} · ${escapeHtml(reminder.status)}</p></div>
+        <div class="agenda-owner"><p>En administración</p></div>
+        <span class="agenda-date ${dateClass}">${escapeHtml(formatDate(reminder.dueDate, { year: "numeric" }))}</span>
+        <span class="amount"></span><span class="icon-button"><i data-lucide="arrow-up-right"></i></span>
+      </a>`;
+    }
     const dateControl = (days === null || days < 0) && !reminder.done
       ? `<button type="button" class="agenda-date agenda-date-button ${dateClass}" data-action="reschedule-reminder"><span>${escapeHtml(formatDate(reminder.dueDate))}</span><small>${days === null ? "Poner fecha" : "Reprogramar"}</small></button>`
       : `<span class="agenda-date ${dateClass}">${escapeHtml(formatDate(reminder.dueDate))}</span>`;
@@ -1354,23 +1372,41 @@
     refreshIcons();
   }
 
-  function showView(view) {
+  function showView(view, vessel = "") {
     state.currentView = view;
     document.querySelectorAll(".view").forEach((node) => node.classList.toggle("is-active", node.id === `view-${view}`));
-    document.querySelectorAll("[data-view]").forEach((node) => node.classList.toggle("is-active", node.dataset.view === view));
-    const titles = { dashboard: "Centro de operaciones", projects: "Trabajos y cobros", finance: "Transacciones", agenda: "Agenda operativa", personnel: "Personal y ARL" };
+    const activeTab = view === "vessel" ? "projects" : view;
+    document.querySelectorAll("[data-view]").forEach((node) => node.classList.toggle("is-active", node.dataset.view === activeTab));
+    const titles = { dashboard: "Centro de operaciones", projects: "Embarcaciones", vessel: "Ficha del bote", finance: "Transacciones", agenda: "Agenda operativa", personnel: "Personal y ARL" };
     els.viewTitle.textContent = titles[view] || titles.dashboard;
     els.appShell.classList.toggle("is-personnel", view === "personnel");
+    els.appShell.classList.toggle("is-vessel", view === "vessel");
+    state.fleet?.show(vessel);
+    const hash = view === "personnel" ? "#personal" : vessel ? `#administrados/${vessel}`
+      : view === "projects" && state.filter === "managed" ? "#administrados" : "";
+    if (window.location.hash !== hash) window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${hash}`);
     if (view === "personnel") {
-      if (window.location.hash !== "#personal") window.history.replaceState(null, "", "#personal");
       if (state.personnel) state.personnel.open();
       else byId("personnel-status").textContent = "No se pudo cargar el control de ARL. Recarga el portal.";
     } else {
-      if (window.location.hash === "#personal") window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
       if (state.user && !state.operationsDataStarted) startOperationsData();
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
     refreshIcons();
+  }
+
+  function routeToFleet() {
+    if (!state.user) return;
+    const match = /^#administrados(?:\/([a-z0-9-]+))?$/.exec(window.location.hash);
+    if (match?.[1]) {
+      showView("vessel", match[1]);
+    } else if (match) {
+      selectProjectFilter("managed", true);
+      showView("projects");
+    } else if (state.currentView === "vessel" || (state.currentView === "projects" && state.filter === "managed")) {
+      selectProjectFilter("all", true);
+      showView("projects");
+    }
   }
 
   function findProject(key) {
@@ -2273,7 +2309,10 @@
     });
     els.statusFilters.addEventListener("click", (event) => {
       const button = event.target.closest("[data-filter]");
-      if (button) selectProjectFilter(button.dataset.filter);
+      if (!button) return;
+      selectProjectFilter(button.dataset.filter);
+      const hash = button.dataset.filter === "managed" ? "#administrados" : "";
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${hash}`);
     });
     els.notificationButton.addEventListener("click", enableNotifications);
     els.financeSearch.addEventListener("input", () => {
@@ -2786,6 +2825,7 @@
   function startOperationsData() {
     state.operationsDataStarted = true;
     els.loadingScreen.classList.remove("is-hidden");
+    state.fleet?.load();
     subscribeData();
   }
 
@@ -2793,6 +2833,7 @@
     clearSubscriptions();
     state.user = user;
     state.personnel?.reset();
+    state.fleet?.reset();
     state.operationsDataStarted = false;
     state.lastPushDigest = "";
     if (!user) {
@@ -2810,6 +2851,9 @@
       els.loadingScreen.classList.add("is-hidden");
       els.appShell.classList.remove("is-hidden");
       showView("personnel");
+    } else if (window.location.hash.startsWith("#administrados")) {
+      routeToFleet();
+      if (!state.operationsDataStarted) startOperationsData();
     } else startOperationsData();
   }
 
@@ -2835,6 +2879,18 @@
 
   function init() {
     cacheElements();
+    state.fleet = window.CBDOperationsFleet?.create({
+      authorizedFetch, escapeHtml, formatDate, formatMoney, refreshIcons, searchKey, toast,
+      onChange() {
+        if (!state.user) return;
+        renderProjects();
+        renderTodayControl();
+        renderDashboardAgenda();
+        renderAgenda();
+        refreshIcons();
+      },
+    });
+    window.addEventListener("hashchange", routeToFleet);
     if (window.CBDOperationsArl && window.CBDOperationsPersonnel) state.personnel = window.CBDOperationsPersonnel.create({ authorizedFetch, refreshIcons });
     installEventHandlers();
     window.addEventListener("online", updateDataSyncStatus);
@@ -2848,7 +2904,7 @@
     refreshIcons();
 
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js?build=operations-v23", { updateViaCache: "none" }).then(updateNotificationButton).catch(() => {}));
+      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js?build=operations-v24", { updateViaCache: "none" }).then(updateNotificationButton).catch(() => {}));
     }
   }
 

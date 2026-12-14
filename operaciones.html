@@ -17,6 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/css/operaciones.css?v=32" />
+    <link rel="stylesheet" href="/css/operations-fleet.css?v=1" />
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -114,6 +115,13 @@
               <div class="today-grid" id="today-control"></div>
             </section>
           </div>
+          <section class="fleet-summary" id="fleet-summary" aria-labelledby="fleet-summary-heading" hidden>
+            <div class="project-section-heading">
+              <h2 id="fleet-summary-heading">Botes que administro</h2>
+              <a class="text-button" href="#administrados">Ver fichas <i data-lucide="arrow-up-right"></i></a>
+            </div>
+            <div class="fleet-links" id="fleet-links"></div>
+          </section>
           <div class="dashboard-grid">
             <section class="panel projects-panel">
               <div class="panel-heading">
@@ -141,6 +149,7 @@
             <div class="search-box"><i data-lucide="search"></i><input id="project-search" type="search" aria-label="Buscar embarcación, equipo o tarea" placeholder="Buscar bote, equipo o próxima acción" /></div>
             <div class="filter-group" id="status-filters" role="group" aria-label="Filtrar trabajos">
               <button class="filter-chip is-active" data-filter="all" type="button" aria-pressed="true">Todos</button>
+              <button class="filter-chip" data-filter="managed" type="button" aria-pressed="false">Administrados</button>
               <button class="filter-chip" data-filter="active" type="button" aria-pressed="false">En curso</button>
               <button class="filter-chip" data-filter="completed" type="button" aria-pressed="false">Completados</button>
               <button class="filter-chip" data-filter="receivable" type="button" aria-pressed="false">Por cobrar</button>
@@ -152,6 +161,18 @@
           <div class="empty-state" id="project-filter-empty" role="status" hidden>
             <strong>No hay trabajos con este filtro</strong><span>Prueba otro filtro o limpia la búsqueda.</span>
           </div>
+          <section class="project-section" id="fleet-section" aria-labelledby="fleet-heading" hidden>
+            <div class="project-section-heading">
+              <h2 id="fleet-heading">Botes que administro</h2>
+              <button type="button" class="icon-button" data-fleet-refresh aria-label="Actualizar botes administrados"><i data-lucide="refresh-cw"></i></button>
+            </div>
+            <p class="fleet-message" id="fleet-message" role="status"></p>
+            <div class="fleet-grid" id="fleet-grid"></div>
+            <div id="fleet-import" hidden>
+              <label>Cargar fichas de administración (JSON)<input type="file" accept=".json,application/json" id="fleet-file" /></label>
+              <button type="button" class="btn btn-primary" id="fleet-upload" disabled>Importar fichas</button>
+            </div>
+          </section>
           <section class="project-section" id="active-project-section">
             <div class="project-section-heading"><div><p class="eyebrow">OPERACIÓN ACTIVA</p><h2>Trabajos en curso</h2></div><span id="active-project-count">0</span></div>
             <div class="project-grid project-grid-wide" id="active-projects"></div>
@@ -160,6 +181,14 @@
             <div class="project-section-heading"><div><p class="eyebrow">HISTORIAL OPERATIVO</p><h2>Trabajos completados</h2></div><span id="completed-project-count">0</span></div>
             <div class="project-grid project-grid-wide" id="completed-projects"></div>
           </section>
+        </section>
+
+        <section class="view" id="view-vessel" aria-labelledby="view-title">
+          <div class="fleet-toolbar">
+            <a href="#administrados"><i data-lucide="arrow-left"></i>Botes que administro</a>
+            <button type="button" class="icon-button" data-fleet-refresh aria-label="Actualizar ficha"><i data-lucide="refresh-cw"></i></button>
+          </div>
+          <div id="vessel-profile"></div>
         </section>
 
         <section class="view" id="view-personnel" aria-labelledby="personnel-heading">
@@ -418,9 +447,41 @@
       </form>
     </dialog>
 
+    <dialog class="modal" id="fleet-task-dialog" aria-labelledby="fleet-task-title">
+      <form id="fleet-task-form">
+        <div class="modal-heading">
+          <div><p class="eyebrow" id="fleet-task-boat"></p><h2 id="fleet-task-title"></h2></div>
+          <button type="button" class="icon-button" data-fleet-close aria-label="Cerrar edición"><i data-lucide="x"></i></button>
+        </div>
+        <p id="fleet-task-detail"></p>
+        <label>Estado<select name="stage" required></select></label>
+        <label>Responsable<input name="responsible" maxlength="90" placeholder="Por asignar" /></label>
+        <label>Fecha prevista<input name="dueDate" type="date" /></label>
+        <label>Avance o resultado<textarea name="note" maxlength="600" rows="3"></textarea></label>
+        <p class="form-error" id="fleet-task-error" role="alert"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-fleet-close>Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="fleet-gallery" aria-label="Galería de la embarcación">
+      <div class="fleet-gallery-heading">
+        <span id="fleet-gallery-caption" aria-live="polite"></span>
+        <button type="button" class="icon-button" data-fleet-close aria-label="Cerrar galería"><i data-lucide="x"></i></button>
+      </div>
+      <img id="fleet-gallery-photo" alt="" />
+      <div class="fleet-gallery-nav">
+        <button type="button" class="icon-button" data-fleet-step="-1" aria-label="Foto anterior"><i data-lucide="chevron-left"></i></button>
+        <span id="fleet-gallery-index"></span>
+        <button type="button" class="icon-button" data-fleet-step="1" aria-label="Foto siguiente"><i data-lucide="chevron-right"></i></button>
+      </div>
+      <p id="fleet-gallery-note"></p>
+    </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="/js/operations-arl.js?v=3"></script>
     <script src="/js/operations-personnel.js?v=3"></script>
-    <script src="/js/operaciones.js?v=42"></script>
+    <script src="/js/operations-fleet.js?v=1"></script>
+    <script src="/js/operaciones.js?v=43"></script>
   </body>
 </html>

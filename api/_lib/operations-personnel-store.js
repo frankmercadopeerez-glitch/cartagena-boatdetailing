@@ -1,39 +1,13 @@
 "use strict";
 
-const { createHash, createCipheriv, createDecipheriv, randomBytes, randomUUID } = require("node:crypto");
+const { randomUUID } = require("node:crypto");
+const { privateRecords, readKey } = require("./operations-private-record");
 const { certificateChanged, invalidCoverageRange, needsNewConfirmation } = require("../../js/operations-arl");
 
-function readKey(value) {
-  if (typeof value !== "string" || !/^[\w-]{43}$/.test(value)) throw new Error("operations-arl-key-unavailable");
-  const key = Buffer.from(value, "base64url");
-  if (key.length !== 32 || key.toString("base64url") !== value) throw new Error("operations-arl-key-invalid");
-  return key;
-}
-
 function createPersonnelStore(firestore, uid, key) {
-  const scope = createHash("sha256").update(uid).digest("hex");
-  const records = firestore.collection("operaciones_personal_privado").doc(scope).collection("fichas");
-  const binding = (id) => Buffer.from(`cbd:arl:v1:${scope}:${id}`, "utf8");
-
-  function seal(record, id) {
-    const iv = randomBytes(12);
-    const cipher = createCipheriv("aes-256-gcm", key, iv);
-    cipher.setAAD(binding(id));
-    const data = Buffer.concat([cipher.update(JSON.stringify(record), "utf8"), cipher.final()]);
-    return { version: 1, box: Buffer.concat([iv, cipher.getAuthTag(), data]).toString("base64url") };
-  }
-
-  function unseal(doc) {
-    const { version, box } = doc.data() || {};
-    if (version !== 1 || typeof box !== "string") throw new Error("operations-arl-record-invalid");
-    const packed = Buffer.from(box, "base64url");
-    if (packed.length < 29 || packed.length > 8192) throw new Error("operations-arl-record-invalid");
-    const decipher = createDecipheriv("aes-256-gcm", key, packed.subarray(0, 12), { authTagLength: 16 });
-    decipher.setAAD(binding(doc.id));
-    decipher.setAuthTag(packed.subarray(12, 28));
-    const record = JSON.parse(Buffer.concat([decipher.update(packed.subarray(28)), decipher.final()]));
-    return { ...record, id: doc.id };
-  }
+  const { records, seal, unseal } = privateRecords(firestore, uid, key, {
+    collection: "operaciones_personal_privado", namespace: "arl", maxBytes: 8192,
+  });
 
   const nextRecord = (worker) => ({ ...worker, revision: randomUUID(), updatedAt: new Date().toISOString() });
 
