@@ -1,6 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const { randomUUID } = require("node:crypto");
 const { createHandler } = require("../api/operaciones/flota");
 const { memoryFirestore } = require("./helpers/personnel-firestore.cjs");
 
@@ -14,14 +15,14 @@ const handler = createHandler({
   firestore: () => db,
 });
 
-async function send(method, body, uid = "owner") {
+async function send(method, body, uid = "owner", query = {}) {
   const result = {};
   const response = {
     setHeader(name, value) { result[name] = value; },
     status(code) { result.code = code; return response; },
     json(data) { result.data = data; },
   };
-  await handler({ uid, method, body }, response);
+  await handler({ uid, method, body, query }, response);
   assert.match(result["Cache-Control"], /private, no-store/);
   return result;
 }
@@ -56,7 +57,88 @@ async function run() {
   assert.equal(updated.tasks[0].stage, "done");
   assert.equal(updated.tasks[0].note, edit.update.note);
   assert.deepEqual(updated.photos, boat.photos);
+
+  const getLog = async (boat, query = {}, account = "owner") =>
+    (await send("GET", null, account, { boat, ...query })).data;
+  const id = saved.id;
+  const jpeg = "data:image/jpeg;base64," + Buffer.from("ffd8ffe0" + "aa".repeat(64) + "ffd9", "hex").toString("base64");
+  const photo = { src: jpeg, thumb: jpeg };
+  const create = {
+    id, kind: "create", eventOn: "2025-01-08", operationId: randomUUID(),
+    update: { title: "Revisión", stage: "active", responsible: "Equipo", note: "Inicio del trabajo" },
+    photos: [photo, photo],
+  };
+  assert.equal((await send("POST", { ...create, photos: [photo, { ...photo, src: "blob:local" }] })).code, 400);
+  assert.equal((await send("POST", { ...create, photos: Array(7).fill(photo) })).code, 400);
+  assert.equal((await send("POST", { ...create, eventOn: "2099-01-01" })).code, 400);
+  assert.equal((await send("POST", create, "other")).code, 409);
+  const created = await send("POST", create);
+  assert.equal(created.code, 201);
+  const { task } = created.data;
+  const retry = await send("POST", create);
+  assert.equal(retry.data.replayed, true);
+  assert.equal(retry.data.task.id, task.id);
+  assert.equal((await send("POST", { ...create, photos: [] })).code, 409);
+  const current = (await send("GET")).data.boats[0];
+  assert.equal(current.tasks.length, 2);
+  assert.ok(!JSON.stringify(current).includes(jpeg), "large images must be fetched on demand");
+  const close = {
+    id, taskId: task.id, revision: task.revision, eventOn: "2025-01-09",
+    update: { stage: "done", note: "Terminado", responsible: "Equipo" },
+  };
+  assert.equal((await send("PATCH", close)).data.task.completedOn, close.eventOn);
+  assert.equal((await send("PATCH", close)).code, 409);
+  const picture = { id, kind: "photos", eventOn: "2025-01-07", photos: [photo] };
+  assert.equal((await send("POST", picture)).code, 201);
+  assert.equal((await send("POST", { ...picture, taskId: task.id, eventOn: "2025-01-10" })).code, 201);
+  const log = await getLog(id);
+  const events = log.entries.filter((item) => item.taskId === task.id);
+  assert.deepEqual(events.map((entry) => entry.kind), ["photos", "edit", "create"]);
+  assert.equal(events[1].previous.note, create.update.note);
+  assert.equal(events[2].note, create.update.note);
+  assert.equal(events[2].photos.length, 2);
+  const gallery = await getLog(id, { gallery: "1" });
+  assert.equal(gallery.entries.length, 3);
+  const photoId = gallery.entries[0].photos[0].id;
+  assert.equal((await getLog(id, { photo: photoId })).src, jpeg);
+  assert.ok((await getLog(id, { photo: photoId }, "other")).error);
+  assert.deepEqual((await getLog(id, {}, "other")).entries, []);
+  await send("POST", { boats: [{ ...boat, name: "Otra embarcación" }] });
+  const other = (await send("GET")).data.boats.find((item) => item.id !== id);
+  assert.equal(other.tasks.length, 1);
+  assert.deepEqual((await getLog(other.id)).entries, []);
+  assert.ok((await getLog(other.id, { photo: photoId })).error);
+  assert.equal((await send("POST", { ...picture, id: other.id, taskId: task.id })).code, 409);
+  for (let index = 0; index < 10; index++) await send("POST", picture);
+  const first = await getLog(id);
+  const second = await getLog(id, { cursor: first.cursor });
+  assert.equal(first.entries.length, 12);
+  assert.equal(second.cursor, "");
+  assert.equal(new Set([...first.entries, ...second.entries].map((item) => item.id)).size, 15);
+  assert.deepEqual((await getLog(id, { job: task.id })).entries, events);
+  assert.equal((await getLog(id, { job: task.id, gallery: "1" })).entries.length, 2);
+  assert.equal((await send("GET", null, "owner", { boat: id, job: "invalid" })).code, 400);
+  for (let i = 0; i < 11; i++) await send("POST", { ...picture, taskId: task.id });
+  const filtered = await getLog(id, { job: task.id });
+  const rest = await getLog(id, { job: task.id, cursor: filtered.cursor });
+  assert.equal(filtered.entries.length, 12);
+  assert.equal(rest.entries.length, 2);
+  assert.ok([...filtered.entries, ...rest.entries].every((entry) => entry.taskId === task.id));
+  const initial = { title: "Visita inicial", detail: "Por confirmar", stage: "check", recordedOn: "2025-01-01" };
+  await send("POST", { boats: [{ ...boat, name: "Registro previo", tasks: [initial] }] });
+  const legacy = (await send("GET")).data.boats.find((item) => item.name === "Registro previo");
+  const change = {
+    id: legacy.id, taskId: legacy.tasks[0].id, revision: legacy.revision,
+    update: { title: "Primera revisión", detail: "Verificado", stage: "done" },
+  };
+  const revision = (await send("PATCH", change)).data.revision;
+  const revised = await send("PATCH", { ...change, revision, update: { stage: "active" } });
+  assert.equal(revised.data.task.initialRecord.title, initial.title);
+  assert.equal(revised.data.task.initialRecord.detail, initial.detail);
+  assert.equal(revised.data.task.completedOn, "");
+  assert.ok(!JSON.stringify([...db.documents]).includes(create.update.note));
+  assert.ok(!JSON.stringify([...db.documents]).includes(jpeg));
 }
 
-run().then(() => console.log("operations-fleet: private import, isolation and edits passed"))
+run().then(() => console.log("operations-fleet: private jobs, retries, photos and paginated history passed"))
   .catch((error) => { console.error(error); process.exitCode = 1; });

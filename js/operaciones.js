@@ -1397,6 +1397,10 @@
 
   function routeToFleet() {
     if (!state.user) return;
+    if (state.fleet?.hasDraft() && window.location.hash !== state.fleet.currentRoute) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search + state.fleet.currentRoute);
+      return;
+    }
     const match = /^#administrados(?:\/([a-z0-9-]+))?$/.exec(window.location.hash);
     if (match?.[1]) {
       showView("vessel", match[1]);
@@ -2112,7 +2116,7 @@
     });
 
     window.addEventListener("beforeunload", (event) => {
-      if (!hasProjectChanges() && !state.savingProject && !state.savingMovement && !state.creatingProject && !state.reconcilingCash) return;
+      if (!hasProjectChanges() && !state.fleet?.hasDraft() && !state.savingProject && !state.savingMovement && !state.creatingProject && !state.reconcilingCash) return;
       event.preventDefault();
       event.returnValue = "";
     });
@@ -2904,7 +2908,7 @@
     refreshIcons();
 
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js?build=operations-v24", { updateViaCache: "none" }).then(updateNotificationButton).catch(() => {}));
+      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js?build=operations-v25", { updateViaCache: "none" }).then(updateNotificationButton).catch(() => {}));
     }
   }
 

@@ -8,6 +8,7 @@ function memoryFirestore() {
       const path = `${prefix}/${id}`;
       return {
         id, path, collection: (name) => collection(`${path}/${name}`),
+        async get() { return snap({ path, id }); },
         async create(data) {
           if (documents.has(path)) throw new Error("duplicate document");
           documents.set(path, structuredClone(data));
@@ -17,6 +18,28 @@ function memoryFirestore() {
     async get() {
       const docs = [...documents.keys()].filter((path) => path.startsWith(`${prefix}/`) && !path.slice(prefix.length + 1).includes("/"));
       return { docs: docs.map((path) => snap({ path, id: path.slice(prefix.length + 1) })) };
+    },
+    orderBy(field, direction) {
+      let cursor = "";
+      let start, end;
+      let limit = Infinity;
+      return {
+        startAfter(value) { cursor = value; return this; },
+        startAt(value) { start = value; return this; },
+        endAt(value) { end = value; return this; },
+        limit(value) { limit = value; return this; },
+        async get() {
+          const all = await collection(prefix).get();
+          const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0) * (direction === "desc" ? -1 : 1);
+          const docs = all.docs.filter((doc) => {
+            const value = doc.data()[field];
+            return value !== undefined && (!cursor || compare(value, cursor) > 0)
+              && (!start || compare(value, start) >= 0) && (!end || compare(value, end) <= 0);
+          })
+            .sort((a, b) => compare(a.data()[field], b.data()[field]));
+          return { docs: docs.slice(0, limit) };
+        },
+      };
     },
   });
   return {

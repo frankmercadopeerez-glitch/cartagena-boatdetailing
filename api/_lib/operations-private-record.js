@@ -13,7 +13,11 @@ function readKey(value) {
 function privateRecords(firestore, uid, key, { collection, namespace, maxBytes }) {
   const scope = createHash("sha256").update(uid).digest("hex");
   const records = firestore.collection(collection).doc(scope).collection("fichas");
-  const binding = (id) => Buffer.from(`cbd:${namespace}:v1:${scope}:${id}`, "utf8");
+  return encryptedCollection(records, key, `cbd:${namespace}:v1:${scope}`, maxBytes);
+}
+
+function encryptedCollection(records, key, prefix, maxBytes) {
+  const binding = (id) => Buffer.from(`${prefix}:${id}`, "utf8");
 
   function seal(record, id) {
     const iv = randomBytes(12);
@@ -37,7 +41,12 @@ function privateRecords(firestore, uid, key, { collection, namespace, maxBytes }
     return { ...record, id: doc.id };
   }
 
-  return { records, seal, unseal };
+  function children(parentId, name, limit) {
+    const nested = records.doc(parentId).collection(name);
+    return encryptedCollection(nested, key, `${prefix}:${parentId}:${name}`, limit);
+  }
+
+  return { records, seal, unseal, children };
 }
 
 module.exports = { readKey, privateRecords };

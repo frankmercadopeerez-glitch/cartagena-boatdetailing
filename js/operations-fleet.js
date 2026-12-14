@@ -3,6 +3,7 @@
 
   const Engine = root.CBDOperationsEngine;
   const stages = {
+    pending: "Pendiente",
     waiting: "En espera",
     scheduled: "Programado",
     test: "Prueba pendiente",
@@ -15,6 +16,38 @@
   const el = (id) => document.getElementById(id);
   const byDate = (first, second) => first.dueDate.localeCompare(second.dueDate);
   const scheduled = (boat) => boat.tasks.filter((task) => task.dueDate && task.stage !== "done" && task.stage !== "record").sort(byDate);
+
+  // Re-encode at the device so the upload carries no camera location or EXIF data.
+  function jpeg(image, longestSide, maxLength) {
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(1, longestSide / Math.max(image.naturalWidth, image.naturalHeight));
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext("2d");
+    while (canvas.width && canvas.height) {
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const src = canvas.toDataURL("image/jpeg", 0.84);
+      if (src.startsWith("data:image/jpeg;") && src.length <= maxLength) return src;
+      canvas.width = Math.floor(canvas.width * 0.8);
+      canvas.height = Math.floor(canvas.height * 0.8);
+    }
+    throw new Error("No se pudo preparar la foto.");
+  }
+
+  async function preparePhoto(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      if (file.type === "image/svg+xml") throw new Error();
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      return { src: jpeg(image, 1600, 500000), thumb: jpeg(image, 288, 24000) };
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
 
   function create({ authorizedFetch, escapeHtml: escape, formatDate, formatMoney, refreshIcons, searchKey, toast, onChange }) {
     const profile = el("vessel-profile");
@@ -29,6 +62,16 @@
     let editing = null;
     let requestId = 0;
     let saving = false;
+    let tab = "overview";
+    let jobFilter = "";
+    let entries = [];
+    let cursor = "";
+    let logRequest = 0;
+    let galleryImages = [];
+    let imageRequest = 0;
+    let attachments = [];
+    let preparing = false;
+    const field = (name) => form.elements.namedItem(name);
 
     const selected = () => boats.find((boat) => boat.slug === slug);
     const longDate = (value) => formatDate(value, { year: "numeric", month: "long" });
@@ -64,9 +107,8 @@
 
     function boatCard(boat) {
       const upcoming = scheduled(boat);
-      const details = boat.sale
-        ? `<p class="fleet-sale-price">${escape(formatMoney(boat.sale.price))} COP <small>Precio sugerido</small></p><p>${escape(boat.sale.scope)}</p>`
-        : upcoming.slice(0, 2).map((task) => `<p class="fleet-list-date"><time datetime="${task.dueDate}">${escape(shortDate(task.dueDate))}</time>${escape(task.title)}</p>`).join("");
+      const sale = boat.sale ? `<p class="fleet-sale-price">${escape(formatMoney(boat.sale.price))} COP <small>Precio sugerido</small></p><p>${escape(boat.sale.scope)}</p>` : "";
+      const details = sale + upcoming.slice(0, 2).map((task) => `<p class="fleet-list-date"><time datetime="${task.dueDate}">${escape(shortDate(task.dueDate))}</time>${escape(task.title)}</p>`).join("");
       return `<a class="fleet-card" href="${link(boat)}">
         <div class="fleet-image">${photo(boat)}
           <span class="fleet-caption">${boat.illustration ? "Referencia del modelo" : "Foto de archivo"}</span>
@@ -89,7 +131,7 @@
       const matches = boats.filter((boat) => {
         if (!query) return true;
         const values = [boat.name, ...(boat.aliases || []), boat.model, boat.manager, boat.sale && "en venta",
-          ...boat.tasks.flatMap((task) => [task.title, task.detail, task.responsible]),
+          ...boat.tasks.flatMap((task) => [task.title, task.detail, task.responsible, task.note]),
           ...boat.facts.map((fact) => fact.value)];
         return searchKey(values.filter(Boolean).join(" ")).includes(query);
       });
@@ -139,20 +181,21 @@
 
     function taskRow(task) {
       const dated = task.dueDate && task.stage !== "done";
-      const historic = task.recordedOn && !dated;
+      const historic = task.recordedOn && !task.lastEventOn && !dated;
       const status = task.stage === "record" ? "" : `<span class="fleet-status" data-stage="${task.stage}">${escape(stages[task.stage])}</span>`;
-      const date = task.dueDate || task.recordedOn;
-      const datePrefix = task.stage === "done" && task.dueDate ? "Fecha prevista · " : "";
+      const date = task.completedOn || task.dueDate || (historic && task.recordedOn);
+      const datePrefix = !task.completedOn && task.stage === "done" && task.dueDate ? "Fecha prevista · " : "";
       const dateLabel = date ? `<time datetime="${escape(date)}">${datePrefix}${escape(longDate(date))}</time>` : "";
       const edit = task.stage === "record" ? "" : `<button type="button" class="icon-button" data-edit-task="${task.id}" aria-label="Editar ${escape(task.title)}"><i data-lucide="pencil"></i></button>`;
       return `<article class="fleet-task${dated ? " is-dated" : ""}${historic ? " is-history" : ""}">
         <div class="fleet-task-body">
           <div class="fleet-task-meta">${dateLabel}${status}</div>
           <h3>${escape(task.title)}</h3>
-          <p>${escape(task.detail)}</p>
+          ${task.detail ? `<p>${escape(task.detail)}</p>` : ""}
           ${task.responsible ? `<p class="fleet-assignee">Responsable · ${escape(task.responsible)}</p>` : ""}
           ${task.note ? `<p class="fleet-note">${escape(task.note)}</p>` : ""}
           ${task.updatedAt ? `<p class="fleet-updated">Actualizado el ${escape(longDate(Engine.operationsDay(new Date(task.updatedAt))))}</p>` : ""}
+          ${task.lastEventOn ? `<button type="button" class="text-button fleet-job-link" data-job-log="${task.id}">Ver historial <i data-lucide="arrow-up-right"></i></button>` : ""}
         </div>${edit}
       </article>`;
     }
@@ -163,16 +206,152 @@
         <h2><i data-lucide="${icon}"></i>${title}</h2>${tasks.map(taskRow).join("")}</section>`;
     }
 
+    function entryLabel(entry) {
+      if (entry.kind === "photos") return "Fotos";
+      if (entry.kind === "prior") return "Antecedente";
+      if (entry.stage === "done" && entry.previous?.stage !== "done") return "Trabajo completado";
+      if (entry.previous?.stage === "done" && entry.stage !== "done") return "Trabajo reabierto";
+      return entry.kind === "create" ? "Nuevo trabajo" : "Avance registrado";
+    }
+
+    function changes(entry) {
+      const before = entry.previous;
+      if (!before) return "";
+      const rows = [
+        ["Estado", stages[before.stage], stages[entry.stage]],
+        ["Fecha prevista", before.dueDate && shortDate(before.dueDate), entry.dueDate && shortDate(entry.dueDate)],
+        ["Responsable", before.responsible, entry.responsible],
+        ["Nombre", before.title, entry.title],
+        ["Descripción", before.detail, entry.detail],
+      ].filter(([, old, current]) => (old || "") !== (current || ""));
+      if (!rows.length && !before.note) return "";
+      const lines = rows.map(([label, old, current]) =>
+        `<p><strong>${label}</strong> · ${escape(old || "Sin asignar")} → ${escape(current || "Sin asignar")}</p>`).join("");
+      return `<details class="fleet-changes"><summary>Ver cambios</summary>${lines}
+        ${before.note ? `<p><strong>Nota anterior</strong> · ${escape(before.note)}</p>` : ""}
+      </details>`;
+    }
+
+    function logItem(entry) {
+      const task = selected().tasks.find((item) => item.id === entry.taskId);
+      const canEdit = task && task.stage !== "record" && tab === "history";
+      const details = [stages[entry.stage], entry.responsible, entry.dueDate && `Previsto para el ${shortDate(entry.dueDate)}`].filter(Boolean);
+      const pictures = entry.photos.map((picture, index) =>
+        `<button type="button" data-log-photo="${picture.id}" aria-label="Ampliar foto ${index + 1} de ${escape(entry.title)}"><img loading="lazy" src="${escape(picture.thumb)}" alt="" /></button>`).join("");
+      return `<article class="fleet-log-item">
+        <div class="fleet-log-head">
+          <div><time datetime="${escape(entry.eventOn)}">${escape(longDate(entry.eventOn))}</time>
+            <span class="fleet-log-kind">${entryLabel(entry)}</span>
+            <h3>${escape(entry.title)}</h3>
+          </div>
+          ${canEdit ? `<button class="icon-button" type="button" data-edit-task="${task.id}" aria-label="Actualizar trabajo ${escape(task.title)}"><i data-lucide="pencil"></i></button>` : ""}
+        </div>
+        ${details.length ? `<p class="fleet-log-meta">${escape(details.join(" · "))}</p>` : ""}
+        ${entry.detail && (entry.kind !== "edit" || entry.detail !== entry.previous?.detail) ? `<p>${escape(entry.detail)}</p>` : ""}
+        ${entry.note ? `<p class="fleet-log-note">${escape(entry.note)}</p>` : ""}
+        ${pictures ? `<div class="fleet-log-images">${pictures}</div>` : ""}
+        ${tab === "history" ? changes(entry) : ""}
+      </article>`;
+    }
+
+    function jobOptions(boat) {
+      return boat.tasks.filter((task) => task.stage !== "record")
+        .sort((a, b) => a.title.localeCompare(b.title, "es"))
+        .map((task) => `<option value="${task.id}">${escape(task.title)} · ${escape(stages[task.stage])}</option>`).join("");
+    }
+
+    function openLog(boat) {
+      entries = [];
+      cursor = "";
+      const galleryMode = tab === "photos";
+      const archived = boat.sections.filter((section) => /^historial\b/i.test(section.title));
+      const options = jobOptions(boat);
+      profile.innerHTML = `<section class="fleet-panel fleet-panel-inner fleet-log ${galleryMode ? "is-album" : ""}">
+        <div class="fleet-log-tools">
+          <h2><i data-lucide="${galleryMode ? "images" : "history"}"></i>${galleryMode ? "Fotos del bote" : "Historial de trabajos"}</h2>
+          ${options ? `<select id="fleet-job-filter" aria-label="Filtrar por trabajo"><option value="">Todos los trabajos</option>${options}</select>` : ""}
+        </div>
+        <div id="fleet-entries"></div>
+        <p id="fleet-log-status" role="status"></p>
+        <button type="button" class="btn btn-secondary" id="fleet-more" hidden>Ver más</button>
+        ${jobFilter ? "" : galleryMode ? `<div class="fleet-archive"><h3>Archivo de la ficha</h3>
+          <div class="fleet-log-images">${boat.photos.map((image, index) => `<button type="button" data-photo="${index}" aria-label="Ampliar ${escape(image.alt)}">${photo(boat, index)}</button>`).join("")}</div>
+          <p>${escape(boat.caption)}</p></div>` : archived.map((section) => `
+          <div class="fleet-archive"><h3>${escape(section.title)}</h3>${detailList(section.items)}</div>`).join("")}
+      </section>`;
+      const filter = el("fleet-job-filter");
+      if (filter) {
+        filter.value = jobFilter;
+        filter.addEventListener("change", () => {
+          jobFilter = filter.value;
+          renderProfile();
+          refreshIcons();
+          el("fleet-job-filter")?.focus({ preventScroll: true });
+        });
+      }
+      el("fleet-more").addEventListener("click", loadEntries);
+      loadEntries();
+    }
+
+    async function loadEntries() {
+      const token = ++logRequest;
+      const boat = selected();
+      const galleryMode = tab === "photos";
+      const more = el("fleet-more");
+      const status = el("fleet-log-status");
+      more.hidden = true;
+      status.textContent = "Cargando…";
+      try {
+        const page = await request("GET", null, { boat: boat.id, cursor, gallery: galleryMode ? "1" : "0", job: jobFilter });
+        if (token !== logRequest) return;
+        entries.push(...page.entries);
+        cursor = page.cursor;
+        const prior = galleryMode ? [] : boat.tasks.filter((task) => (!jobFilter || jobFilter === task.id) && (task.recordedOn
+          || (task.stage === "done" && !task.lastEventOn && (task.completedOn || task.updatedAt))))
+          .map((task) => ({
+            ...(task.initialRecord || task), kind: "prior", taskId: task.id, photos: [], createdAt: "",
+            eventOn: task.recordedOn || task.completedOn || Engine.operationsDay(new Date(task.updatedAt)),
+            dueDate: "",
+          })).filter((item) => !cursor || item.eventOn > cursor.slice(0, 10));
+        const timeline = [...entries, ...prior].sort((a, b) =>
+          b.eventOn.localeCompare(a.eventOn) || b.createdAt.localeCompare(a.createdAt));
+        el("fleet-entries").innerHTML = timeline.map(logItem).join("");
+        status.textContent = timeline.length ? "" : galleryMode ? "Aún no hay fotos nuevas."
+          : jobFilter ? "Este trabajo aún no tiene avances registrados." : "Aquí aparecerán los trabajos y avances que registres.";
+        more.textContent = "Ver más";
+        more.hidden = !cursor;
+        refreshIcons();
+      } catch (error) {
+        if (token !== logRequest) return;
+        status.textContent = "No se pudo cargar el historial del bote.";
+        more.textContent = "Volver a intentar";
+        more.hidden = false;
+      }
+    }
+
     function renderProfile() {
       if (!slug) return;
+      logRequest++;
       const boat = selected();
+      el("fleet-actions").hidden = !boat;
+      el("fleet-tabs").hidden = !boat;
+      el("fleet-tabs").querySelectorAll("button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.fleetTab === tab));
+      });
+      el("fleet-new-task").disabled = el("fleet-new-photos").disabled = phase === "loading" || saving;
       el("view-title").textContent = boat?.name || "Ficha del bote";
       if (!boat) {
         profile.innerHTML = `<p class="fleet-message" role="status">${escape(message || "No se encontró esta embarcación.")}</p>`;
         return;
       }
-      const open = boat.tasks.filter((task) => !task.dueDate && !task.recordedOn && task.stage !== "done");
-      const history = boat.tasks.filter((task) => task.stage === "done" || (task.recordedOn && !task.dueDate));
+      if (tab !== "overview") {
+        openLog(boat);
+        return;
+      }
+      const open = boat.tasks.filter((task) => !task.dueDate && (!task.recordedOn || task.lastEventOn) && task.stage !== "done");
+      const closed = boat.tasks.filter((task) => task.stage === "done")
+        .sort((a, b) => (b.completedOn || "").localeCompare(a.completedOn || ""));
+      const history = boat.tasks.filter((task) => task.recordedOn && !task.lastEventOn && !task.dueDate && task.stage !== "done");
       const sections = boat.sections.map((section, index) => `
         <details class="fleet-panel fleet-details" ${!index ? "open" : ""}>
           <summary>${escape(section.title)}<i data-lucide="chevron-down"></i></summary>
@@ -185,13 +364,20 @@
             ${boat.sale ? salePanel(boat.sale) : ""}
             ${taskGroup("Próximos trabajos", "calendar-days", scheduled(boat))}
             ${taskGroup("Seguimiento", "clipboard-list", open)}
-            ${taskGroup("Historial", "history", history)}
+            ${taskGroup("Completados", "circle-check", closed)}
+            ${taskGroup("Antecedentes", "history", history)}
             ${sections}
           </div>
         </div>`;
     }
 
     function show(vessel) {
+      logRequest++;
+      imageRequest++;
+      entries = [];
+      galleryImages = [];
+      tab = "overview";
+      jobFilter = "";
       slug = vessel;
       gallery.close();
       dialog.close();
@@ -205,13 +391,16 @@
       onChange();
     }
 
-    async function request(method, data) {
+    async function request(method, data, query) {
       const options = { method, cache: "no-store" };
       if (data) {
         options.headers = { "Content-Type": "application/json" };
         options.body = JSON.stringify(data);
       }
-      const response = await authorizedFetch(endpoint, options);
+      const url = query ? `${endpoint}?${new URLSearchParams(query)}` : endpoint;
+      const response = await authorizedFetch(url, options).catch(() => {
+        throw new Error("No se pudo conectar con el portal. Revisa la conexión y vuelve a intentarlo.");
+      });
       const result = await response.json().catch(() => null);
       if (!response.ok || !result) throw new Error(result?.error || "No se pudo consultar la flota.");
       return result;
@@ -249,7 +438,7 @@
       form.reset();
       el("fleet-gallery-photo").removeAttribute("src");
       el("fleet-gallery-photo").alt = "";
-      for (const field of ["fleet-gallery-caption", "fleet-gallery-note", "fleet-task-boat", "fleet-task-title", "fleet-task-detail"]) {
+      for (const field of ["fleet-gallery-caption", "fleet-gallery-note", "fleet-task-boat", "fleet-task-title", "fleet-last-note"]) {
         el(field).textContent = "";
       }
       el("fleet-file").value = "";
@@ -259,62 +448,214 @@
       renderSummary();
     }
 
-    function openTask(id) {
+    function updateDateLabel() {
+      const done = editing?.kind !== "photos" && field("stage").value === "done";
+      el("fleet-event-date").querySelector("span").textContent = done ? "Fecha de realización" : "Fecha del registro";
+      const completed = selected()?.tasks.find((task) => task.id === editing?.taskId)?.completedOn;
+      if (completed && !done && field("eventOn").value === completed) field("eventOn").value = Engine.operationsDay();
+    }
+
+    function openTask(id, photosOnly = false) {
       const boat = selected();
-      const task = boat.tasks.find((item) => item.id === id);
-      if (!task || task.stage === "record") return;
-      editing = { id: boat.id, taskId: id, revision: boat.revision };
+      const task = boat?.tasks.find((item) => item.id === id);
+      if (!boat || saving || phase === "loading" || (id && (!task || task.stage === "record"))) return;
+      const kind = photosOnly ? "photos" : task ? "edit" : "create";
+      editing = { kind, id: boat.id, taskId: id || "", revision: task?.revision || boat.revision, operationId: crypto.randomUUID() };
+      form.reset();
+      form.dataset.mode = kind;
       el("fleet-task-boat").textContent = boat.name;
-      el("fleet-task-title").textContent = task.title;
-      el("fleet-task-detail").textContent = task.detail;
+      el("fleet-task-title").textContent = photosOnly ? "Subir fotos" : task ? "Actualizar trabajo" : "Nuevo trabajo";
+      el("fleet-save").textContent = photosOnly ? "Guardar fotos" : task ? "Guardar avance" : "Guardar trabajo";
       el("fleet-task-error").textContent = "";
-      for (const field of ["stage", "responsible", "dueDate", "note"]) {
-        form.elements.namedItem(field).value = task[field] || "";
-      }
+      el("fleet-work-fields").hidden = photosOnly;
+      el("fleet-related-work").hidden = !photosOnly;
+      el("fleet-last-note").hidden = !task?.note;
+      el("fleet-last-note").textContent = task?.note ? `Último avance · ${task.note}` : "";
+      el("fleet-note-label").textContent = photosOnly ? "Nota de las fotos" : "Avance o resultado";
+      field("title").required = !photosOnly;
+      for (const name of ["title", "detail", "responsible", "dueDate"]) field(name).value = task?.[name] || "";
+      field("stage").value = task?.stage || "pending";
+      field("eventOn").max = Engine.operationsDay();
+      field("eventOn").value = task?.completedOn || Engine.operationsDay();
+      field("taskId").innerHTML = '<option value="">Solo al bote</option>' + jobOptions(boat);
+      if (photosOnly) field("taskId").value = jobFilter;
+      attachments = [];
+      editing.dirty = false;
+      updateDateLabel();
+      renderAttachments();
       dialog.showModal();
+      form.scrollTop = 0;
+    }
+
+    function renderAttachments() {
+      el("fleet-photo-preview").innerHTML = attachments.map((photo, index) => `
+        <button type="button" data-remove-photo="${index}" aria-label="Quitar foto ${index + 1}" ${preparing || saving ? "disabled" : ""}>
+          <img src="${photo.thumb}" alt="" /><span>×</span>
+        </button>`).join("");
+      el("fleet-photo-status").textContent = preparing ? "Preparando fotos…" : attachments.length
+        ? `${attachments.length} de 6 fotos seleccionadas` : "Hasta 6 fotos por registro · Se guardan optimizadas";
+      el("fleet-photo-files").disabled = preparing || saving || attachments.length === 6;
+      el("fleet-save").disabled = preparing || saving;
+    }
+
+    async function selectPhotos() {
+      const input = el("fleet-photo-files");
+      const files = Array.from(input.files);
+      input.value = "";
+      if (!files.length || !editing || saving || preparing) return;
+      const draft = editing;
+      const error = el("fleet-task-error");
+      error.textContent = "";
+      if (attachments.length + files.length > 6) {
+        error.textContent = "Selecciona hasta seis fotos. Puedes añadir más en otro registro.";
+        return;
+      }
+      preparing = true;
+      renderAttachments();
+      const failed = [];
+      for (const file of files) {
+        try {
+          const photo = await preparePhoto(file);
+          if (draft !== editing) return;
+          attachments.push(photo);
+        } catch {
+          if (draft !== editing) return;
+          failed.push(file.name);
+        }
+      }
+      preparing = false;
+      if (failed.length) error.textContent = `No se pudo leer ${failed.join(", ")}. Usa JPG, PNG o una foto compatible con este navegador.`;
+      renderAttachments();
+    }
+
+    function hasDraft() {
+      return Boolean(editing && (editing.dirty || attachments.length || preparing || saving));
+    }
+
+    function showError(message) {
+      const error = el("fleet-task-error");
+      error.textContent = message;
+      error.scrollIntoView({ block: "nearest" });
+    }
+
+    function closeEditor() {
+      if (saving) return;
+      if (!hasDraft() || root.confirm("¿Descartar los cambios sin guardar?")) dialog.close();
+    }
+
+    function clearEditor() {
+      editing = null;
+      attachments = [];
+      preparing = false;
+      form.reset();
+      el("fleet-photo-preview").replaceChildren();
+      el("fleet-last-note").textContent = "";
+      field("taskId").replaceChildren();
     }
 
     function setSaving(value) {
       saving = value;
-      for (const field of form.elements) field.disabled = value;
+      for (const control of form.elements) control.disabled = value;
+      if (editing) renderAttachments();
     }
 
     async function saveTask(event) {
       event.preventDefault();
-      if (!editing || saving) return;
+      if (!editing || saving || preparing) return;
       const current = requestId;
-      const change = { ...editing, update: Object.fromEntries(new FormData(form)) };
       const boat = selected();
+      const { kind } = editing;
+      const feedback = el("fleet-task-error");
+      if (kind === "photos" && !attachments.length) {
+        showError("Selecciona al menos una foto.");
+        return;
+      }
+      if (kind !== "photos" && !field("title").value.trim()) {
+        feedback.textContent = "Escribe el nombre del trabajo.";
+        field("title").focus();
+        return;
+      }
+      const update = { note: field("note").value.trim() };
+      if (kind !== "photos") {
+        for (const name of ["title", "detail", "stage", "dueDate", "responsible"]) update[name] = field(name).value.trim();
+      }
+      if (kind === "edit" && !attachments.length && !update.note) {
+        const original = boat.tasks.find((task) => task.id === editing.taskId);
+        const changed = ["title", "detail", "stage", "dueDate", "responsible"].some((key) => update[key] !== (original[key] || ""));
+        if (!changed && (update.stage !== "done" || field("eventOn").value === original.completedOn)) {
+          showError("Escribe un avance, cambia algún dato o añade una foto.");
+          return;
+        }
+      }
+      const change = {
+        ...editing, update, photos: attachments, eventOn: field("eventOn").value,
+        taskId: kind === "photos" ? field("taskId").value : editing.taskId,
+      };
       setSaving(true);
-      el("fleet-task-error").textContent = "";
+      feedback.textContent = "";
+      const saveLabel = el("fleet-save").textContent;
+      el("fleet-save").textContent = attachments.length ? "Subiendo fotos…" : "Guardando…";
       try {
-        const result = await request("PATCH", change);
+        const result = await request(kind === "edit" ? "PATCH" : "POST", change);
         if (current !== requestId) return;
-        boat.revision = result.revision;
-        boat.tasks = boat.tasks.map((task) => task.id === result.task.id ? result.task : task);
+        setSaving(false);
         dialog.close();
-        render();
-        profile.querySelector(`[data-edit-task="${change.taskId}"]`)?.focus({ preventScroll: true });
-        toast("Trabajo actualizado");
+        if (boat === selected()) {
+          if (kind === "photos") {
+            tab = "photos";
+            if (jobFilter !== change.taskId) jobFilter = "";
+          } else if (kind === "create") {
+            jobFilter = "";
+            tab = result.task.stage === "done" ? "history" : "overview";
+          }
+        }
+        if (result.replayed) {
+          await load();
+        } else {
+          if (kind === "edit" && !result.task.revision) boat.revision = result.revision;
+          if (kind === "create") boat.tasks.unshift(result.task);
+          if (kind === "edit") boat.tasks = boat.tasks.map((task) => task.id === result.task.id ? result.task : task);
+          render();
+        }
+        if (kind === "create" && tab === "overview") {
+          profile.querySelector(`[data-edit-task="${result.task.id}"]`)?.closest("article")?.scrollIntoView({ block: "center" });
+        }
+        toast(kind === "photos" ? "Fotos guardadas" : kind === "create" ? "Trabajo registrado" : "Avance guardado en el historial");
       } catch (error) {
-        if (current === requestId) el("fleet-task-error").textContent = error.message;
+        if (current === requestId) showError(error.message);
       } finally {
-        if (current === requestId) setSaving(false);
+        if (current === requestId) {
+          el("fleet-save").textContent = saveLabel;
+          setSaving(false);
+        }
       }
     }
 
-    function displayImage(index) {
-      const boat = selected();
-      const count = boat.photos.length;
+    async function displayImage(index) {
+      const current = ++imageRequest;
+      const count = galleryImages.length;
       selectedImage = (index + count) % count;
-      const image = boat.photos[selectedImage];
-      el("fleet-gallery-photo").src = image.src;
-      el("fleet-gallery-photo").alt = image.alt;
+      const image = galleryImages[selectedImage];
+      const full = el("fleet-gallery-photo");
+      const status = el("fleet-image-status");
+      full.src = image.src || image.thumb;
+      full.alt = image.alt;
       el("fleet-gallery-caption").textContent = image.alt;
-      el("fleet-gallery-note").textContent = boat.caption;
+      el("fleet-gallery-note").textContent = image.caption;
       el("fleet-gallery-index").textContent = `${selectedImage + 1} / ${count}`;
       gallery.querySelector(".fleet-gallery-nav").hidden = count < 2;
       if (!gallery.open) gallery.showModal();
+      status.textContent = "";
+      if (image.src) return;
+      status.textContent = "Cargando foto…";
+      try {
+        const result = await request("GET", null, { boat: selected().id, photo: image.id });
+        if (current !== imageRequest) return;
+        full.src = image.src = result.src;
+        status.textContent = "";
+      } catch {
+        if (current === imageRequest) status.textContent = "Solo se pudo cargar la miniatura. Vuelve a abrir la foto para intentar de nuevo.";
+      }
     }
 
     async function importRegister() {
@@ -344,15 +685,61 @@
       await load();
     }
 
-    form.elements.namedItem("stage").innerHTML = Object.entries(stages)
+    field("stage").innerHTML = Object.entries(stages)
       .map(([key, label]) => `<option value="${key}">${label}</option>`).join("");
+    field("stage").addEventListener("change", updateDateLabel);
+    el("fleet-new-task").addEventListener("click", () => openTask());
+    el("fleet-new-photos").addEventListener("click", () => openTask("", true));
+    el("fleet-tabs").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-fleet-tab]");
+      if (!button || tab === button.dataset.fleetTab) return;
+      tab = button.dataset.fleetTab;
+      if (tab === "overview") jobFilter = "";
+      renderProfile();
+      refreshIcons();
+    });
+    el("fleet-photo-files").addEventListener("change", selectPhotos);
+    el("fleet-photo-preview").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-remove-photo]");
+      if (!button || preparing || saving) return;
+      attachments.splice(Number(button.dataset.removePhoto), 1);
+      renderAttachments();
+    });
+    form.addEventListener("input", () => { if (editing) editing.dirty = true; });
     form.addEventListener("submit", saveTask);
-    dialog.addEventListener("cancel", (event) => { if (saving) event.preventDefault(); });
+    dialog.addEventListener("cancel", (event) => { event.preventDefault(); closeEditor(); });
+    dialog.addEventListener("close", () => { if (!dialog.open) clearEditor(); });
     profile.addEventListener("click", (event) => {
+      const job = event.target.closest("[data-job-log]");
+      if (job) {
+        tab = "history";
+        jobFilter = job.dataset.jobLog;
+        renderProfile();
+        refreshIcons();
+        root.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
       const photoButton = event.target.closest("[data-photo]");
-      if (photoButton) displayImage(Number(photoButton.dataset.photo));
+      if (photoButton) {
+        const boat = selected();
+        galleryImages = boat.photos.map((photo) => ({ ...photo, caption: boat.caption }));
+        displayImage(Number(photoButton.dataset.photo));
+      }
+      const preview = event.target.closest("[data-log-photo]");
+      if (preview) {
+        galleryImages = entries.flatMap((entry) => entry.photos.map((photo) => ({
+          ...photo, alt: entry.title, caption: [longDate(entry.eventOn), entry.note].filter(Boolean).join(" · "),
+        })));
+        displayImage(galleryImages.findIndex((picture) => picture.id === preview.dataset.logPhoto));
+      }
       const edit = event.target.closest("[data-edit-task]");
       if (edit && phase !== "loading") openTask(edit.dataset.editTask);
+    });
+    gallery.addEventListener("close", () => {
+      if (gallery.open) return;
+      imageRequest++;
+      galleryImages = [];
+      el("fleet-gallery-photo").removeAttribute("src");
     });
     gallery.addEventListener("keydown", (event) => {
       if (event.key === "ArrowLeft") displayImage(selectedImage - 1);
@@ -362,12 +749,16 @@
       button.addEventListener("click", () => displayImage(selectedImage + Number(button.dataset.fleetStep)));
     });
     document.querySelectorAll("[data-fleet-close]").forEach((button) => {
-      button.addEventListener("click", () => button.closest("dialog").close());
+      button.addEventListener("click", () => button.closest("dialog") === dialog ? closeEditor() : gallery.close());
     });
     document.querySelectorAll("[data-fleet-refresh]").forEach((button) => button.addEventListener("click", load));
     el("fleet-file").addEventListener("change", () => { el("fleet-upload").disabled = !el("fleet-file").files.length; });
     el("fleet-upload").addEventListener("click", importRegister);
-    return { load, reset, show, renderList, reminders, get count() { return boats.length; } };
+    return {
+      load, reset, show, renderList, reminders, hasDraft,
+      get currentRoute() { return slug ? `#administrados/${slug}` : ""; },
+      get count() { return boats.length; },
+    };
   }
 
   root.CBDOperationsFleet = { create };

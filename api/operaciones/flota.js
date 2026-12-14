@@ -2,9 +2,12 @@
 
 const { createHash, randomUUID } = require("node:crypto");
 const { privateRecords, readKey } = require("../_lib/operations-private-record");
-const { calendarDaysUntil, slugify } = require("../../js/operations-engine");
+const { calendarDaysUntil, operationsDay, slugify } = require("../../js/operations-engine");
+const { fleetLog, validatePhotos } = require("../_lib/operations-fleet-log");
 
-const stages = new Set(["waiting", "scheduled", "test", "check", "arrange", "active", "done"]);
+const stages = new Set(["pending", "waiting", "scheduled", "test", "check", "arrange", "active", "done"]);
+const boatId = /^[a-f0-9]{64}$/;
+const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const validText = (value, limit = 500) => typeof value === "string" && value.length <= limit && Boolean(value.trim());
 const optionalText = (value, limit) => value === undefined || value === "" || validText(value, limit);
 const validDate = (value) => typeof value === "string" && calendarDaysUntil(value) !== null;
@@ -12,6 +15,8 @@ const validDetails = (items) => Array.isArray(items) && items.every((item) => va
 
 function validUpdate(task) {
   return stages.has(task?.stage)
+    && (task.title === undefined || validText(task.title, 120))
+    && optionalText(task.detail, 500)
     && (task.dueDate === undefined || task.dueDate === "" || validDate(task.dueDate))
     && optionalText(task.responsible, 90) && optionalText(task.note, 600);
 }
@@ -48,14 +53,35 @@ function createHandler({ authorize, firestore, getKey, report = console.error })
     try {
       const user = await authorize(request);
       const db = firestore();
-      const { records, seal, unseal } = privateRecords(db, user.uid, readKey(getKey()), {
+      const registry = privateRecords(db, user.uid, readKey(getKey()), {
         collection: "operaciones_flota_privada", namespace: "fleet", maxBytes: 720000,
       });
+      const { records, seal, unseal } = registry;
       if (request.method === "GET") {
+        const { boat, photo, cursor, gallery, job } = request.query || {};
+        if (boat !== undefined) {
+          if (typeof boat !== "string" || !boatId.test(boat) || (cursor && !validText(cursor, 95))
+              || (job !== undefined && (typeof job !== "string" || (job && !uuid.test(job))))) {
+            return response.status(400).json({ error: "Referencia de historial inválida." });
+          }
+          const log = fleetLog(registry, boat);
+          if (photo !== undefined) {
+            if (typeof photo !== "string" || !uuid.test(photo)) return response.status(400).json({ error: "Foto inválida." });
+            const image = await log.photo(photo);
+            if (!image) return response.status(404).json({ error: "Foto no disponible." });
+            return response.status(200).json(image);
+          }
+          return response.status(200).json(await log.list(cursor, gallery === "1", job));
+        }
         const snapshot = await records.get();
-        return response.status(200).json({ boats: snapshot.docs.map(unseal) });
+        const boats = await Promise.all(snapshot.docs.map(async (doc) => {
+          const boat = unseal(doc);
+          const additional = await fleetLog(registry, boat.id).jobs();
+          return { ...boat, tasks: [...boat.tasks, ...additional] };
+        }));
+        return response.status(200).json({ boats });
       }
-      if (request.method === "POST") {
+      if (request.method === "POST" && request.body?.boats !== undefined) {
         const boats = request.body?.boats;
         if (!Array.isArray(boats) || !boats.length || boats.length > 6 || !boats.every(validVessel)) {
           return response.status(400).json({ error: "Revisa los datos y las fotos de las fichas." });
@@ -79,27 +105,25 @@ function createHandler({ authorize, firestore, getKey, report = console.error })
         return response.status(201).json({ count: boats.length });
       }
 
-      const { id, revision, taskId, update } = request.body || {};
-      if (typeof id !== "string" || !/^[a-f0-9]{64}$/.test(id) || !validText(revision, 36)
-          || !validText(taskId, 36) || !validUpdate(update)) {
-        return response.status(400).json({ error: "Revisa el estado, la fecha y las notas del trabajo." });
+      const { id, revision, taskId = "", update, photos = [], eventOn = operationsDay(), operationId = randomUUID() } = request.body || {};
+      const kind = request.method === "PATCH" ? "edit" : request.body?.kind;
+      if (typeof id !== "string" || !boatId.test(id) || typeof operationId !== "string" || !uuid.test(operationId)
+          || typeof taskId !== "string" || (taskId && !uuid.test(taskId))
+          || !validDate(eventOn) || eventOn > operationsDay() || !validatePhotos(photos)) {
+        return response.status(400).json({ error: "Revisa el bote, las fotos y la fecha del registro. Usa hoy o una fecha anterior." });
       }
-      const ref = records.doc(id);
-      const saved = await db.runTransaction(async (transaction) => {
-        const doc = await transaction.get(ref);
-        if (!doc.exists) return null;
-        const boat = unseal(doc);
-        if (boat.revision !== revision) return null;
-        const task = boat.tasks.find((item) => item.id === taskId && item.stage !== "record");
-        if (!task) return null;
-        const { stage, dueDate = "", responsible = "", note = "" } = update;
-        Object.assign(task, { stage, dueDate, responsible, note, updatedAt: new Date().toISOString() });
-        boat.revision = randomUUID();
-        transaction.set(ref, seal(boat, id));
-        return { revision: boat.revision, task };
+      if (kind === "photos") {
+        if (!photos.length || !optionalText(update?.note, 600)) return response.status(400).json({ error: "Selecciona fotos y revisa la nota." });
+      } else if (!validUpdate(update) || !["create", "edit"].includes(kind)
+          || (kind === "create" && (taskId || !validText(update.title, 120)))
+          || (kind === "edit" && (!taskId || !validText(revision, 36)))) {
+        return response.status(400).json({ error: "Revisa el nombre, el estado, la fecha y las notas del trabajo." });
+      }
+      const saved = await fleetLog(registry, id).save(db, {
+        kind, revision, taskId, update: update || {}, photos, eventOn, operationId,
       });
       if (!saved) return response.status(409).json({ error: "La ficha cambió. Actualízala antes de editar de nuevo." });
-      return response.status(200).json(saved);
+      return response.status(kind === "edit" ? 200 : 201).json(saved);
     } catch (error) {
       if (error.statusCode === 401 || error.statusCode === 403) {
         return response.status(error.statusCode).json({ error: "Se requiere una cuenta de Operaciones autorizada." });
