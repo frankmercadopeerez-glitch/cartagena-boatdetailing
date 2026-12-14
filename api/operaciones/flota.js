@@ -3,7 +3,7 @@
 const { createHash, randomUUID } = require("node:crypto");
 const { privateRecords, readKey } = require("../_lib/operations-private-record");
 const { calendarDaysUntil, operationsDay, slugify } = require("../../js/operations-engine");
-const { fleetLog, validatePhotos } = require("../_lib/operations-fleet-log");
+const { fleetLog, validatePhotos, categories, classify, washSummary, present } = require("../_lib/operations-fleet-log");
 
 const stages = new Set(["pending", "waiting", "scheduled", "test", "check", "arrange", "active", "done"]);
 const boatId = /^[a-f0-9]{64}$/;
@@ -15,6 +15,9 @@ const validDetails = (items) => Array.isArray(items) && items.every((item) => va
 
 function validUpdate(task) {
   return stages.has(task?.stage)
+    && (task.category === undefined || categories.has(task.category))
+    && (task.dateUnknown === undefined || typeof task.dateUnknown === "boolean")
+    && !(task.dateUnknown && ["wash", "billing"].includes(task.category))
     && (task.title === undefined || validText(task.title, 120))
     && optionalText(task.detail, 500)
     && (task.dueDate === undefined || task.dueDate === "" || validDate(task.dueDate))
@@ -73,11 +76,22 @@ function createHandler({ authorize, firestore, getKey, report = console.error })
           }
           return response.status(200).json(await log.list(cursor, gallery === "1", job));
         }
-        const snapshot = await records.get();
-        const boats = await Promise.all(snapshot.docs.map(async (doc) => {
+        const display = request.query?.display;
+        if (display !== undefined && (typeof display !== "string" || !/^[a-z0-9-]{1,100}$/.test(display))) {
+          return response.status(400).json({ error: "Ficha inválida." });
+        }
+        const docs = display && display !== "list"
+          ? [await records.doc(createHash("sha256").update(display).digest("hex")).get()]
+          : (await records.get()).docs;
+        const boats = await Promise.all(docs.filter((doc) => doc.exists).map(async (doc) => {
           const boat = unseal(doc);
+          const slug = slugify(boat.name);
+          if (display === "list") return { name: boat.name, slug, model: boat.model, cover: boat.photos[0],
+            forSale: Boolean(boat.sale), illustration: Boolean(boat.illustration) };
           const additional = await fleetLog(registry, boat.id).jobs();
-          return { ...boat, tasks: [...boat.tasks, ...additional] };
+          const tasks = [...boat.tasks, ...additional].map((task) => ({ ...task, category: classify(task) }));
+          if (display) return present({ ...boat, tasks }, slug);
+          return { ...boat, tasks, washes: washSummary(tasks) };
         }));
         return response.status(200).json({ boats });
       }
@@ -106,6 +120,25 @@ function createHandler({ authorize, firestore, getKey, report = console.error })
       }
 
       const { id, revision, taskId = "", update, photos = [], eventOn = operationsDay(), operationId = randomUUID() } = request.body || {};
+      if (request.method === "PATCH" && request.body?.kind === "owners") {
+        const { owners } = request.body;
+        if (typeof id !== "string" || !boatId.test(id) || !validText(revision, 36) || !validText(owners, 150)) {
+          return response.status(400).json({ error: "Revisa los propietarios." });
+        }
+        const saved = await db.runTransaction(async (tx) => {
+          const ref = records.doc(id);
+          const doc = await tx.get(ref);
+          if (!doc.exists) return null;
+          const boat = unseal(doc);
+          if (boat.revision !== revision) return null;
+          boat.owners = owners.trim();
+          boat.revision = randomUUID();
+          tx.set(ref, seal(boat, id));
+          return { owners: boat.owners, revision: boat.revision };
+        });
+        return saved ? response.status(200).json(saved)
+          : response.status(409).json({ error: "Actualiza la ficha y vuelve a intentarlo." });
+      }
       const kind = request.method === "PATCH" ? "edit" : request.body?.kind;
       if (typeof id !== "string" || !boatId.test(id) || typeof operationId !== "string" || !uuid.test(operationId)
           || typeof taskId !== "string" || (taskId && !uuid.test(taskId))

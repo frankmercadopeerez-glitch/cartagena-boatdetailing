@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://www.colombiaboatdetailing.com"
 HOST = urlsplit(SITE).netloc
 NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-PRIVATE_PAGES = {"business-card.html", "calendario-seo-2026.html", "finanzas.html", "operaciones.html"}
+PRIVATE_PAGES = {"business-card.html", "calendario-seo-2026.html", "finanzas.html", "operaciones.html", "botes.html"}
 
 
 class Page(HTMLParser):

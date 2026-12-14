@@ -54,6 +54,8 @@
     const gallery = el("fleet-gallery");
     const dialog = el("fleet-task-dialog");
     const form = el("fleet-task-form");
+    const ownerDialog = el("fleet-owners");
+    const ownerForm = el("fleet-owner-form");
     let boats = [];
     let slug = "";
     let phase = "idle";
@@ -161,6 +163,9 @@
         <div class="fleet-panel-inner">
           <h2>${escape(boat.model)}</h2>
           <p class="fleet-manager"><i data-lucide="user-round"></i>Administrado por ${escape(boat.manager)}</p>
+          <button type="button" class="fleet-owner-btn" data-edit-owners>
+            <span><small>Propietarios · Privado</small>${escape(boat.owners || "Agregar propietarios")}</span><i data-lucide="pencil"></i>
+          </button>
           <details class="fleet-specs" ${root.matchMedia("(min-width: 901px)").matches ? "open" : ""}>
             <summary>Ficha técnica<i data-lucide="chevron-down"></i></summary>
             ${detailList(boat.facts)}
@@ -183,13 +188,13 @@
       const dated = task.dueDate && task.stage !== "done";
       const historic = task.recordedOn && !task.lastEventOn && !dated;
       const status = task.stage === "record" ? "" : `<span class="fleet-status" data-stage="${task.stage}">${escape(stages[task.stage])}</span>`;
-      const date = task.completedOn || task.dueDate || (historic && task.recordedOn);
+      const date = task.dateUnknown ? "" : task.completedOn || task.dueDate || (historic && task.recordedOn);
       const datePrefix = !task.completedOn && task.stage === "done" && task.dueDate ? "Fecha prevista · " : "";
       const dateLabel = date ? `<time datetime="${escape(date)}">${datePrefix}${escape(longDate(date))}</time>` : "";
       const edit = task.stage === "record" ? "" : `<button type="button" class="icon-button" data-edit-task="${task.id}" aria-label="Editar ${escape(task.title)}"><i data-lucide="pencil"></i></button>`;
       return `<article class="fleet-task${dated ? " is-dated" : ""}${historic ? " is-history" : ""}">
         <div class="fleet-task-body">
-          <div class="fleet-task-meta">${dateLabel}${status}</div>
+          <div class="fleet-task-meta">${dateLabel}${status}${task.dateUnknown ? '<span class="fleet-status">Fecha por confirmar</span>' : ""}</div>
           <h3>${escape(task.title)}</h3>
           ${task.detail ? `<p>${escape(task.detail)}</p>` : ""}
           ${task.responsible ? `<p class="fleet-assignee">Responsable · ${escape(task.responsible)}</p>` : ""}
@@ -200,6 +205,18 @@
       </article>`;
     }
 
+    function washes(boat) {
+      const { cutoff, dates } = boat.washes || { dates: [] };
+      if (!cutoff && !dates.length) return "";
+      return `<section class="fleet-panel fleet-panel-inner fleet-washes">
+        <h2><i data-lucide="droplets"></i>Control de lavados</h2>
+        <div><strong>${dates.length}</strong><span>${cutoff ? "Desde el último cobro" : "Lavados registrados"}
+          <b>${cutoff ? escape(longDate(cutoff)) : "Sin cobro registrado"}</b></span></div>
+        ${dates.length ? `<p>${dates.map(shortDate).map(escape).join(" · ")}</p>` : ""}
+        <small>Se cuentan los lavados completados después de la última cuenta de lavados.</small>
+      </section>`;
+    }
+
     function taskGroup(title, icon, tasks) {
       if (!tasks.length) return "";
       return `<section class="fleet-panel fleet-panel-inner fleet-tasks">
@@ -207,6 +224,8 @@
     }
 
     function entryLabel(entry) {
+      if (entry.category === "billing") return "Cuenta de lavados · Privada";
+      if (entry.dateUnknown) return "Cierre registrado · Fecha de realización por confirmar";
       if (entry.kind === "photos") return "Fotos";
       if (entry.kind === "prior") return "Antecedente";
       if (entry.stage === "done" && entry.previous?.stage !== "done") return "Trabajo completado";
@@ -334,6 +353,7 @@
       logRequest++;
       const boat = selected();
       el("fleet-actions").hidden = !boat;
+      if (boat) el("fleet-display").href = `/botes.html#${boat.slug}`;
       el("fleet-tabs").hidden = !boat;
       el("fleet-tabs").querySelectorAll("button").forEach((button) => {
         button.setAttribute("aria-pressed", String(button.dataset.fleetTab === tab));
@@ -361,9 +381,10 @@
         <div class="fleet-layout">
           <div class="fleet-column">${identity(boat)}</div>
           <div class="fleet-column">
+            ${washes(boat)}
             ${boat.sale ? salePanel(boat.sale) : ""}
             ${taskGroup("Próximos trabajos", "calendar-days", scheduled(boat))}
-            ${taskGroup("Seguimiento", "clipboard-list", open)}
+            ${taskGroup("Pendientes y seguimiento", "clipboard-list", open)}
             ${taskGroup("Completados", "circle-check", closed)}
             ${taskGroup("Antecedentes", "history", history)}
             ${sections}
@@ -380,6 +401,7 @@
       jobFilter = "";
       slug = vessel;
       gallery.close();
+      ownerDialog.close();
       dialog.close();
       profile.replaceChildren();
       renderProfile();
@@ -450,7 +472,12 @@
 
     function updateDateLabel() {
       const done = editing?.kind !== "photos" && field("stage").value === "done";
-      el("fleet-event-date").querySelector("span").textContent = done ? "Fecha de realización" : "Fecha del registro";
+      const billing = field("category").value === "billing";
+      const allowUnknown = done && !billing && field("category").value !== "wash";
+      el("fleet-date-unknown").hidden = !allowUnknown;
+      if (!allowUnknown) field("dateUnknown").checked = false;
+      el("fleet-event-date").querySelector("span").textContent = done && !field("dateUnknown").checked
+        ? (billing ? "Fecha del cobro" : "Fecha de realización") : "Fecha del registro";
       const completed = selected()?.tasks.find((task) => task.id === editing?.taskId)?.completedOn;
       if (completed && !done && field("eventOn").value === completed) field("eventOn").value = Engine.operationsDay();
     }
@@ -475,6 +502,8 @@
       field("title").required = !photosOnly;
       for (const name of ["title", "detail", "responsible", "dueDate"]) field(name).value = task?.[name] || "";
       field("stage").value = task?.stage || "pending";
+      field("category").value = task?.category || "general";
+      field("dateUnknown").checked = Boolean(task?.dateUnknown);
       field("eventOn").max = Engine.operationsDay();
       field("eventOn").value = task?.completedOn || Engine.operationsDay();
       field("taskId").innerHTML = '<option value="">Solo al bote</option>' + jobOptions(boat);
@@ -577,11 +606,13 @@
       }
       const update = { note: field("note").value.trim() };
       if (kind !== "photos") {
-        for (const name of ["title", "detail", "stage", "dueDate", "responsible"]) update[name] = field(name).value.trim();
+        for (const name of ["title", "detail", "stage", "dueDate", "responsible", "category"]) update[name] = field(name).value.trim();
+        update.dateUnknown = field("dateUnknown").checked;
       }
       if (kind === "edit" && !attachments.length && !update.note) {
         const original = boat.tasks.find((task) => task.id === editing.taskId);
-        const changed = ["title", "detail", "stage", "dueDate", "responsible"].some((key) => update[key] !== (original[key] || ""));
+        const changed = ["title", "detail", "stage", "dueDate", "responsible", "category"].some((key) => update[key] !== (original[key] || ""))
+          || Boolean(original.dateUnknown) !== update.dateUnknown;
         if (!changed && (update.stage !== "done" || field("eventOn").value === original.completedOn)) {
           showError("Escribe un avance, cambia algún dato o añade una foto.");
           return;
@@ -609,7 +640,8 @@
             tab = result.task.stage === "done" ? "history" : "overview";
           }
         }
-        if (result.replayed) {
+        const counted = (task) => ["wash", "billing"].includes(task?.category);
+        if (result.replayed || counted(update) || (kind === "edit" && counted(boat.tasks.find((task) => task.id === change.taskId)))) {
           await load();
         } else {
           if (kind === "edit" && !result.task.revision) boat.revision = result.revision;
@@ -688,6 +720,30 @@
     field("stage").innerHTML = Object.entries(stages)
       .map(([key, label]) => `<option value="${key}">${label}</option>`).join("");
     field("stage").addEventListener("change", updateDateLabel);
+    field("category").addEventListener("change", updateDateLabel);
+    field("dateUnknown").addEventListener("change", updateDateLabel);
+    el("owner-cancel").addEventListener("click", () => ownerDialog.close());
+    ownerDialog.addEventListener("close", () => ownerForm.reset());
+    ownerForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const boat = selected();
+      if (!boat || saving) return;
+      const owners = ownerForm.elements.owners.value.trim();
+      saving = true;
+      for (const control of ownerForm.elements) control.disabled = true;
+      try {
+        const result = await request("PATCH", { kind: "owners", id: boat.id, revision: boat.revision, owners });
+        Object.assign(boat, result);
+        ownerDialog.close();
+        toast("Propietarios actualizados");
+      } catch (error) {
+        el("owner-error").textContent = error.message;
+      } finally {
+        saving = false;
+        for (const control of ownerForm.elements) control.disabled = false;
+        if (boat === selected()) render();
+      }
+    });
     el("fleet-new-task").addEventListener("click", () => openTask());
     el("fleet-new-photos").addEventListener("click", () => openTask("", true));
     el("fleet-tabs").addEventListener("click", (event) => {
@@ -710,6 +766,12 @@
     dialog.addEventListener("cancel", (event) => { event.preventDefault(); closeEditor(); });
     dialog.addEventListener("close", () => { if (!dialog.open) clearEditor(); });
     profile.addEventListener("click", (event) => {
+      if (event.target.closest("[data-edit-owners]")) {
+        el("owner-error").textContent = "";
+        ownerForm.elements.owners.value = selected().owners || "";
+        ownerDialog.showModal();
+        return;
+      }
       const job = event.target.closest("[data-job-log]");
       if (job) {
         tab = "history";

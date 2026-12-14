@@ -142,7 +142,7 @@
       ]
     },
     {
-      "source": "/operaciones.html",
+      "source": "/(operaciones.html|botes.html)",
       "headers": [
         {
           "key": "Cache-Control",

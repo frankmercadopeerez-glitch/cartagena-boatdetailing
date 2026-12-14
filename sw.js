@@ -1,6 +1,6 @@
 const CACHE_STATIC = "cbd-static-v7";
 const CACHE_PAGES = "cbd-pages-v3";
-const FINANZAS_CACHE = "cbd-private-apps-v98";
+const FINANZAS_CACHE = "cbd-private-apps-v99";
 
 // Archivos del shell estático (CSS, JS, fuentes, imágenes críticas)
 const STATIC_SHELL = [
@@ -27,6 +27,10 @@ const FINANZAS_PATHS = [
   "/js/operations-arl.js",
   "/js/operations-personnel.js",
   "/js/operations-fleet.js",
+  "/js/operations-firebase.js",
+  "/botes.html",
+  "/js/operations-report.js",
+  "/css/operations-report.css",
   "/js/operaciones.js",
   "/images/operations-icon.svg",
 ];

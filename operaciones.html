@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/css/operaciones.css?v=32" />
-    <link rel="stylesheet" href="/css/operations-fleet.css?v=2" />
+    <link rel="stylesheet" href="/css/operations-fleet.css?v=3" />
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -118,7 +118,7 @@
           <section class="fleet-summary" id="fleet-summary" aria-labelledby="fleet-summary-heading" hidden>
             <div class="project-section-heading">
               <h2 id="fleet-summary-heading">Botes que administro</h2>
-              <a class="text-button" href="#administrados">Ver fichas <i data-lucide="arrow-up-right"></i></a>
+              <a class="text-button" href="/botes.html">Ver fichas <i data-lucide="arrow-up-right"></i></a>
             </div>
             <div class="fleet-links" id="fleet-links"></div>
           </section>
@@ -164,6 +164,7 @@
           <section class="project-section" id="fleet-section" aria-labelledby="fleet-heading" hidden>
             <div class="project-section-heading">
               <h2 id="fleet-heading">Botes que administro</h2>
+              <a class="text-button" href="/botes.html">Ver apartado <i data-lucide="arrow-up-right"></i></a>
               <button type="button" class="icon-button" data-fleet-refresh aria-label="Actualizar botes administrados"><i data-lucide="refresh-cw"></i></button>
             </div>
             <p class="fleet-message" id="fleet-message" role="status"></p>
@@ -196,6 +197,7 @@
             <button type="button" data-fleet-tab="overview" aria-pressed="true"><i data-lucide="ship"></i>Ficha</button>
             <button type="button" data-fleet-tab="history" aria-pressed="false"><i data-lucide="history"></i>Historial</button>
             <button type="button" data-fleet-tab="photos" aria-pressed="false"><i data-lucide="images"></i>Fotos</button>
+            <a id="fleet-display" target="_blank" rel="noopener" href="/botes.html"><i data-lucide="presentation"></i>Mostrar ficha</a>
           </div>
           <div id="vessel-profile"></div>
         </section>
@@ -456,6 +458,15 @@
       </form>
     </dialog>
 
+    <dialog class="modal" id="fleet-owners" aria-labelledby="fleet-owner-title">
+      <form id="fleet-owner-form">
+        <div class="modal-heading"><h2 id="fleet-owner-title">Propietarios</h2></div>
+        <label>Nombre o nombres<input name="owners" required maxlength="150" /></label>
+        <p id="owner-error" role="alert" class="form-error"></p>
+        <div class="modal-actions"><button type="button" class="btn btn-secondary" id="owner-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar propietarios</button></div>
+      </form>
+    </dialog>
     <dialog class="modal" id="fleet-task-dialog" aria-labelledby="fleet-task-title">
       <form id="fleet-task-form">
         <div class="modal-heading">
@@ -466,11 +477,17 @@
         <div id="fleet-work-fields">
           <label>Nombre del trabajo<input name="title" maxlength="120" placeholder="Ej. Cambio de aceite" required /></label>
           <label>Descripción<textarea name="detail" maxlength="500" rows="2" placeholder="Qué se va a hacer o qué se hizo"></textarea></label>
+          <label class="fleet-form-wide">Tipo de registro<select name="category">
+            <option value="general">Trabajo general</option><option value="wash">Lavado</option>
+            <option value="billing">Cuenta de lavados · privada</option><option value="movement">Bajada a piso</option>
+            <option value="internal">Gestión privada</option>
+          </select></label>
           <label>Estado<select name="stage" required></select></label>
           <label>Responsable<input name="responsible" maxlength="90" placeholder="Por asignar" /></label>
           <label>Fecha prevista<input name="dueDate" type="date" /></label>
         </div>
         <label id="fleet-event-date"><span>Fecha del registro</span><input name="eventOn" required type="date" /></label>
+        <label id="fleet-date-unknown" class="fleet-form-wide" hidden><input name="dateUnknown" type="checkbox" />Fecha de realización por confirmar</label>
         <p id="fleet-last-note" hidden></p>
         <label class="fleet-form-wide"><span id="fleet-note-label">Avance o resultado</span><textarea name="note" maxlength="600" rows="2"></textarea></label>
         <div class="fleet-form-wide">
@@ -504,7 +521,8 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="/js/operations-arl.js?v=3"></script>
     <script src="/js/operations-personnel.js?v=3"></script>
-    <script src="/js/operations-fleet.js?v=2"></script>
-    <script src="/js/operaciones.js?v=44"></script>
+    <script src="/js/operations-fleet.js?v=3"></script>
+    <script src="/js/operations-firebase.js?v=1"></script>
+    <script src="/js/operaciones.js?v=45"></script>
   </body>
 </html>

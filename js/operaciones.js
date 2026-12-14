@@ -2,14 +2,7 @@
   "use strict";
 
   const Engine = window.CBDOperationsEngine;
-  const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyDkfuUmyWPdJws2wbkT_zKOLm-hXGpKdOw",
-    authDomain: "finanzas-boat-detailing.firebaseapp.com",
-    projectId: "finanzas-boat-detailing",
-    storageBucket: "finanzas-boat-detailing.firebasestorage.app",
-    messagingSenderId: "340884942708",
-    appId: "1:340884942708:web:13ebbc1d6a189a30d4c621",
-  };
+  const FIREBASE_CONFIG = window.CBDOperationsFirebase;
   const FINANCE_CATEGORIES = {
     ingreso: [
       "Anticipo", "Saldo Final", "Detailing - Pulida y Encerado", "Ceramic Coating",
@@ -2908,7 +2901,7 @@
     refreshIcons();
 
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js?build=operations-v25", { updateViaCache: "none" }).then(updateNotificationButton).catch(() => {}));
+      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js?build=operations-v26", { updateViaCache: "none" }).then(updateNotificationButton).catch(() => {}));
     }
   }
 

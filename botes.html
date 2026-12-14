@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#0b141b" />
+    <title>Botes que administro · Colombia Boat Detailing</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/operations-report.css?v=1" />
+    <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script defer src="/js/operations-firebase.js?v=1"></script>
+    <script defer src="/js/operations-report.js?v=1"></script>
+  </head>
+  <body>
+    <header><div class="frame mast">
+      <img src="/images/cbdlogo-gold.svg" alt="" width="60" height="42" />
+      <span>Colombia Boat Detailing<small>Administración de embarcaciones</small></span>
+      <button type="button" id="print" hidden>Imprimir / Guardar PDF</button>
+    </div></header>
+    <main class="frame">
+      <p id="status" role="status">Cargando las embarcaciones…</p>
+      <form id="login" hidden>
+        <h1>Acceso privado</h1>
+        <p>Usa tu cuenta de Operaciones para consultar las fichas.</p>
+        <label>Correo<input type="email" name="email" autocomplete="username" required /></label>
+        <label>Contraseña<input type="password" name="password" autocomplete="current-password" required /></label>
+        <button type="submit">Ingresar</button>
+        <p role="alert" id="error"></p>
+      </form>
+      <button type="button" id="retry" hidden>Volver a intentar</button>
+      <div id="report"></div>
+    </main>
+  </body>
+</html>

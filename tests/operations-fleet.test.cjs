@@ -136,6 +136,36 @@ async function run() {
   assert.equal(revised.data.task.initialRecord.title, initial.title);
   assert.equal(revised.data.task.initialRecord.detail, initial.detail);
   assert.equal(revised.data.task.completedOn, "");
+  const owners = { id, kind: "owners", owners: "Persona de prueba", revision: updated.revision };
+  assert.equal((await send("PATCH", owners, "other")).code, 409);
+  assert.equal((await send("PATCH", owners)).code, 200);
+  assert.equal((await send("PATCH", owners)).code, 409);
+  const service = (category, eventOn, stage = "done") => send("POST", {
+    kind: "create", id, eventOn,
+    update: { title: category, category, stage, note: "Apunte reservado", detail: "Descripción de " + category },
+  });
+  assert.equal((await service("other", "2025-01-01")).code, 400);
+  await service("wash", "2025-02-01");
+  await service("billing", "2025-02-01");
+  await service("movement", "2025-02-02");
+  await service("internal", "2025-02-03");
+  await service("wash", "2025-02-04", "check");
+  await service("wash", "2025-02-05");
+  const managed = (await send("GET")).data.boats.find((b) => b.id === id);
+  assert.deepEqual(managed.washes, { cutoff: "2025-02-01", dates: ["2025-02-05"] });
+  assert.equal(managed.owners, owners.owners);
+  const display = (uid, slug) => send("GET", null, uid, { display: slug });
+  assert.equal((await display("", "ejemplo")).code, 401);
+  assert.equal((await display("other", "ejemplo")).data.boats.length, 0);
+  const report = (await display("owner", "ejemplo")).data.boats;
+  assert.equal(report.length, 1);
+  assert.deepEqual(report[0].washDates, ["2025-02-01", "2025-02-05"]);
+  assert.doesNotMatch(JSON.stringify(report), /Persona de prueba|billing|internal|Apunte reservado|Encargado|Otra embarcación|revision/);
+  assert.ok((await display("owner", "list")).data.boats.every((b) => !b.tasks && !b.owners));
+  const { classify } = require("../api/_lib/operations-fleet-log");
+  assert.equal(classify({ title: "Lavado en marina · 5 de mayo de 2026" }), "wash");
+  assert.equal(classify({ title: "Cuenta de lavados 004" }), "billing");
+  assert.equal(classify({ title: "Lavado y revisión" }), "general");
   assert.ok(!JSON.stringify([...db.documents]).includes(create.update.note));
   assert.ok(!JSON.stringify([...db.documents]).includes(jpeg));
 }

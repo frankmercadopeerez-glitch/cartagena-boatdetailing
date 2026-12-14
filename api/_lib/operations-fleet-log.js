@@ -5,6 +5,40 @@ const { createHash, randomUUID } = require("node:crypto");
 const pageSize = 12;
 const photoLimit = 500000;
 const thumbnailLimit = 24000;
+const categories = new Set(["general", "wash", "billing", "movement", "internal"]);
+
+// Compatibility for records entered before the category selector was added.
+function classify(task) {
+  if (categories.has(task.category)) return task.category;
+  if (/^Cuenta de lavados\b/i.test(task.title)) return "billing";
+  if (/^Lavado en .+ · \d{1,2} de /i.test(task.title)) return "wash";
+  return "general";
+}
+
+function washSummary(tasks) {
+  const completed = tasks.filter((task) => task.stage === "done" && task.completedOn);
+  const lastBill = completed.filter((task) => classify(task) === "billing")
+    .sort((a, b) => b.completedOn.localeCompare(a.completedOn))[0];
+  const cutoff = lastBill?.completedOn || "";
+  const dates = completed.filter((task) => classify(task) === "wash" && task.completedOn > cutoff)
+    .map((task) => task.completedOn).sort();
+  return { cutoff, dates };
+}
+
+function present(boat, slug) {
+  // Explicit allowlist for the single-vessel report. Never include the ledger,
+  // owners, attachments, internal notes, contact details or sale negotiations.
+  const tasks = boat.tasks.filter((task) => !["billing", "internal"].includes(classify(task)))
+    .map(({ title, stage, detail, dueDate, completedOn, recordedOn, lastEventOn, category }) => ({
+      title, stage, detail, dueDate, completedOn, recordedOn, lastEventOn, category,
+    }));
+  return {
+    name: boat.name, slug, model: boat.model, forSale: Boolean(boat.sale),
+    cover: boat.photos[0], caption: boat.caption, illustration: Boolean(boat.illustration),
+    tasks, washDates: tasks.filter((task) => task.category === "wash" && task.stage === "done" && task.completedOn)
+      .map((task) => task.completedOn).sort(),
+  };
+}
 
 function isJpeg(value, limit) {
   if (typeof value !== "string" || value.length > limit
@@ -76,7 +110,9 @@ function fleetLog(registry, id) {
           detail: (update.detail ?? previous?.detail ?? "").trim(),
           stage, dueDate, responsible: responsible.trim(), note: note.trim() || previous?.note || "",
           updatedAt: createdAt, lastEventOn: eventOn,
-          completedOn: stage === "done" ? eventOn : "",
+          category: update.category || (previous ? classify(previous) : "general"),
+          completedOn: stage === "done" && !update.dateUnknown ? eventOn : "",
+          dateUnknown: stage === "done" && update.dateUnknown === true,
         };
         if (originalIndex >= 0) {
           // Preserve the dated source entry even if the task gets renamed later.
@@ -106,7 +142,7 @@ function fleetLog(registry, id) {
       if (kind !== "photos") {
         Object.assign(entry, {
           detail: task.detail, stage: task.stage, responsible: task.responsible, dueDate: task.dueDate,
-          previous: previous || null,
+          previous: previous || null, category: task.category, dateUnknown: task.dateUnknown,
         });
       }
       const result = { revision: boat.revision, task: kind === "photos" ? null : task };
@@ -138,4 +174,4 @@ function fleetLog(registry, id) {
   };
 }
 
-module.exports = { fleetLog, validatePhotos };
+module.exports = { fleetLog, validatePhotos, categories, classify, washSummary, present };
