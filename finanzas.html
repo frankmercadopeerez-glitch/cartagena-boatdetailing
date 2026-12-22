@@ -1441,6 +1441,30 @@
       #main-app #cuenta-frank-gastos {
         display: none !important;
       }
+
+      .project-create-dialog {
+        width: min(26rem, calc(100% - 2rem));
+        margin: auto;
+        padding: 1.25rem;
+        border: 1px solid var(--glass-b);
+        border-radius: 0.75rem;
+        background: #080d16;
+        color: var(--text);
+      }
+
+      .project-create-dialog::backdrop {
+        background: rgba(0, 0, 0, 0.78);
+      }
+
+      .project-create-dialog input {
+        border: 1px solid var(--glass-b);
+        background: var(--glass);
+        color: var(--text);
+      }
+
+      .project-create-dialog button:disabled {
+        opacity: 0.55;
+      }
     </style>
   </head>
   <body class="antialiased min-h-screen">
@@ -2294,7 +2318,7 @@
 
           <!-- PROYECTOS -->
           <div class="mt-4" id="proyectos-section">
-            <div class="flex items-center justify-between mb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <h2
                 class="text-sm font-semibold flex items-center gap-2"
                 style="color: var(--text)"
@@ -2306,18 +2330,26 @@
                 ></i>
                 <span>Proyectos</span>
               </h2>
-              <button
-                onclick="exportarResumenCompleto()"
-                class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl transition"
-                style="
-                  background: rgba(184, 144, 77, 0.15);
-                  border: 1px solid rgba(184, 144, 77, 0.4);
-                  color: #d4a85e;
-                "
-              >
-                <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>
-                Exportar mes
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="exportarResumenCompleto()"
+                  class="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl"
+                  style="border:1px solid var(--glass-b);color:var(--text2)"
+                >
+                  <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>
+                  Exportar mes
+                </button>
+                <button
+                  type="button"
+                  id="project-create-open"
+                  class="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl"
+                  style="background:#d4a85e;color:#130d03"
+                >
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  Nuevo proyecto
+                </button>
+              </div>
             </div>
             <div
               class="rounded-xl p-3 mb-4"
@@ -3313,6 +3345,21 @@
         </div>
       </div>
     </div>
+    <dialog id="project-create-dialog" class="project-create-dialog" aria-labelledby="project-create-title">
+      <form id="project-create-form" class="space-y-4">
+        <h2 id="project-create-title" class="text-base font-bold">Nuevo proyecto</h2>
+        <div>
+          <label for="project-create-name" class="block mb-2 text-sm font-semibold">Nombre del proyecto</label>
+          <input id="project-create-name" class="block w-full rounded-xl p-3" maxlength="100" required autofocus />
+        </div>
+        <p id="project-create-error" class="text-sm" role="alert" style="color:var(--red)" hidden></p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="project-create-cancel" type="button" class="py-3 rounded-xl text-sm font-bold" style="border:1px solid var(--glass-b);color:var(--text2)">Cancelar</button>
+          <button id="project-create-submit" type="submit" class="py-3 rounded-xl text-sm font-bold" style="background:#d4a85e;color:#130d03">Crear proyecto</button>
+        </div>
+      </form>
+    </dialog>
+
     <div
       id="cierre-proyecto-overlay"
       class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center"
@@ -3640,6 +3687,12 @@
         return Object.entries(proyectosEstado).filter(([storedName]) =>
           sameCanonicalProject(storedName, name),
         );
+      }
+
+      function registeredFinanceProjects() {
+        return Object.entries(proyectosEstado)
+          .filter(([name, closed]) => closed === false && esNombreProyectoReal(name))
+          .map(([name]) => canonicalProjectName(name));
       }
 
       function isProjectClosed(name, state) {
@@ -4285,6 +4338,7 @@
         db = firebase.firestore();
         auth.onAuthStateChanged((user) => {
           const session = ++financeSession;
+          projectCreateDialog.close();
           financeSubscriptions.forEach(unsubscribe => unsubscribe());
           financeSubscriptions = [];
           clearTimeout(financeLoadingTimer);
@@ -4470,28 +4524,94 @@
           (nombre === "Frank" ? " active-indigo" : " inactive");
       }
 
-      // ── Proyectos dropdown ────────────────────────────────
+      // ── Alta y selección de proyectos ─────────────────────
+      const projectCreateDialog = document.getElementById("project-create-dialog");
+      const projectCreateForm = document.getElementById("project-create-form");
+      const projectCreateName = document.getElementById("project-create-name");
+      const projectCreateError = document.getElementById("project-create-error");
+      const projectCreateSubmit = document.getElementById("project-create-submit");
+      const projectCreateCancel = document.getElementById("project-create-cancel");
+
+      document.getElementById("project-create-open").addEventListener("click", () => {
+        projectCreateForm.reset();
+        projectCreateError.hidden = true;
+        projectCreateDialog.showModal();
+      });
+      projectCreateCancel.addEventListener("click", () => projectCreateDialog.close());
+      projectCreateDialog.addEventListener("cancel", (event) => {
+        if (projectCreateSubmit.disabled) event.preventDefault();
+      });
+      projectCreateForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const name = canonicalProjectName(projectCreateName.value);
+        const id = FINANCE_ENGINE.projectId(name);
+        const reportError = (message) => {
+          projectCreateError.textContent = message;
+          projectCreateError.hidden = false;
+        };
+        projectCreateError.hidden = true;
+        if (!esNombreProyectoReal(name) || !id || /^__.*__$/.test(name)) {
+          reportError("Escribe un nombre de proyecto válido.");
+          return;
+        }
+        if (!db || !auth?.currentUser || !financeTransactionsLoaded || !proyectosEstadoLoaded) {
+          reportError("Espera a que se carguen las cuentas y vuelve a intentarlo.");
+          return;
+        }
+        const sameId = (existing) => FINANCE_ENGINE.projectId(existing) === id;
+        const alreadyExists = "Ya existe un proyecto con ese nombre.";
+        if (transactions.some((item) => sameId(item.proyecto)) ||
+            Object.values(getFinanceState().projects).some((project) => sameId(project.name))) {
+          reportError(alreadyExists);
+          return;
+        }
+
+        const session = financeSession;
+        projectCreateSubmit.disabled = true;
+        projectCreateCancel.disabled = true;
+        projectCreateSubmit.textContent = "Creando…";
+        try {
+          const ref = db.collection("config").doc("proyectos_estado");
+          const created = await db.runTransaction(async (transaction) => {
+            const snapshot = await transaction.get(ref);
+            if (Object.keys(snapshot.data() || {}).some(sameId)) return false;
+            transaction.set(ref, { [name]: false }, { merge: true });
+            return true;
+          });
+          if (session !== financeSession) return;
+          if (!created) {
+            reportError(alreadyExists);
+            return;
+          }
+          proyectosEstado = { ...proyectosEstado, [name]: false };
+          renderProyectos();
+          projectCreateDialog.close();
+          lucide.createIcons();
+          showToast("Proyecto creado: " + name);
+        } catch (error) {
+          if (session === financeSession) reportError("No pudimos crear el proyecto. Vuelve a intentarlo.");
+          console.error("Alta de proyecto:", error);
+        } finally {
+          projectCreateSubmit.disabled = false;
+          projectCreateCancel.disabled = false;
+          projectCreateSubmit.textContent = "Crear proyecto";
+        }
+      });
+
       function getRecentProjects(query) {
-        const all = [
-          ...new Set(
-            transactions
-              .filter((t) => esNombreProyectoReal(t.proyecto))
-              .map((t) => t.proyecto),
-          ),
-        ];
-        const byDate = {};
+        const byDate = new Map();
         transactions.forEach((t) => {
           if (!esNombreProyectoReal(t.proyecto)) return;
-          if (!byDate[t.proyecto] || t.fecha > byDate[t.proyecto])
-            byDate[t.proyecto] = t.fecha;
+          const name = canonicalProjectName(t.proyecto);
+          const date = t.fecha || "";
+          if (!byDate.has(name) || date > byDate.get(name)) byDate.set(name, date);
         });
-        const sorted = all
-          .sort((a, b) => (byDate[b] || "").localeCompare(byDate[a] || ""))
+        const registered = registeredFinanceProjects();
+        const search = normalizeProjectName(query);
+        return [...new Set([...registered, ...byDate.keys()])]
+          .filter((name) => normalizeProjectName(name).includes(search))
+          .sort((a, b) => (byDate.get(b) ?? "9999").localeCompare(byDate.get(a) ?? "9999"))
           .slice(0, 8);
-        if (!query) return sorted;
-        return sorted.filter((p) =>
-          p.toLowerCase().includes(query.toLowerCase()),
-        );
       }
       function mostrarProyectos() {
         renderDropdown(getRecentProjects(""));
@@ -6147,7 +6267,10 @@
         const filterProy = document.getElementById("filter-proyecto").value;
         const filterTipo = document.getElementById("filter-tipo").value;
         const projects = [
-          ...new Set(pool.filter((t) => t.proyecto).map((t) => t.proyecto)),
+          ...new Set([
+            ...pool.filter((t) => t.proyecto).map((t) => t.proyecto),
+            ...registeredFinanceProjects(),
+          ]),
         ].sort();
         const filterEl = document.getElementById("filter-proyecto");
         const cur = filterEl.value;
@@ -6811,7 +6934,7 @@
             ? "Cerrado"
             : "Revisar cierre";
         const profitLabel = p.cerrado ? "Profit" : "Balance";
-        const statusText = esHistorial ? "Historial" : p.cerrado ? "Cerrado" : "Activo";
+        const statusText = p.empty ? "Sin movimientos" : esHistorial ? "Historial" : p.cerrado ? "Cerrado" : "Activo";
         const statusColor = p.cerrado ? "var(--accent)" : "var(--blue)";
         const statusBg = p.cerrado
           ? "rgba(184,144,77,0.15)"
@@ -6826,9 +6949,9 @@
       <span style="font-size:0.62rem;font-weight:700;padding:2px 7px;border-radius:999px;background:${statusBg};color:${statusColor};flex-shrink:0">${statusText}</span>
     </div>
   </div>
-  <button type="button" style="display:flex;align-items:center;gap:5px;flex-shrink:0;padding:6px 8px;border-radius:6px;border:1px solid ${p.cerrado ? "rgba(184,144,77,.35)" : "rgba(56,189,248,.4)"};color:${p.cerrado ? "var(--accent-bright)" : "var(--blue)"};font-size:.67rem;font-weight:700" class="proj-toggle-label" aria-label="${toggleLabel}: ${escapeHtml(p.nombre)}">
+  ${p.empty ? "" : `<button type="button" style="display:flex;align-items:center;gap:5px;flex-shrink:0;padding:6px 8px;border-radius:6px;border:1px solid ${p.cerrado ? "rgba(184,144,77,.35)" : "rgba(56,189,248,.4)"};color:${p.cerrado ? "var(--accent-bright)" : "var(--blue)"};font-size:.67rem;font-weight:700" class="proj-toggle-label" aria-label="${toggleLabel}: ${escapeHtml(p.nombre)}">
     <i data-lucide="${p.cerrado ? "lock-keyhole" : "clipboard-check"}" style="width:13px;height:13px"></i><span>${toggleLabel}</span>
-  </button>
+  </button>`}
 </div>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
   <div>
@@ -6961,7 +7084,7 @@
 
       function renderProyectos() {
         const engineState = getFinanceState();
-        const engineProjectsByKey = {};
+        const engineProjectsByKey = Object.create(null);
         Object.values(engineState.projects).forEach((project) => {
           const key = normalizeProjectName(project.name);
           const current = engineProjectsByKey[key];
@@ -6969,7 +7092,7 @@
             engineProjectsByKey[key] = project;
           }
         });
-        const projMap = {};
+        const projMap = Object.create(null);
         const addProjectFlow = (name, income, expenses) => {
           name = canonicalProjectName(name);
           const key = normalizeProjectName(name);
@@ -7000,6 +7123,13 @@
           };
         });
 
+        registeredFinanceProjects().forEach((name) => {
+          const key = normalizeProjectName(name);
+          if (!projMap[key] && !isProjectClosed(name, engineState)) {
+            projMap[key] = { name, ingresos: 0, gastos: 0, empty: true };
+          }
+        });
+
         let capitalTrabajo = 0;
         let profitReal = 0;
         const activos = [],
@@ -7016,6 +7146,7 @@
             net: engineProject && engineProject.closed ? engineProject.profit : net,
             cerrado: esCerrado,
             legacy: !engineProject,
+            empty: v.empty,
           };
           if (esCerrado) {
             if (engineProject) profitReal += engineProject.profit;
@@ -7047,7 +7178,7 @@
 
         if (activos.length === 0 && cerrados.length === 0) {
           list.innerHTML =
-            '<p class="text-center py-6 text-sm" style="color:var(--text2)">No hay proyectos con movimientos registrados.<br><span style="font-size:0.75rem;color:var(--text3)">Agrega registros con un proyecto asignado.</span></p>';
+            '<p class="text-center py-6 text-sm" style="color:var(--text2)">Todavía no hay proyectos registrados.</p>';
           return;
         }
 
@@ -7191,7 +7322,8 @@
           }
 
           const cat = document.getElementById("tx-categoria").value;
-          const proyecto = document.getElementById("tx-proyecto").value.trim();
+          const projectInput = document.getElementById("tx-proyecto").value.trim();
+          const proyecto = registeredFinanceProjects().find((name) => sameCanonicalProject(name, projectInput)) || projectInput;
 
           const responsable = document.getElementById("tx-receptor").value;
           const motorType =
