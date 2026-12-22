@@ -30,7 +30,7 @@ function getSharedLayoutRoutes(e) {
       services: prefix + "services-en.html",
       about: prefix + "about-en.html",
       cases: prefix + "case-studies.html",
-      blog: prefix + "blog.html",
+      blog: prefix + "blog-en.html",
       contact: prefix + "contact-en.html",
       quote: prefix + "contact-en.html",
     };
@@ -271,23 +271,23 @@ function buildGlobalNavbarEnglish(e) {
           <a href="${e}paint-polishing-en.html" class="nav-dropdown-link">Yacht and Boat Polishing</a>
           <a href="${e}synthetic-decking-en.html" class="nav-dropdown-link">EVA Synthetic Decking</a>
           <a href="${e}gelcoat-en.html" class="nav-dropdown-link">Gelcoat Repair</a>
-          <a href="${e}fibra.html" class="nav-dropdown-link">Fiberglass Repair</a>
+          <a href="${e}fiberglass-repair-en.html" class="nav-dropdown-link">Fiberglass Repair</a>
           <a href="${e}interior-detailing-en.html" class="nav-dropdown-link">Upholstery Cleaning</a>
           <button type="button" class="submenu-item nav-dropdown-link relative w-full text-left" style="grid-column:1/-1">
             Marine Painting <svg class="w-3 h-3 ml-1 inline flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
             <div class="submenu-flyout">
-              <a href="${e}engine-painting.html" class="block px-4 py-3 text-white hover:bg-white/10 hover:text-gold-400 transition text-sm">Engine Painting</a>
-              <a href="${e}boat-painting.html" class="block px-4 py-3 text-white hover:bg-white/10 hover:text-gold-400 transition text-sm border-t">Complete Marine Painting</a>
-              <a href="${e}bottom-paint.html" class="block px-4 py-3 text-white hover:bg-white/10 hover:text-gold-400 transition text-sm border-t">Bottom Painting</a>
+              <a href="${e}engine-painting-en.html" class="block px-4 py-3 text-white hover:bg-white/10 hover:text-gold-400 transition text-sm">Engine Painting</a>
+              <a href="${e}boat-painting-en.html" class="block px-4 py-3 text-white hover:bg-white/10 hover:text-gold-400 transition text-sm border-t">Complete Marine Painting</a>
+              <a href="${e}bottom-paint-en.html" class="block px-4 py-3 text-white hover:bg-white/10 hover:text-gold-400 transition text-sm border-t">Bottom Painting</a>
             </div>
           </button>
           <a href="${e}electrical-systems-en.html" class="nav-dropdown-link">Marine Electrical and A/C</a>
           <a href="${e}marine-mechanics-en.html" class="nav-dropdown-link">Marine Mechanics</a>
-          <a href="${e}cubierta-teka.html" class="nav-dropdown-link">Teak Decking</a>
-          <a href="${e}calcomanias.html" class="nav-dropdown-link">Vessel Lettering and Graphics</a>
-          <a href="${e}polarizado.html" class="nav-dropdown-link">Marine Window Tinting</a>
+          <a href="${e}teak-decking-en.html" class="nav-dropdown-link">Teak Decking</a>
+          <a href="${e}decals-graphics-en.html" class="nav-dropdown-link">Vessel Lettering and Graphics</a>
+          <a href="${e}window-tinting-en.html" class="nav-dropdown-link">Marine Window Tinting</a>
           <a href="${e}anti-corrosion-en.html" class="nav-dropdown-link">Anti-Corrosion Treatment</a>
-          <a href="${e}technical-wash.html" class="nav-dropdown-link">Technical Wash</a>
+          <a href="${e}technical-wash-en.html" class="nav-dropdown-link">Technical Wash</a>
           <a href="${e}hull-cleaning-en.html" class="nav-dropdown-link">Hull Cleaning</a>
           <a href="${e}ceramic-coating-en.html" class="nav-dropdown-link">Ceramic Coating</a>
           <a href="${e}ppf-en.html" class="nav-dropdown-link">PPF</a>
@@ -398,7 +398,7 @@ function buildGlobalFooterEnglish(e) {
           <li><a href="${e}synthetic-decking-en.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> EVA Synthetic Decking</a></li>
           <li><a href="${e}gelcoat-en.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Gelcoat Repair</a></li>
           <li><a href="${e}fibra.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Fiberglass Repair</a></li>
-          <li><a href="${e}boat-painting.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Marine Painting</a></li>
+          <li><a href="${e}boat-painting-en.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Marine Painting</a></li>
           <li><a href="${e}interior-detailing-en.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Upholstery Cleaning</a></li>
           <li><a href="${e}electrical-systems-en.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Marine Electrical and A/C</a></li>
           <li><a href="${e}marine-mechanics-en.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Marine Mechanics</a></li>
@@ -767,7 +767,7 @@ function simplifyServicesNavigation() {
         ["paint-polishing-en.html", "Polishing & Gelcoat"],
         ["interior-detailing-en.html", "Upholstery & Interiors"],
         ["synthetic-decking-en.html", "EVA Decking"],
-        ["boat-painting.html", "Marine Painting"],
+        ["boat-painting-en.html", "Marine Painting"],
         ["hull-cleaning-en.html", "Hull Cleaning"],
         ["electrical-systems-en.html", "Electrical, A/C & Mechanics"],
       ]

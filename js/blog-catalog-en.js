@@ -1,0 +1,122 @@
+window.BLOG_POSTS = [
+  {
+    "slug": "como-limpiar-defensas-bote",
+    "url": "/blog/clean-boat-fenders/",
+    "title": "How to Clean Boat Fenders Without Scratching the Hull",
+    "excerpt": "How to remove salt and sand from the boat fenders, wash a cover and recognize when to stop rubbing a mark on the hull. Pictures of a washing in Cartagena.",
+    "dateISO": "2026-12-06",
+    "dateLabel": "Dec 06, 2026",
+    "readTime": "3 min read",
+    "category": "Technical washing",
+    "featured": true,
+    "image": "images/casos-reales/lavado-profundo/3999.webp"
+  },
+  {
+    "slug": "medir-plataforma-popa-piso-eva",
+    "url": "/blog/measure-swim-platform-eva-decking/",
+    "title": "How to Measure a Swim Platform for EVA Decking",
+    "excerpt": "What sizes, photos and details of hatches to send for a foam deck listing in Cartagena. Includes an example sketch and real photos of the HAYA yacht.",
+    "dateISO": "2026-11-22",
+    "dateLabel": "Nov 22, 2026",
+    "readTime": "4 min read",
+    "category": "EVA floors",
+    "featured": true,
+    "image": "images/casos-reales/haya-foam-deck/despues-01-560.webp"
+  },
+  {
+    "slug": "lavar-yate-despues-agua-salada-cartagena",
+    "url": "/blog/wash-yacht-after-saltwater/",
+    "title": "How to Wash a Yacht After a Trip in Salt Water",
+    "excerpt": "Order of washing, frequent errors and checklist to remove salt gelcoat, metals, crystals and cover after sailing in Cartagena.",
+    "dateISO": "2026-10-09",
+    "dateLabel": "Oct 09, 2026",
+    "readTime": "8 min read",
+    "category": "Technical washing",
+    "featured": true,
+    "image": "images/casos-reales/le-meridiem-pulido/proa-960.webp"
+  },
+  {
+    "slug": "inspeccion-precompra-yate-cartagena",
+    "url": "/blog/pre-purchase-yacht-inspection/",
+    "title": "Pre-purchase inspection of yachts in Cartagena: Checklist 2026",
+    "excerpt": "What to check before buying a used yacht in Cartagena: hull, gelcoat, cover, humidity, bilge, corrosion and documents.",
+    "dateISO": "2026-07-17",
+    "dateLabel": "Jul 17, 2026",
+    "readTime": "9 min read",
+    "category": "Purchase of Yachts",
+    "featured": true,
+    "image": "images/blog/detailing-naval-cartagena.webp"
+  },
+  {
+    "slug": "mantenimiento-aire-acondicionado-yate-cartagena",
+    "url": "/blog/yacht-air-conditioning-maintenance/",
+    "title": "Maintenance of Air Conditioning of a Yacht in Cartagena",
+    "excerpt": "How to prevent odors, condensation and loss of performance in the marine air conditioning of a boat.",
+    "dateISO": "2026-07-17",
+    "dateLabel": "Jul 17, 2026",
+    "readTime": "7 min read",
+    "category": "Comfort to Board",
+    "featured": true,
+    "image": "images/header.webp"
+  },
+  {
+    "slug": "preguntas-frecuentes-pulido-gelcoat-cartagena",
+    "url": "/blog/gelcoat-polishing-faq/",
+    "title": "Frequently Asked Questions about Gelcoat Polishing and Restoration",
+    "excerpt": "We resolve our customers' frequent doubts about polishing and restoring yacht gelcoat in Cartagena: rusty gelcoat, difference with waxing, how much polishing, if thinning the layer, price and when it is advisable to repaint.",
+    "dateISO": "2026-06-22",
+    "dateLabel": "Jun 22, 2026",
+    "readTime": "7 min read",
+    "category": "Painting",
+    "featured": false,
+    "image": "images/polichado.webp"
+  },
+  {
+    "slug": "guia-mantenimiento-yates-cartagena-2027",
+    "url": "/blog/yacht-maintenance-guide/",
+    "title": "Complete Yachts Maintenance Guide in Cartagena 2027",
+    "excerpt": "Complete yacht maintenance guide in Cartagena 2027: hull cleaning, gelcoat polishing, ceramic cooking, PPF, paint and more. The ultimate resource.",
+    "dateISO": "2026-05-27",
+    "dateLabel": "May 27, 2026",
+    "readTime": "6 min read",
+    "category": "Maintenance",
+    "featured": true,
+    "image": "images/blog/guia-mantenimiento-yates-cartagena-2027.webp"
+  },
+  {
+    "slug": "costo-mantenimiento-anual-yate-cartagena",
+    "url": "/blog/annual-yacht-maintenance-cost/",
+    "title": "How much does the annual maintenance of a yacht in Cartagena cost?",
+    "excerpt": "Calculate the annual cost of cleaning hull from value per visit and frequency. What to add for polished budget, antifouling, anodes and marina.",
+    "dateISO": "2026-05-28",
+    "dateLabel": "May 28, 2026",
+    "readTime": "6 min read",
+    "category": "Maintenance",
+    "featured": true,
+    "image": "images/blog/costo-mantenimiento-anual-yate-cartagena.webp"
+  },
+  {
+    "slug": "seguridad-electrica-barco",
+    "url": "/blog/yacht-electrical-safety/",
+    "title": "Boat Electrical Safety: Risks and Inspection Checklist",
+    "excerpt": "It recognizes signs of corrosion, overheating and electrical failures. It includes a visual review and criteria for requesting an inspection in Cartagena.",
+    "dateISO": "2026-05-27",
+    "dateLabel": "May 27, 2026",
+    "readTime": "6 min read",
+    "category": "Electricity",
+    "featured": false,
+    "image": "images/blog/instalacion-electrica-nautica-cartagena.webp"
+  },
+  {
+    "slug": "reparacion-fibra-vidrio-casco",
+    "url": "/blog/fiberglass-hull-repair/",
+    "title": "Fiberglass Repair in Hulls: Hits, Cracks and Delamination",
+    "excerpt": "Complete guide on fiberglass repair in boat and yacht hulls in Cartagena: blows, cracks, delamination and osmosis. When to repair and how much it costs in Colombia.",
+    "dateISO": "2026-05-26",
+    "dateLabel": "May 26, 2026",
+    "readTime": "6 min read",
+    "category": "Repair",
+    "featured": false,
+    "image": "images/blog/reparacion-fibra-vidrio-casco.webp"
+  }
+];

@@ -24,7 +24,7 @@
             ["paint-polishing-en.html", "Polishing & Gelcoat"],
             ["interior-detailing-en.html", "Upholstery & Interiors"],
             ["synthetic-decking-en.html", "EVA Decking"],
-            ["boat-painting.html", "Marine Painting"],
+            ["boat-painting-en.html", "Marine Painting"],
             ["hull-cleaning-en.html", "Hull Cleaning"],
             ["electrical-systems-en.html", "Electrical, A/C & Mechanics"],
           ]
