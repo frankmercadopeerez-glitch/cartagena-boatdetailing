@@ -1,0 +1,23 @@
+h1 span{color:var(--gold)}
+h1{font-size:clamp(2.8rem,4.7vw,4.75rem)}
+.ports{display:grid;grid-template-columns:4fr 5fr;gap:10%}
+.ports p:not(.tag){color:#405467;margin:1rem 0;max-width:48ch}
+.places h3{font-size:1.3rem}
+.places a{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--edge);padding:12px 0;font-weight:700;color:var(--teal);text-decoration:none}
+.places a:after{content:'↓';font-size:1.2rem}
+.places a:hover{text-decoration:underline}
+.places h3:not(:first-child){margin-top:1.6rem}
+#consulta a{color:var(--gold);overflow-wrap:anywhere}
+#consulta .split>div,.ask,.ask label,.double>*{min-width:0}
+.ask .double{display:grid;gap:13px;grid-template-columns:1fr 1.25fr}
+#aviso{font-size:.9rem;color:var(--gold)}
+@media(max-width:780px){
+  h1{font-size:clamp(2.4rem,9.5vw,3.45rem)}
+  .ports{grid-template-columns:1fr;gap:12px}
+  .intro .photo img{object-position:50% 58%}
+  .photo figcaption{font-size:.71rem;max-width:calc(100% - 24px)}
+  .actions{display:flex;align-items:center;flex-wrap:wrap}
+}
+@media(max-width:535px){.actions{display:grid}.actions a:not(.cta){text-align:center}}
+@media(max-width:410px){.ask .double{grid-template-columns:1fr}}
+@media(max-width:360px){.brand img{display:none}.brand{font-size:.68rem}nav a:last-child{font-size:.68rem}.photo figcaption{font-size:.66rem}}
