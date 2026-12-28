@@ -66,7 +66,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="/js/finance-engine.js?v=personal-auto-repayment-v52"></script>
+    <script src="/js/finance-engine.js?v=manual-repayment-v53"></script>
     <style>
       :root {
         --sat: env(safe-area-inset-top, 0px);
@@ -925,6 +925,7 @@
         gap: 12px;
       }
       .personal-capital-partner {
+        container-type: inline-size;
         border: 1px solid var(--glass-b);
         border-radius: 14px;
         background: rgba(4, 10, 20, 0.42);
@@ -957,6 +958,24 @@
         margin-top: 3px;
         font-size: 0.82rem;
         color: var(--text);
+      }
+      @container (max-width: 440px) {
+        .personal-capital-totals {
+          grid-template-columns: 1fr;
+          gap: 4px;
+        }
+        .personal-capital-total {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 4px;
+          padding: 6px 8px;
+        }
+        .personal-capital-total strong {
+          margin: 0 0 0 auto;
+          white-space: nowrap;
+        }
       }
       .personal-capital-list { padding: 3px 14px 8px; }
       .personal-capital-row {
@@ -2811,7 +2830,7 @@
                   <option value="personal">Capital personal (reembolsable)</option>
                   <option value="company">Dinero de la empresa</option>
                 </select>
-                <p class="text-xs mt-1" style="color:var(--text2)">El pago de bolsillo queda a favor de quien paga y se incluye automáticamente al dividir cuentas. Si usaste fondos del negocio, selecciona dinero de la empresa.</p>
+                <p class="text-xs mt-1" style="color:var(--text2)">Un gasto de bolsillo queda pendiente a favor del socio. Solo una devolución de capital personal reduce esa deuda.</p>
               </div>
               <div id="campo-devolucion-personal" class="hidden">
                 <label for="tx-beneficiary" class="block text-xs font-semibold mb-1.5">Socio que recupera su capital personal</label>
@@ -2920,13 +2939,11 @@
                 "
               >
                 <i
-                  data-lucide="split"
+                  data-lucide="wallet"
                   class="w-3.5 h-3.5 inline mr-1"
                   style="color: var(--red)"
                 ></i>
-                Se divide automáticamente a partes iguales entre
-                <strong style="color: var(--text)">Frank</strong> y
-                <strong style="color: var(--text)">Cristian</strong>
+                El retiro sale de la cuenta del socio seleccionado y no paga aportes personales.
               </div>
               <div id="campo-receptor">
                 <label
@@ -3982,10 +3999,12 @@
       }
 
       function getPartnerBalances(state) {
-        const workingCapital = getWorkingCapital(state);
+        const { frank, cristian } = getWorkingCapital(state);
+        // La apertura repartió un peso en dos mitades. Mostrarlo una sola vez.
+        const roundedCristian = Math.round(cristian);
         return {
-          frank: workingCapital.frank,
-          cristian: workingCapital.cristian,
+          frank: Math.round(frank + cristian) - roundedCristian,
+          cristian: roundedCristian,
         };
       }
 
@@ -5006,16 +5025,18 @@
         const mMargen =
           mIng > 0 ? ((mProfit / mIng) * 100).toFixed(1) + "%" : "0%";
 
-        // Cuentas personales
+        // Flujo de caja por socio: los gastos de bolsillo no salen de CBD.
         let frank = 0,
           cristian = 0;
         mes.forEach((t) => {
+          if (t.tipo === "gasto" && t.fundingSource === "personal") return;
           const r = (t.receptor || "").trim().toLowerCase();
           const d = (t.tipo === "ingreso" ? 1 : -1) * (t.monto || 0);
           if (r === "frank") frank += d;
           else if (r === "cristian") cristian += d;
         });
         const reportState = getFinanceState();
+        const balances = getPartnerBalances(reportState);
         const transfer = reportState.settlement;
         const settlementText = transfer
           ? FINANCE_ENGINE.PARTNER_NAMES[transfer.from] + " transfiere " + fmt(transfer.amount) + " a " + FINANCE_ENGINE.PARTNER_NAMES[transfer.to]
@@ -5046,10 +5067,14 @@
         rows.push(["PUBLICIDAD DEL MES"]);
         rows.push(["Gasto en Publicidad", pubMes]);
         rows.push([]);
-        rows.push(["CUENTAS PERSONALES (este mes)"]);
+        rows.push(["MOVIMIENTO NETO DE CAJA (este mes)"]);
         rows.push(["Cristian", cristian]);
         rows.push(["Frank", frank]);
-        rows.push(["Liquidacion acumulada", settlementText]);
+        rows.push(["DINERO DISPONIBLE EN CUENTA (acumulado)"]);
+        rows.push(["Cristian", balances.cristian]);
+        rows.push(["Frank", balances.frank]);
+        rows.push(["Total", reportState.cash]);
+        rows.push(["Equilibrio de caja sugerido", settlementText]);
         rows.push(["Capital personal pendiente Frank", reportState.personalDue.frank]);
         rows.push(["Capital personal pendiente Cristian", reportState.personalDue.cristian]);
         rows.push([]);
@@ -7996,16 +8021,16 @@
 
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
-          const swReloadKey = "cbd-finanzas-sw-force-refresh-v11";
+          const swReloadKey = "cbd-finanzas-sw-force-refresh-v12";
           navigator.serviceWorker.addEventListener("controllerchange", () => {
             if (sessionStorage.getItem(swReloadKey)) return;
             sessionStorage.setItem(swReloadKey, "1");
             const refreshedUrl = new URL(window.location.href);
-            refreshedUrl.searchParams.set("_cbd_build", "52");
+            refreshedUrl.searchParams.set("_cbd_build", "53");
             window.location.replace(refreshedUrl.href);
           });
           navigator.serviceWorker
-            .register("/sw.js?build=personal-auto-repayment-v52", { updateViaCache: "none" })
+            .register("/sw.js?build=manual-repayment-v53", { updateViaCache: "none" })
             .then((registration) => registration.update())
             .catch(() => {});
         });

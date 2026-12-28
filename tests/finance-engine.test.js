@@ -710,8 +710,7 @@ function assertValid(state) {
   assert.deepEqual(bothFunded.settlement, { from: "cristian", to: "frank", amount: 550000 });
 }
 
-// Desde el 20 de septiembre, el capital personal sale del saldo empresarial
-// en cuanto la cuenta del mismo socio tiene fondos para devolverlo.
+// Los cruces ya conciliados en septiembre y octubre siguen intactos.
 {
   const openingWithFunds = {
     asOf: "2026-09-19",
@@ -789,6 +788,81 @@ function assertValid(state) {
   assert.equal(transferred.cash, 800000);
   assert.deepEqual(transferred.balanceByPartner, { frank: 400000, cristian: 400000 });
   assert.equal(transferred.settlement, null);
+}
+
+// Desde noviembre los anticipos personales no consumen la caja de la empresa.
+{
+  const opening = {
+    asOf: "2026-10-31", cash: 2000000,
+    capital: { frank: -100000, cristian: 2100000 },
+  };
+  const personal = (fecha, project, responsible, monto) =>
+    event("expense", { fecha, project, responsible, monto, fundingSource: "personal" });
+  const base = [
+    personal("2026-11-01", "A", "Frank", 200000),
+    event("income", { fecha: "2026-11-02", project: "B", receptor: "Frank", monto: 900000 }),
+    event("expense", { fecha: "2026-11-03", project: "B", responsible: "Cristian", monto: 100000 }),
+    personal("2026-11-04", "C", "Cristian", 4000000),
+    personal("2026-12-01", "C", "Frank", 1000000),
+  ];
+  const before = calculate(base, opening);
+  assertValid(before);
+  assert.equal(before.cash, 2800000);
+  assert.equal(before.projects.C.expenses, 5000000);
+  const today = { fecha: "2026-12-02", project: "D" };
+  const costs = [100000, 200000, 150000].map((monto, i) =>
+    event("expense", { ...today, createdAt: i + 1, responsible: "Frank", monto, fundingSource: "company" }));
+  const receipt = event("income", { ...today, createdAt: 4, receptor: "Frank", monto: 1500000 });
+  const records = [...base, ...costs, receipt];
+  const pending = calculate(records, opening);
+  for (const state of [pending, calculate([...base, ...costs, { ...receipt, hora: "08:00" }], opening)]) {
+    assertValid(state);
+    assert.equal(state.cash, 3850000);
+    assert.equal(state.cash, state.workingCapitalActive);
+    assert.equal(state.balanceByPartner.frank - before.balanceByPartner.frank, 1050000);
+    assert.equal(state.balanceByPartner.cristian, before.balanceByPartner.cristian);
+    assert.deepEqual(state.personalDue, { frank: 1200000, cristian: 4000000 });
+    assert.equal(state.personalRepaid, 0);
+    assert.deepEqual(state.settlement, { from: "cristian", to: "frank", amount: 75000 });
+  }
+
+  const transfer = event("capital_transfer", { fecha: "2026-12-03", ...pending.settlement });
+  const moved = calculate([...records, transfer], opening);
+  assertValid(moved);
+  assert.equal(moved.settlement, null);
+  assert.equal(moved.cash, pending.cash);
+  assert.deepEqual(moved.personalDue, pending.personalDue);
+  const withdrawal = event("profit_withdrawal", { fecha: "2026-12-03", responsible: "Frank", monto: 200000 });
+  const withdrawn = calculate([...records, withdrawal], opening);
+  assertValid(withdrawn);
+  assert.deepEqual(withdrawn.personalDue, pending.personalDue);
+  assert.equal(withdrawn.profitTaken.frank, 200000);
+  const repayment = event("personal_repayment", {
+    fecha: "2026-12-03", responsible: "Frank", beneficiary: "Frank", monto: 500000,
+  });
+  const repaid = calculate([...records, repayment], opening);
+  assertValid(repaid);
+  assert.equal(repaid.balanceByPartner.frank, pending.balanceByPartner.frank - 500000);
+  assert.equal(repaid.cash, pending.cash - 500000);
+  assert.equal(repaid.personalReturned.frank, 500000);
+  assert.deepEqual(repaid.personalDue, { frank: 700000, cristian: 4000000 });
+  assert.equal(repaid.totalExpenses, pending.totalExpenses);
+  assert.equal(repaid.profitTotal, pending.profitTotal);
+  assert.deepEqual(calculate([...records, { ...repayment, archived: true }], opening), pending);
+}
+
+// Un saldo que no pudo liquidarse en octubre tampoco se cobra en noviembre.
+{
+  const state = calculate([
+    event("expense", { fecha: "2026-10-31", responsible: "Cristian", monto: 30000, fundingSource: "personal" }),
+    event("income", { fecha: "2026-11-01", project: "Nuevo", receptor: "Cristian", monto: 120000 }),
+    event("project_close", { fecha: "2026-11-02", project: "Nuevo" }),
+  ], { asOf: "2026-10-01", cash: 0 });
+  assertValid(state);
+  assert.equal(state.personalDue.cristian, 30000);
+  assert.equal(state.balanceByPartner.cristian, 120000);
+  assert.equal(state.cash, 120000);
+  assert.equal(state.settlement.amount, 60000);
 }
 
 console.log("finance-engine: all tests passed");

@@ -46,6 +46,9 @@
   const ORCHID_PROJECT_NAME = "Bote ORCHID";
   const ORCHID_PROJECT_ALIASES = new Set(["orchid", "bote orchid"]);
   const AUTO_PERSONAL_REPAYMENT_FROM = "2026-09-20";
+  // Keep the settled September/October ledger intact. From November onward
+  // only an explicit personal_repayment can discharge an advance.
+  const MANUAL_PERSONAL_REPAYMENT_FROM = "2026-11-01";
 
   // Estos valores son la apertura oficial del motor. El historial existente
   // queda fuera del libro nuevo y no se vuelve a recalcular.
@@ -239,10 +242,12 @@
   }
 
   function usesAutomaticPersonalRepayment(event) {
-    return eventDate(event) >= AUTO_PERSONAL_REPAYMENT_FROM;
+    const date = eventDate(event);
+    return date >= AUTO_PERSONAL_REPAYMENT_FROM && date < MANUAL_PERSONAL_REPAYMENT_FROM;
   }
 
-  function repayAutomaticPersonalDue(state, partner) {
+  function replayLegacyRepayment(state, event, partner) {
+    if (!usesAutomaticPersonalRepayment(event)) return;
     const automaticDue = Math.min(
       positiveMoney(state.personalAutoDue[partner]),
       positiveMoney(state.personalDue[partner]),
@@ -282,7 +287,7 @@
     state.partnerIncome[partner] += amount;
     target.income += amount;
     target.incomeByPartner[partner] += amount;
-    repayAutomaticPersonalDue(state, partner);
+    replayLegacyRepayment(state, event, partner);
   }
 
   function applyLegacyIncomeAllocation(state, event) {
@@ -340,7 +345,7 @@
       state.profitTotal -= amount;
       state.realizedProfitChange -= amount;
     }
-    if (personal) repayAutomaticPersonalDue(state, partner);
+    if (personal) replayLegacyRepayment(state, event, partner);
   }
 
   function applyPersonalRepayment(state, event) {
@@ -348,8 +353,7 @@
     const payer = requirePartner(state, event, "responsible");
     const beneficiary = requirePartner(state, event, "beneficiary");
     if (!amount || !payer || !beneficiary) return;
-    const available = money(state.capital[payer] + state.partnerIncome[payer] -
-      state.activePartnerExpenses[payer] - state.accountWithdrawals[payer]);
+    const available = partnerAccountBalance(state, payer);
     if (amount > money(state.personalDue[beneficiary])) {
       addError(state, "PERSONAL_REPAYMENT_EXCEEDED", "La devolución supera el capital personal pendiente de ese socio.", event);
       return;
@@ -416,19 +420,15 @@
     const amount = requireAmount(state, event);
     const partner = requirePartner(state, event, "responsible");
     if (!amount || !partner) return;
-    const accountBalance =
-      state.capital[partner] +
-      state.partnerIncome[partner] -
-      state.activePartnerExpenses[partner] -
-      state.accountWithdrawals[partner];
+    const accountBalance = partnerAccountBalance(state, partner);
     if (accountBalance < amount) {
       addError(state, "ACCOUNT_INSUFFICIENT", "El retiro supera el dinero disponible en cuenta del socio.", event);
       return;
     }
     state.cash -= amount;
-    // Money withdrawn belongs to the partner: refund their advance first.
-    // Keep distributed profit in the allocation so it is never paid twice.
-    const personalPortion = Math.min(state.personalDue[partner], amount);
+    const personalPortion = eventDate(event) < MANUAL_PERSONAL_REPAYMENT_FROM
+      ? Math.min(state.personalDue[partner], amount)
+      : 0;
     state.personalDue[partner] = money(state.personalDue[partner] - personalPortion);
     state.personalReturned[partner] += personalPortion;
     if (event.settlementVersion === 2 || state.personalFunded > 0) {
@@ -450,30 +450,29 @@
       return;
     }
     if (!amount) return;
-    const available = money(state.capital[from] + state.partnerIncome[from] -
-      state.activePartnerExpenses[from] - state.accountWithdrawals[from]);
+    const available = partnerAccountBalance(state, from);
     if (available < amount) {
       addError(state, "CAPITAL_INSUFFICIENT", "La transferencia supera el dinero de empresa en la cuenta del socio emisor.", event);
       return;
     }
     state.capital[from] -= amount;
     state.capital[to] += amount;
-    repayAutomaticPersonalDue(state, to);
+    replayLegacyRepayment(state, event, to);
   }
 
-  // Equalize shared company cash while reserving each reimbursable advance.
-  // From the automatic-repayment cutoff, funds received by the creditor leave
-  // company cash immediately and clear the corresponding personal debt.
-  function settlementFor(state) {
-    const balances = {};
-    PARTNERS.forEach((partner) => {
-      balances[partner] = money(state.capital[partner] + state.partnerIncome[partner] -
-        state.activePartnerExpenses[partner] - state.accountWithdrawals[partner]);
-    });
+  function settlementFor(state, date) {
+    const balances = {
+      frank: partnerAccountBalance(state, "frank"),
+      cristian: partnerAccountBalance(state, "cristian"),
+    };
     const cash = money(balances.frank + balances.cristian);
-    const shared = money((cash - state.personalDue.frank - state.personalDue.cristian +
-      state.profitTaken.frank + state.profitTaken.cristian) / 2);
-    let targetFrank = money(state.personalDue.frank + shared - state.profitTaken.frank);
+    // An internal transfer balances company funds, not personal debts.
+    let targetFrank = money(cash / 2);
+    if (date < MANUAL_PERSONAL_REPAYMENT_FROM) {
+      const shared = money((cash - state.personalDue.frank - state.personalDue.cristian +
+        state.profitTaken.frank + state.profitTaken.cristian) / 2);
+      targetFrank = money(state.personalDue.frank + shared - state.profitTaken.frank);
+    }
     // A shortfall remains in the personal ledger, without proposing a transfer
     // of money that neither account has or blocking the available distribution.
     if (cash >= 0) targetFrank = Math.max(0, Math.min(cash, targetFrank));
@@ -512,7 +511,7 @@
           state.activePartnerExpenses.cristian - state.accountWithdrawals.cristian,
       ),
     };
-    const settlement = settlementFor(state);
+    const settlement = settlementFor(state, eventDate(event));
 
     // Cerrar clasifica el resultado del proyecto, pero nunca mueve el dinero
     // fisico entre socios. Una compensacion requiere su propia transferencia.
@@ -636,7 +635,8 @@
     state.personalAutoDueTotal = money(
       state.personalAutoDue.frank + state.personalAutoDue.cristian,
     );
-    state.settlement = settlementFor(state);
+    const lastDate = events.length ? eventDate(events[events.length - 1]) : opening.asOf;
+    state.settlement = settlementFor(state, lastDate);
 
     const expectedCash = money(
       opening.cash +

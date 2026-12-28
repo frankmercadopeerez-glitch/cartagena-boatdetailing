@@ -4,12 +4,16 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
 from threading import Thread
 from playwright.sync_api import sync_playwright
+from datetime import datetime, timezone
+import csv
 import json
 
 root = Path(__file__).resolve().parents[1]
 server = ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
 Thread(target=server.serve_forever, daemon=True).start()
 origin = f'http://127.0.0.1:{server.server_port}'
+today = datetime(2026, 12, 28, 17, tzinfo=timezone.utc)
+screens = root/'artifacts'/'manual-repayment-v53'
 mock = '''
 window.lucide = {createIcons(){}};
 window.__writes=[];
@@ -27,6 +31,7 @@ try:
         context.route('**/*',lambda route: route.continue_() if route.request.url.startswith(origin) else route.abort())
         context.add_init_script(mock)
         page=context.new_page()
+        page.clock.set_fixed_time(today)
         errors=[]
         page.on('pageerror',lambda err:errors.append(str(err)))
         page.goto(origin+'/finanzas.html',wait_until='load')
@@ -37,17 +42,27 @@ try:
           financeTransactionsLoaded=true;proyectosEstadoLoaded=true;resetTransactionForm(); showTab('nuevo'); setTipo('gasto'); setReceptor('Frank');
         }''')
         assert page.locator('#tx-funding').input_value() == 'personal'
+        page.locator('#tx-hora').fill('09:00')
         page.locator('#tx-monto').fill('200000')
         page.locator('#tx-descripcion').fill('Pago personal QA')
         page.locator('#btn-submit').click()
         page.wait_for_function('window.__writes.length === 1')
         assert page.evaluate('getFinanceState().personalDue.frank') == 200000
         assert page.evaluate('getFinanceState().cash') == 5302137
+        assert page.locator('#cuenta-frank-val').inner_text().endswith('2.651.068')
+        assert page.locator('#cuenta-cristian-val').inner_text().endswith('2.651.069')
         assert page.evaluate('getFinanceState().validation.valid')
         assert not page.locator('#personal-capital-summary').is_visible()
         assert 'capital personal' not in page.locator('#panel-resumen').inner_text().lower()
-        assert page.locator('#btn-equilibrar').get_attribute('data-amount') == '100000'
-        assert page.locator('#btn-equilibrar').is_visible()
+        assert not page.locator('#btn-equilibrar').is_visible()
+        with page.expect_download() as summary:
+            page.evaluate('exportarResumenCompleto()')
+        with summary.value.path().open(encoding='utf-8-sig') as report:
+            rows = list(csv.reader(report))
+        monthly = rows.index(['MOVIMIENTO NETO DE CAJA (este mes)'])
+        assert rows[monthly+2] == ['Frank', '0']
+        assert ['Total', '5302137'] in rows
+        assert ['Capital personal pendiente Frank', '200000'] in rows
         for width,height in [(390,844),(1366,768),(1920,900)]:
             page.set_viewport_size({'width':width,'height':height})
             page.evaluate("editTransaction(transactions[0].id)")
@@ -71,12 +86,14 @@ try:
         assert page.locator('#campo-devolucion-personal').is_visible()
         assert not page.locator('#campo-capital-personal').is_visible()
         page.locator('#tx-beneficiary').select_option('frank')
+        page.locator('#tx-hora').fill('10:00')
         page.locator('#tx-monto').fill('50000')
         page.locator('#btn-submit').click()
         page.wait_for_function('getFinanceState().personalDueTotal === 150000')
         assert page.evaluate('getFinanceState().cash') == 5252137
         assert page.evaluate('getFinanceState().validation.valid')
         assert page.locator('#btn-equilibrar').is_visible()
+        assert page.locator('#btn-equilibrar').get_attribute('data-amount') == '25000'
         page.evaluate("showTab('estadisticas')")
         assert page.locator('#personal-capital-summary').is_visible()
         assert '150.000' in page.locator('#personal-capital-summary').inner_text()
@@ -94,14 +111,15 @@ try:
         for width,height in [(390,844),(1366,768),(1920,900)]:
             page.set_viewport_size({'width':width,'height':height})
             assert not page.evaluate('document.documentElement.scrollWidth > innerWidth + 1')
-            (root/'artifacts').mkdir(exist_ok=True)
-            page.screenshot(path=str(root/'artifacts'/f'capital-personal-report-{width}.png'),full_page=True)
+            screens.mkdir(parents=True,exist_ok=True)
+            page.locator('#personal-capital-summary').screenshot(path=str(screens/f'report-{width}.png'))
         assert page.evaluate('__charts["chart-categorias"].data.datasets[0].data.reduce((a,b)=>a+b,0)') == 200000
         page.evaluate("setReportesVista('anio')")
         assert page.evaluate('__charts["chart-semanal"].data.datasets[0].data.reduce((a,b)=>a+b,0)') == -200000
         page.evaluate("resetTransactionForm();showTab('nuevo');setTipo('gasto');setReceptor('Cristian')")
         page.locator('#tx-categoria').select_option(label='Devolución de capital personal')
         page.locator('#tx-beneficiary').select_option('frank')
+        page.locator('#tx-hora').fill('11:00')
         page.locator('#tx-monto').fill('150000')
         page.locator('#btn-submit').click()
         page.wait_for_function('getFinanceState().personalDueTotal === 0')
@@ -109,7 +127,7 @@ try:
         assert page.evaluate('getFinanceState().cash') == 5102137
         assert page.locator('#btn-equilibrar').is_visible()
         assert not errors,errors
-        print(json.dumps({'result':'passed','viewports':[390,1366,1920], 'checks':['personal expense save','debt and cash','edit and reclassify','stored payload rehydration','partial and full repayment','combined distribution without blocking','no duplicate expense in charts','no overflow','no browser errors']}))
+        print(json.dumps({'result':'passed','viewports':[390,1366,1920], 'checks':['personal expense save','debt and cash','CSV','edit and reclassify','stored payload rehydration','partial and full repayment','no duplicate expense in charts','no overflow','no browser errors']}))
         # Separate zero-opening fixture, using real UI and a mocked database.
         zero=browser.new_context(viewport={'width':390,'height':844},reduced_motion='reduce',service_workers='block')
         def zero_route(route):
@@ -121,6 +139,7 @@ try:
         zero.route('**/*',zero_route)
         zero.add_init_script(mock)
         z=zero.new_page()
+        z.clock.set_fixed_time(today)
         z.on('pageerror',lambda err:errors.append(str(err)))
         z.on('dialog',lambda dialog:dialog.accept())
         z.goto(origin+'/finanzas.html',wait_until='load')
@@ -136,29 +155,50 @@ try:
         z.locator('#tx-monto').fill('1000000')
         z.locator('#btn-submit').click()
         z.wait_for_function('getFinanceState().cash === 1000000')
-        assert z.locator('#btn-equilibrar').get_attribute('data-amount') == '600000'
+        assert z.locator('#btn-equilibrar').get_attribute('data-amount') == '500000'
         assert z.locator('#btn-equilibrar').get_attribute('data-from') == 'Cristian'
         assert z.locator('#btn-equilibrar').get_attribute('data-to') == 'Frank'
+        z.evaluate("document.getElementById('toast').style.display='none'")
         for width,height in [(390,844),(1366,768),(1920,900)]:
             z.set_viewport_size({'width':width,'height':height})
             assert not z.evaluate('document.documentElement.scrollWidth > innerWidth + 1')
             assert 'capital personal' not in z.locator('#panel-resumen').inner_text().lower()
             (root/'artifacts').mkdir(exist_ok=True)
-            z.screenshot(path=str(root/'artifacts'/f'capital-personal-v48-{width}.png'))
+            z.screenshot(path=str(screens/f'balance-{width}.png'),animations='disabled')
         z.locator('#btn-equilibrar').click()
         z.wait_for_function('getFinanceState().settlement === null')
-        assert z.evaluate('getFinanceState().balanceByPartner') == {'frank':600000,'cristian':400000}
+        assert z.evaluate('getFinanceState().balanceByPartner') == {'frank':500000,'cristian':500000}
+        assert z.evaluate('getFinanceState().personalDue.frank') == 200000
         assert not z.locator('#btn-equilibrar').is_visible()
-        # User can withdraw once; the personal component is returned automatically.
-        z.evaluate("retirarProfitSocio('Frank')")
-        z.locator('#retiro-input').fill('600000')
-        z.evaluate('confirmarRetiro()')
+        # Only a repayment can discharge the debt, even from the same account.
+        z.evaluate("resetTransactionForm();showTab('nuevo');setTipo('gasto');setReceptor('Frank')")
+        z.locator('#tx-categoria').select_option(label='Devolución de capital personal')
+        z.locator('#tx-beneficiary').select_option('frank')
+        z.locator('#tx-hora').fill('13:00')
+        z.locator('#tx-monto').fill('200000')
+        z.locator('#btn-submit').click()
         z.wait_for_function('getFinanceState().personalDueTotal === 0')
-        assert z.evaluate('getFinanceState().settlement') is None
+        assert z.evaluate('getFinanceState().balanceByPartner') == {'frank':300000,'cristian':500000}
         assert z.evaluate('getFinanceState().personalReturned.frank') == 200000
-        assert z.evaluate('getFinanceState().cash') == 400000
+        assert z.evaluate('getFinanceState().cash') == 800000
+        assert z.evaluate('getFinanceState().totalExpenses') == 200000
         assert not errors,errors
-        print('Combined transfer 600000, replay balance, automatic refund on withdrawal: passed')
+        print('Cash-only equalization and explicit reimbursement: passed')
+        z.evaluate("resetTransactionForm();showTab('nuevo');setTipo('gasto');setReceptor('Cristian')")
+        z.locator('#tx-hora').fill('15:00')
+        z.locator('#tx-proyecto').fill('Materiales QA')
+        z.locator('#tx-monto').fill('12345678')
+        z.locator('#btn-submit').click()
+        z.wait_for_function('getFinanceState().personalDue.cristian === 12345678')
+        assert z.evaluate('getFinanceState().cash') == 800000
+        z.evaluate("showTab('estadisticas');document.getElementById('toast').style.display='none'")
+        for width in (320,390,768,1366):
+            z.set_viewport_size({'width':width,'height':850})
+            z.locator('#personal-capital-summary').screenshot(path=str(screens/f'pending-{width}.png'),animations='disabled')
+            assert z.locator('.personal-capital-total').evaluate_all(
+                'items => items.every(el => el.scrollWidth <= el.clientWidth + 1)'
+            ),width
+        assert not errors,errors
         browser.close()
 finally:
     server.shutdown()
