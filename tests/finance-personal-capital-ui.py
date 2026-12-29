@@ -13,7 +13,7 @@ server = ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler,
 Thread(target=server.serve_forever, daemon=True).start()
 origin = f'http://127.0.0.1:{server.server_port}'
 today = datetime(2026, 12, 28, 17, tzinfo=timezone.utc)
-screens = root/'artifacts'/'manual-repayment-v53'
+screens = root/'artifacts'/'project-reserves-v54'
 mock = '''
 window.lucide = {createIcons(){}};
 window.__writes=[];
@@ -199,6 +199,84 @@ try:
                 'items => items.every(el => el.scrollWidth <= el.clientWidth + 1)'
             ),width
         assert not errors,errors
+        # Closed job funded from another job, plus a retroactive closure.
+        z.evaluate('''() => {
+          const tx = (id, project, fecha, monto, motorType, categoria) => makeFinanceEvent(motorType, {
+            id, project, proyecto:project, fecha, hora:'12:00', monto, categoria,
+            tipo:motorType==='income'?'ingreso':'gasto', descripcion:categoria,
+            responsible:'Cristian', receptor:'Cristian', fundingSource:'company', medio:'Efectivo'
+          });
+          const close = (project, fecha) => makeFinanceEvent('project_close', {
+            id:'close-'+project, project, proyecto:project, fecha, hora:'23:59'
+          });
+          transactions = [
+            tx('historical','Yate antiguo','2026-08-22',114500,'income','Anticipo'),
+            tx('advance','Yate de prueba','2026-10-26',2500000,'income','Anticipo'),
+            tx('expense','Yate de prueba','2026-10-28',1000000,'expense','Mano de Obra'),
+            {...tx('cash','Bote de prueba','2026-11-19',1000000,'income','Saldo Final'),receptor:'Frank'},
+            tx('paint','Bote de prueba','2026-11-19',350000,'expense','Mano de Obra'),
+            tx('retained','Bote de prueba','2026-11-19',350000,'profit_withdrawal','Retiro de Profit'),
+            close('Bote de prueba','2026-12-28'),
+            close('Hace 30 días','2026-11-28'),
+            close('Hace 29 días','2026-11-29')
+          ];
+          resetTransactionForm();renderAll();showTab('resumen');
+        }''')
+        z.set_default_timeout(5000)
+        for record, amount in [('paint','300000'),('retained','500000')]:
+            z.evaluate('id => editTransaction(id)', record)
+            assert z.locator('#tx-proyecto').input_value() == 'Bote de prueba'
+            z.locator('#tx-monto').fill(amount)
+            z.locator('#tx-reserve-project').select_option('Yate de prueba')
+            z.locator('#btn-submit').click()
+            z.wait_for_function('window.__writes.at(-1).reserveProject === "Yate de prueba"')
+            assert z.evaluate('window.__writes.at(-1).monto') == int(amount)
+            assert z.evaluate('transactions.length') == 9
+        assert z.evaluate('getFinanceState().projects["Yate de prueba"].funds.cristian') == 700000
+        assert z.evaluate('getFinanceState().projects["Bote de prueba"].closed')
+        z.evaluate('editTransaction("paint")')
+        assert z.locator('#tx-reserve-project').input_value() == 'Yate de prueba'
+        z.evaluate("cancelarEdicion();showTab('resumen')")
+        before=z.evaluate('getFinanceState().balanceByPartner')
+        z.set_viewport_size({'width':390,'height':844})
+        z.get_by_role('button',name='Revisar cierre: Yate antiguo').click()
+        z.locator('#cierre-proyecto-check').check()
+        for date in ['2026-08-21','2026-12-29','']:
+            z.locator('#cierre-fecha').fill(date)
+            assert z.locator('#cierre-proyecto-confirmar').is_disabled()
+        z.locator('#cierre-fecha').fill('2026-10-10')
+        z.locator('#cierre-proyecto-overlay').screenshot(path=str(screens/'cierre.png'))
+        z.locator('#cierre-proyecto-confirmar').click()
+        z.wait_for_function('getFinanceState().projects["Yate antiguo"].closed')
+        assert z.evaluate('window.__writes.at(-1).fecha') == '2026-10-10'
+        assert z.evaluate('getFinanceState().balanceByPartner') == before
+        assert z.evaluate('getFinanceState().validation.valid')
+        assert z.locator('#proyectos-list .proj-card').count() == 1
+        assert z.locator('#kpi-saldo-capital').inner_text().endswith('700.000')
+        for width in (320,390,1366):
+            z.set_viewport_size({'width':width,'height':844})
+            z.evaluate("showTab('resumen');document.getElementById('toast').style.display='none'")
+            assert 'Bote de prueba' not in z.locator('#panel-resumen').inner_text()
+            assert 'Yate antiguo' not in z.locator('#panel-resumen').inner_text()
+            assert not z.evaluate('document.documentElement.scrollWidth > innerWidth + 1')
+            z.locator('#kpi-saldo').locator('..').screenshot(path=str(screens/f'cash-{width}.png'))
+            z.evaluate("showTab('estadisticas')")
+            assert z.locator('#cerrados-list .proj-card').count() == 2
+            assert 'Hace 29 días' in z.locator('#cerrados-list').inner_text()
+            assert 'Hace 30 días' not in z.locator('#cerrados-list').inner_text()
+            z.locator('#cerrados-list').locator('..').screenshot(path=str(screens/f'archive-{width}.png'))
+            assert not z.evaluate('document.documentElement.scrollWidth > innerWidth + 1'), z.evaluate('''() =>
+              [...document.querySelectorAll('#panel-estadisticas *')].filter(el=>el.getBoundingClientRect().right > innerWidth+1)
+              .map(el=>[el.tagName, el.id, el.className, el.getBoundingClientRect().right]).slice(0,10)''')
+        z.locator('#cerrados-periodo').select_option('all')
+        assert z.locator('#cerrados-list .proj-card').count() == 4
+        assert '10/10/2026' in z.locator('#cerrados-list').inner_text()
+        z.locator('#cerrados-list').get_by_text('Yate antiguo',exact=True).click()
+        assert z.locator('#filter-proyecto').input_value() == 'Yate antiguo'
+        assert z.locator('#tx-table-body tr').count() == 1
+        assert 'undefined' not in z.locator('#tx-table-body').inner_text()
+        assert not errors,errors
+        print('Advance source, closing date, 30-day archive, full project history: passed')
         browser.close()
 finally:
     server.shutdown()

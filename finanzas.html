@@ -66,7 +66,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="/js/finance-engine.js?v=manual-repayment-v53"></script>
+    <script src="/js/finance-engine.js?v=project-reserves-v54"></script>
     <style>
       :root {
         --sat: env(safe-area-inset-top, 0px);
@@ -919,6 +919,34 @@
         padding-top: 0 !important;
       }
 
+      #panel-estadisticas canvas { max-width: 100%; }
+      #cerrados-list .proj-card { animation: none; }
+      #reservas-detalle > div { display:flex; justify-content:space-between; gap:8px; margin-bottom:8px; }
+      #cierre-proyecto-overlay .p-5 { padding: 16px; }
+      #cierre-proyecto-overlay .mb-4 { margin-bottom: 12px; }
+      #cierre-proyecto-overlay label { line-height: 1.4; }
+      #cierre-proyecto-overlay button { line-height: 1.3; }
+      @media (max-width: 430px) {
+        .proj-card .project-amounts,
+        #cierre-proyecto-resumen {
+          grid-template-columns: 1fr;
+          gap: 4px;
+        }
+        .project-amounts > div,
+        #cierre-proyecto-resumen > div {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 6px;
+        }
+        #cierre-proyecto-resumen > div { padding: 6px 10px !important; }
+      }
+      .project-amounts {
+        display:grid;
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:8px;
+        text-align:center;
+      }
       .personal-capital-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1075,6 +1103,9 @@
       }
       .num-flash {
         animation: numFlash 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .num-flash, .proj-card { animation: none !important; }
       }
 
       /* ── Project card entry animation ── */
@@ -1792,7 +1823,7 @@
                   class="global-kpi-label text-xs font-semibold uppercase tracking-wide mb-1"
                   style="color: rgba(255, 255, 255, 0.4)"
                 >
-                  Capital Activo
+                  Balance activo
                 </p>
                 <p
                   class="font-bold leading-tight"
@@ -2062,7 +2093,7 @@
               <span
                 class="text-xs font-bold uppercase tracking-widest"
                 style="color: #b8904d"
-                >Dinero disponible en cuenta</span
+                >Dinero en cuenta</span
               >
             </div>
             <p
@@ -2077,71 +2108,21 @@
             >
               $0
             </p>
-            <div class="grid grid-cols-1 gap-2">
-              <div
-                class="rounded-xl p-3"
-                style="
-                  background: rgba(56, 189, 248, 0.08);
-                  border: 1px solid rgba(56, 189, 248, 0.18);
-                "
-              >
-                <p
-                  class="text-xs font-semibold uppercase tracking-widest mb-1"
-                  style="
-                    color: rgba(56, 189, 248, 0.75);
-                    letter-spacing: 0.06em;
-                  "
-                >
-                  Capital de trabajo
-                </p>
-                <p
-                  class="font-bold sv text-center"
-                  id="kpi-saldo-capital"
-                  style="
-                    font-size: clamp(0.9rem, 3.5vw, 1.25rem);
-                    color: var(--blue);
-                  "
-                >
-                  $0
-                </p>
-                <p
-                  class="text-xs mt-0.5"
-                  style="color: rgba(255, 255, 255, 0.25)"
-                >
-                  en proyectos activos
-                </p>
+            <dl class="text-sm" style="text-align:left">
+              <div class="flex items-center justify-between gap-2 py-2" style="border-top:1px solid var(--glass-b)">
+                <dt>Reservado para proyectos</dt>
+                <dd id="kpi-saldo-capital" class="sv font-bold whitespace-nowrap" style="color:var(--blue)">$0</dd>
               </div>
-              <div
-                class="rounded-xl p-3"
-                style="
-                  background: rgba(184, 144, 77, 0.08);
-                  border: 1px solid rgba(184, 144, 77, 0.18);
-                "
-              >
-                <p
-                  class="text-xs font-semibold uppercase tracking-widest mb-1"
-                  style="color: rgba(212, 168, 94, 0.8); letter-spacing: 0.06em"
-                >
-                  Profit actual en cuentas
-                </p>
-                <p
-                  class="font-bold sv text-center"
-                  id="kpi-saldo-profit"
-                  style="
-                    font-size: clamp(0.9rem, 3.5vw, 1.25rem);
-                    color: var(--accent-bright);
-                  "
-                >
-                  $0
-                </p>
-                <p
-                  class="text-xs mt-0.5"
-                  style="color: rgba(255, 255, 255, 0.25)"
-                >
-                  disponible después de proyectos activos
-                </p>
+              <div id="reservas-detalle" class="text-xs" style="color:var(--text2)"></div>
+              <div class="flex items-center justify-between gap-2 py-2" style="border-top:1px solid var(--glass-b)">
+                <dt>Dinero sin asignar</dt>
+                <dd id="kpi-saldo-profit" class="sv font-bold whitespace-nowrap" style="color:var(--accent-bright)">$0</dd>
               </div>
-            </div>
+              <div class="flex items-center justify-between gap-2 py-2 text-xs" style="color:var(--text2);border-top:1px solid var(--glass-b)">
+                <dt>Reembolsos pendientes</dt>
+                <dd id="kpi-reembolsos" class="sv font-semibold whitespace-nowrap">$0</dd>
+              </div>
+            </dl>
           </div>
 
           <!-- KPIs MENSUALES -->
@@ -2280,7 +2261,6 @@
                 $0
               </p>
             </div>
-            <div id="profit-mes-list" class="space-y-2"></div>
           </div>
 
           <!-- TABS CARD - hidden, navigation handled by bottom nav -->
@@ -2388,7 +2368,7 @@
                       letter-spacing: 0.07em;
                     "
                   >
-                    Capital en proyectos activos
+                    Balance de proyectos activos
                   </p>
                   <p
                     class="font-bold leading-none text-center sm:text-left"
@@ -2538,6 +2518,19 @@
 
         <!-- TAB ESTADÍSTICAS -->
         <div id="panel-estadisticas" class="pt-0 px-3 pb-10 sm:px-5 hidden">
+          <section class="mb-5" aria-labelledby="cerrados-title">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 id="cerrados-title" class="text-base font-bold flex items-center gap-2">
+                <i data-lucide="archive" class="w-4 h-4" style="color:var(--accent)"></i>
+                Proyectos cerrados
+              </h2>
+              <select id="cerrados-periodo" aria-label="Periodo de cierre" class="rounded-lg border p-2 text-sm" onchange="renderProyectos()">
+                <option value="30">Últimos 30 días</option>
+                <option value="all">Todo el historial</option>
+              </select>
+            </div>
+            <div id="cerrados-list" style="max-height:22rem;overflow:auto" aria-live="polite"></div>
+          </section>
           <section class="glass-card p-4 mb-5" aria-labelledby="personal-capital-title">
             <div class="flex items-start justify-between gap-3 mb-3">
               <div>
@@ -2826,7 +2819,7 @@
               </div>
               <div id="campo-capital-personal" class="hidden">
                 <label for="tx-funding" class="block text-xs font-semibold mb-1.5">Origen del dinero</label>
-                <select id="tx-funding" class="block w-full rounded-xl border p-3 text-sm">
+                <select id="tx-funding" onchange="updateReserveSelection()" class="block w-full rounded-xl border p-3 text-sm">
                   <option value="personal">Capital personal (reembolsable)</option>
                   <option value="company">Dinero de la empresa</option>
                 </select>
@@ -2864,6 +2857,10 @@
                     class="absolute z-50 left-0 right-0 mt-1 rounded-xl hidden max-h-48 overflow-y-auto"
                   ></ul>
                 </div>
+              </div>
+              <div id="campo-anticipo" class="hidden">
+                <label for="tx-reserve-project" class="block text-xs font-semibold mb-1.5">Descontar del anticipo de</label>
+                <select id="tx-reserve-project" class="block w-full rounded-xl border p-3 text-sm"></select>
               </div>
               <div>
                 <label
@@ -3396,11 +3393,16 @@
             <button type="button" onclick="cerrarRevisionCierre()" aria-label="Cerrar ventana" title="Cerrar" style="color:var(--text2);padding:4px"><i data-lucide="x" class="w-5 h-5"></i></button>
           </div>
           <div id="cierre-proyecto-resumen" class="grid grid-cols-3 gap-2 mb-4"></div>
+          <div class="mb-4">
+            <label for="cierre-fecha" class="block text-xs font-semibold mb-1.5">Fecha de cierre</label>
+            <input id="cierre-fecha" type="date" required oninput="actualizarBotonCierre()" class="block w-full rounded-lg border p-2 text-sm" style="color-scheme:dark;min-width:0"/>
+            <p id="cierre-fecha-info" class="mt-1 text-xs" style="color:var(--text2)" aria-live="polite"></p>
+          </div>
           <div id="cierre-proyecto-socios" class="grid grid-cols-2 gap-2 mb-4"></div>
           <div id="cierre-proyecto-compensacion" class="p-3 mb-4" style="background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.28);border-radius:8px;color:var(--text2)"></div>
           <label class="flex items-start gap-3 p-3 mb-4 cursor-pointer" style="background:rgba(255,193,7,.08);border:1px solid rgba(255,210,125,.35);border-radius:8px">
             <input id="cierre-proyecto-check" type="checkbox" onchange="actualizarBotonCierre()" style="width:18px;height:18px;margin-top:1px;accent-color:#d4a85e;flex-shrink:0">
-            <span class="text-xs leading-relaxed" style="color:var(--text2)"><strong style="color:var(--accent-bright)">Confirmo que terminaron todos los movimientos.</strong> Este cierre no se puede deshacer. No mueve dinero entre socios; cualquier compensación se registra después como transferencia.</span>
+            <span class="text-xs" style="color:var(--text2)"><strong style="color:var(--accent-bright)">Confirmo que terminaron los movimientos.</strong> El cierre es irreversible y no transfiere dinero entre socios.</span>
           </label>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" onclick="cerrarRevisionCierre()" class="py-3 text-sm font-bold" style="border:1px solid rgba(255,255,255,.2);border-radius:8px;color:var(--text2)">Cancelar</button>
@@ -3673,7 +3675,8 @@
       let financeLoadingTimer = null;
       const financeStreamsOnline = { transactions: false, projects: false };
       let proyectosEstadoLoaded = false;
-      const todayStr = new Date().toISOString().split("T")[0];
+      const fechaColombia = () => new Date().toLocaleDateString("sv-SE", { timeZone: "America/Bogota" });
+      const todayStr = fechaColombia();
       const OPENING_PROJECT_EVENT_IDS = new Set([
         "restored-orchid-advance-20260712-1901",
       ]);
@@ -4026,11 +4029,6 @@
         );
       }
 
-      function getAvailableProfitInAccounts(state) {
-        const cash = Number((state && state.cash) || 0);
-        return Math.round((cash - getOpenProjectsBalance(state) - (state.personalDueTotal || 0)) * 100) / 100;
-      }
-
       function hasSavedProjectClose(name) {
         const key = normalizeProjectName(canonicalProjectName(name));
         return transactions.some((transaction) => {
@@ -4148,9 +4146,8 @@
           transaction.id === id ? { id, ...values } : transaction,
         );
         const nextState = calculateCandidateFinanceState(candidate);
-        if (hasFinanceErrors(nextState)) {
-          throw new Error(financeErrorMessage(nextState));
-        }
+        const error = FINANCE_ENGINE.findBlockingValidationError(getFinanceState(), nextState, [id]);
+        if (error) throw new Error(error.message);
         const actor = currentAuditActor();
         const payload = {
           ...current,
@@ -4240,7 +4237,10 @@
         // FAB glow: dim when on nuevo tab
         const navFab = document.getElementById("nav-nuevo");
         if (navFab) navFab.style.opacity = tab === "nuevo" ? "0.6" : "1";
-        if (tab === "estadisticas") renderCharts();
+        if (tab === "estadisticas") {
+          renderProyectos();
+          renderCharts();
+        }
         if (tab === "movimientos") renderMovimientos();
         if (tab === "notas") {
           initNotasIfNeeded();
@@ -4454,6 +4454,8 @@
       // ── Tipo / Medio / Receptor ───────────────────────────
       function setTipo(tipo) {
         document.getElementById("tx-tipo").value = tipo;
+        document.getElementById("tx-reserve-project").value = "";
+        document.getElementById("campo-anticipo").classList.add("hidden");
         document.getElementById("campo-capital-personal").classList.add("hidden");
         document.getElementById("campo-devolucion-personal").classList.add("hidden");
         const bi = document.getElementById("btn-ingreso");
@@ -4533,6 +4535,7 @@
       }
       function setReceptor(nombre) {
         document.getElementById("tx-receptor").value = nombre;
+        updateReserveSelection();
         const bc = document.getElementById("btn-cristian"),
           bf = document.getElementById("btn-frank");
         bc.className =
@@ -4701,6 +4704,7 @@
         if (tx.monto) setMontoValue(tx.monto);
         setMedio(tx.medio || "Efectivo");
         setReceptor(tx.receptor || "Cristian");
+        updateReserveSelection(tx.reserveProject || "");
         const btnSubmit = document.getElementById("btn-submit");
         btnSubmit.innerHTML =
           '<i data-lucide="pencil" class="w-4 h-4"></i> Guardar Cambios';
@@ -4793,7 +4797,6 @@
 
       // ── Ver más ───────────────────────────────────────────
       let verMasAbierto = false;
-      let mostrarTodasCerradas = false;
       let _lastFrankProfit = 0,
         _lastCristProfit = 0;
       let _retiroNombre = "",
@@ -4910,6 +4913,7 @@
         renderMovimientos();
       }
       function filtrarPorProyecto(proyecto) {
+        document.getElementById("toggle-todos-meses").checked = true;
         showTab("movimientos");
         document.getElementById("filter-tipo").value = "";
         document.getElementById("filter-proyecto").value = proyecto;
@@ -4949,6 +4953,7 @@
           "Persona",
           "Origen del dinero",
           "Beneficiario devolución",
+          "Anticipo utilizado",
         ];
         const rows = sorted.map((t) => [
           t.fecha || "",
@@ -4962,6 +4967,7 @@
           t.receptor || "",
           t.fundingSource === "personal" ? "Capital personal" : "Empresa",
           t.beneficiary || "",
+          (t.reserveProject || "").replace(/,/g, ";"),
         ]);
         const csv = [headers, ...rows].map((r) => r.join(",")).join("\n");
         const blob = new Blob(["\ufeff" + csv], {
@@ -5074,6 +5080,8 @@
         rows.push(["Cristian", balances.cristian]);
         rows.push(["Frank", balances.frank]);
         rows.push(["Total", reportState.cash]);
+        rows.push(["Reservado para proyectos", reportState.cashAllocation.reserved]);
+        rows.push(["Dinero sin asignar", reportState.cashAllocation.unassigned]);
         rows.push(["Equilibrio de caja sugerido", settlementText]);
         rows.push(["Capital personal pendiente Frank", reportState.personalDue.frank]);
         rows.push(["Capital personal pendiente Cristian", reportState.personalDue.cristian]);
@@ -5091,6 +5099,7 @@
           "Persona",
           "Origen del dinero",
           "Beneficiario devolución",
+          "Anticipo utilizado",
         ]);
         [...mes]
           .sort((a, b) =>
@@ -5111,6 +5120,7 @@
               t.receptor || "",
               t.fundingSource === "personal" ? "Capital personal" : "Empresa",
               t.beneficiary || "",
+              t.reserveProject || "",
             ]);
           });
 
@@ -5331,12 +5341,35 @@
         const toISO = (d) => d.toISOString().split("T")[0];
         return { desde: toISO(lunes), hasta: toISO(domingo) };
       }
+      function updateReserveSelection(preferred) {
+        const select = document.getElementById("tx-reserve-project");
+        const category = document.getElementById("tx-categoria").value;
+        const company = CAPITAL_GASTO_CATS.includes(category) || document.getElementById("tx-funding").value === "company";
+        const visible = document.getElementById("tx-tipo").value === "gasto" && company && category !== "Retiro de Capital";
+        document.getElementById("campo-anticipo").classList.toggle("hidden", !visible);
+        select.disabled = !visible;
+        const selected = preferred ?? select.value;
+        select.replaceChildren(new Option("Del mismo proyecto, si aplica", ""));
+        if (!visible) return;
+        const partner = socioKey(document.getElementById("tx-receptor").value);
+        const original = transactions.find((tx) => tx.id === editandoId);
+        const options = Object.values(getFinanceState().projects)
+          .filter((project) => !project.closed && project.funds[partner] > 0)
+          .map((project) => project.name);
+        if (original?.reserveProject && partner === socioKey(original.responsible || original.receptor)) {
+          options.push(original.reserveProject);
+        }
+        for (const name of new Set(options.sort())) select.add(new Option(name, name));
+        if (options.includes(selected)) select.value = selected;
+      }
+
       function onCategoriaChange() {
         const category = document.getElementById("tx-categoria").value;
         const expense = document.getElementById("tx-tipo").value === "gasto";
         document.getElementById("campo-capital-personal").classList.toggle("hidden", !expense || CAPITAL_GASTO_CATS.includes(category));
         document.getElementById("campo-devolucion-personal").classList.toggle("hidden", !expense || category !== "Devolución de capital personal");
         updateProyectoRequirement();
+        updateReserveSelection();
         const cat = document.getElementById("tx-categoria").value;
         const isRetiro = cat === "Retiro de Profit";
         const hint = document.getElementById("retiro-profit-hint");
@@ -5440,7 +5473,6 @@
         renderCuentas();
         renderKPIs(mes);
         renderPubWidget();
-        renderProfitMes();
         renderProyectos();
         setTimeout(applySvClass, 50);
         if (currentTab === "movimientos") renderMovimientos();
@@ -6138,58 +6170,32 @@
         document.getElementById("kpi-retiros-capital").textContent =
           fmt(retirosCapitalMes);
 
-        // Saldo acumulado hasta fin del mes seleccionado
-        const lastDay = new Date(mesSel.y, mesSel.m + 1, 0)
-          .toISOString()
-          .split("T")[0];
-        let _frankD = 0,
-          _cristianD = 0;
-        transactions
-          .filter((t) => {
-            const f = t.fecha || "";
-            return f >= CUENTAS_DESDE && f <= lastDay;
-          })
-          .forEach((t) => {
-            const r = (t.receptor || "").trim().toLowerCase();
-            const d = (t.tipo === "ingreso" ? 1 : -1) * (t.monto || 0);
-            if (r === "frank") _frankD += d;
-            else if (r === "cristian") _cristianD += d;
-          });
-        const saldoEl = document.getElementById("kpi-saldo");
         const engineState = getFinanceState();
-        const capitalAcKpi = getOpenProjectsBalance(engineState);
-        const totalKpi = _frankD + _cristianD;
-        const profitKpi = getAvailableProfitInAccounts(engineState);
-        if (saldoEl) {
-          saldoEl.textContent = fmt(totalKpi);
-          saldoEl.style.color = totalKpi >= 0 ? "var(--green)" : "var(--red)";
+        const { reserved, unassigned } = engineState.cashAllocation;
+        const saldoEl = document.getElementById("kpi-saldo");
+        saldoEl.textContent = fmt(engineState.cash);
+        saldoEl.style.color = engineState.cash >= 0 ? "var(--green)" : "var(--red)";
+        document.getElementById("kpi-saldo-capital").textContent = fmt(reserved);
+        document.getElementById("kpi-saldo-profit").textContent = fmt(unassigned);
+        document.getElementById("kpi-reembolsos").textContent = fmt(engineState.personalDueTotal);
+        const detail = document.getElementById("reservas-detalle");
+        detail.replaceChildren();
+        let allocated = 0;
+        for (const project of Object.values(engineState.projects)) {
+          if (project.closed) continue;
+          for (const partner of FINANCE_ENGINE.PARTNERS) {
+            const funds = project.funds[partner];
+            if (funds <= 0) continue;
+            allocated += funds;
+            const row = document.createElement("div");
+            row.innerHTML = `<dt style="overflow-wrap:anywhere">${escapeHtml(project.name)} · ${FINANCE_ENGINE.PARTNER_NAMES[partner]}</dt><dd class="sv whitespace-nowrap">${fmt(funds)}</dd>`;
+            detail.appendChild(row);
+          }
         }
-        const capEl = document.getElementById("kpi-saldo-capital");
-        if (capEl) {
-          capEl.textContent = fmt(capitalAcKpi);
-          capEl.style.color = capitalAcKpi >= 0 ? "var(--blue)" : "var(--red)";
-        }
-        const profEl = document.getElementById("kpi-saldo-profit");
-        if (profEl) {
-          profEl.textContent = fmt(profitKpi);
-          profEl.style.color =
-            profitKpi >= 0 ? "var(--accent-bright)" : "var(--red)";
-        }
-        const engineBalance = engineState.cash;
-        if (saldoEl) {
-          saldoEl.textContent = fmt(engineBalance);
-          saldoEl.style.color = engineBalance >= 0 ? "var(--green)" : "var(--red)";
-        }
-        if (capEl) {
-          capEl.textContent = fmt(capitalAcKpi);
-          capEl.style.color = capitalAcKpi >= 0 ? "var(--blue)" : "var(--red)";
-        }
-        if (profEl) {
-          profEl.textContent = fmt(profitKpi);
-          profEl.style.color =
-            profitKpi >= 0
-              ? "var(--accent-bright)"
-              : "var(--red)";
+        if (allocated - reserved >= 0.01) {
+          const shortfall = document.createElement("div");
+          shortfall.innerHTML = `<dt>Faltante en caja</dt><dd class="sv whitespace-nowrap" style="color:var(--red)">${fmt(reserved - allocated)}</dd>`;
+          detail.appendChild(shortfall);
         }
         ["kpi-saldo", "kpi-saldo-capital", "kpi-saldo-profit"].forEach((id) =>
           flashEl(id),
@@ -6279,7 +6285,7 @@
             ? "translateX(1.25rem)"
             : "translateX(0)";
 
-        const pool = todosMeses ? transactions : txDelMes(transactions);
+        const pool = todosMeses ? transactions.filter((t) => !isInternalFinanceEvent(t)) : txDelMes(transactions);
 
         // Count display
         const countEl = document.getElementById("todos-meses-count");
@@ -6336,7 +6342,7 @@
             (isIn
               ? "border-green-200 bg-green-50"
               : "border-red-100 bg-red-50");
-          div.innerHTML = `<div class="flex justify-between items-start gap-2"><div class="flex-1 min-w-0"><div class="flex items-center gap-2 flex-wrap mb-0.5"><span class="text-xs text-slate-400">${fmtDate(tx.fecha)}${tx.hora ? " · " + tx.hora : ""}</span>${tx.proyecto ? `<span class="text-xs font-semibold text-slate-600 bg-white px-1.5 py-0.5 rounded-md border border-white/10">${tx.proyecto}</span>` : ""}</div><p class="text-sm font-medium text-slate-800 truncate">${tx.descripcion || tx.categoria}</p><div class="flex items-center gap-2 mt-1 flex-wrap"><span class="text-xs px-1.5 py-0.5 rounded-full font-medium ${isIn ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}">${tx.categoria}</span>${tx.fundingSource === "personal" ? `<span class="text-xs" style="color:var(--blue)"> · Capital personal</span>` : ""}${tx.motorType === "personal_repayment" ? `<span class="text-xs"> · Para ${escapeHtml(tx.beneficiary || "")}</span>` : ""}${tx.medio ? `<span class="text-xs text-slate-400">${tx.medio}</span>` : ""}${tx.receptor ? `<span class="text-xs font-semibold text-amber-700">→ ${tx.receptor}</span>` : ""}</div></div><div class="flex flex-col items-end gap-2 flex-shrink-0"><span class="text-base font-bold whitespace-nowrap ${isIn ? "text-green-600" : "text-red-600"}">${isIn ? "+" : "-"}${fmt(tx.monto)}</span><div class="flex gap-2"><button onclick="editTransaction('${tx.id}')" class="text-slate-300 hover:text-slate-700 transition"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteTransaction('${tx.id}')" class="text-slate-300 hover:text-red-500 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div></div>`;
+          div.innerHTML = `<div class="flex justify-between items-start gap-2"><div class="flex-1 min-w-0"><div class="flex items-center gap-2 flex-wrap mb-0.5"><span class="text-xs text-slate-400">${fmtDate(tx.fecha)}${tx.hora ? " · " + tx.hora : ""}</span>${tx.proyecto ? `<span class="text-xs font-semibold text-slate-600 bg-white px-1.5 py-0.5 rounded-md border border-white/10">${escapeHtml(tx.proyecto)}</span>` : ""}</div><p class="text-sm font-medium text-slate-800 truncate">${escapeHtml(tx.descripcion || tx.categoria || "")}</p><div class="flex items-center gap-2 mt-1 flex-wrap"><span class="text-xs px-1.5 py-0.5 rounded-full font-medium ${isIn ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}">${tx.categoria}</span>${tx.fundingSource === "personal" ? `<span class="text-xs" style="color:var(--blue)"> · Capital personal</span>` : ""}${tx.reserveProject ? `<span class="text-xs" style="color:var(--blue)"> · Anticipo: ${escapeHtml(tx.reserveProject)}</span>` : ""}${tx.motorType === "personal_repayment" ? `<span class="text-xs"> · Para ${escapeHtml(tx.beneficiary || "")}</span>` : ""}${tx.medio ? `<span class="text-xs text-slate-400">${tx.medio}</span>` : ""}${tx.receptor ? `<span class="text-xs font-semibold text-amber-700">→ ${tx.receptor}</span>` : ""}</div></div><div class="flex flex-col items-end gap-2 flex-shrink-0"><span class="text-base font-bold whitespace-nowrap ${isIn ? "text-green-600" : "text-red-600"}">${isIn ? "+" : "-"}${fmt(tx.monto)}</span><div class="flex gap-2"><button title="Editar" aria-label="Editar movimiento" onclick="editTransaction('${tx.id}')" class="text-slate-300 hover:text-slate-700 transition"><i data-lucide="pencil" class="w-4 h-4"></i></button><button title="Eliminar" aria-label="Eliminar movimiento" onclick="deleteTransaction('${tx.id}')" class="text-slate-300 hover:text-red-500 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div></div>`;
           tc.appendChild(div);
         });
 
@@ -6350,7 +6356,7 @@
           const isIn = tx.tipo === "ingreso";
           const tr = document.createElement("tr");
           tr.className = "hover:bg-white/10 transition";
-          tr.innerHTML = `<td class="px-3 py-3 whitespace-nowrap text-xs text-slate-500">${fmtDate(tx.fecha)}<br><span class="text-slate-400">${tx.hora || ""}</span></td><td class="px-3 py-3 whitespace-nowrap text-sm font-medium text-slate-700">${tx.proyecto || "--"}</td><td class="px-3 py-3 text-sm text-slate-500 max-w-xs truncate" title="${(tx.descripcion || "").replace(/"/g, "&quot;")}">${tx.descripcion || "--"}</td><td class="px-3 py-3 whitespace-nowrap"><span class="px-2 py-0.5 text-xs font-semibold rounded-full ${isIn ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}">${tx.categoria}</span>${tx.fundingSource === "personal" ? `<span class="text-xs" style="color:var(--blue)"> · Capital personal</span>` : ""}${tx.motorType === "personal_repayment" ? `<span class="text-xs"> · Para ${escapeHtml(tx.beneficiary || "")}</span>` : ""}</td><td class="px-3 py-3 whitespace-nowrap text-xs text-slate-500">${tx.medio || "--"}</td><td class="px-3 py-3 whitespace-nowrap text-xs font-semibold text-amber-700">${tx.receptor || "--"}</td><td class="px-3 py-3 whitespace-nowrap text-sm text-right font-bold ${isIn ? "text-green-600" : "text-red-600"}">${isIn ? "+" : "-"}${fmt(tx.monto)}</td><td class="px-3 py-3 text-center"><div class="flex items-center justify-center gap-1"><button onclick="editTransaction('${tx.id}')" class="text-slate-300 hover:text-slate-700 p-1 transition"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteTransaction('${tx.id}')" class="text-slate-300 hover:text-red-500 p-1 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></td>`;
+          tr.innerHTML = `<td class="px-3 py-3 whitespace-nowrap text-xs text-slate-500">${fmtDate(tx.fecha)}<br><span class="text-slate-400">${tx.hora || ""}</span></td><td class="px-3 py-3 whitespace-nowrap text-sm font-medium text-slate-700">${escapeHtml(tx.proyecto || "--")}</td><td class="px-3 py-3 text-sm text-slate-500 max-w-xs truncate" title="${escapeHtml(tx.descripcion || "")}">${escapeHtml(tx.descripcion || "--")}</td><td class="px-3 py-3 whitespace-nowrap"><span class="px-2 py-0.5 text-xs font-semibold rounded-full ${isIn ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}">${tx.categoria}</span>${tx.fundingSource === "personal" ? `<span class="text-xs" style="color:var(--blue)"> · Capital personal</span>` : ""}${tx.reserveProject ? `<span class="text-xs" style="color:var(--blue)"> · Anticipo: ${escapeHtml(tx.reserveProject)}</span>` : ""}${tx.motorType === "personal_repayment" ? `<span class="text-xs"> · Para ${escapeHtml(tx.beneficiary || "")}</span>` : ""}</td><td class="px-3 py-3 whitespace-nowrap text-xs text-slate-500">${tx.medio || "--"}</td><td class="px-3 py-3 whitespace-nowrap text-xs font-semibold text-amber-700">${tx.receptor || "--"}</td><td class="px-3 py-3 whitespace-nowrap text-sm text-right font-bold ${isIn ? "text-green-600" : "text-red-600"}">${isIn ? "+" : "-"}${fmt(tx.monto)}</td><td class="px-3 py-3 text-center"><div class="flex items-center justify-center gap-1"><button title="Editar" aria-label="Editar movimiento" onclick="editTransaction('${tx.id}')" class="text-slate-300 hover:text-slate-700 p-1 transition"><i data-lucide="pencil" class="w-4 h-4"></i></button><button title="Eliminar" aria-label="Eliminar movimiento" onclick="deleteTransaction('${tx.id}')" class="text-slate-300 hover:text-red-500 p-1 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></td>`;
           tb.appendChild(tr);
         });
         lucide.createIcons();
@@ -6830,6 +6836,15 @@
 
       let proyectoPendienteCierre = null;
 
+      function fechaMinimaCierre(nombre) {
+        return transactions.reduce((last, tx) => {
+          if (!tx.fecha || tx.fecha <= last || isInternalFinanceEvent(tx)) return last;
+          return sameCanonicalProject(tx.project || tx.proyecto, nombre) ||
+            (tx.reserveProject && sameCanonicalProject(tx.reserveProject, nombre))
+            ? tx.fecha : last;
+        }, FINANCE_OPENING.asOf);
+      }
+
       function cierreStat(label, value, color) {
         return `<div style="background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:10px;text-align:center"><p style="font-size:.62rem;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px">${label}</p><p class="sv" style="font-size:.82rem;font-weight:800;color:${color}">${fmt(value)}</p></div>`;
       }
@@ -6838,8 +6853,15 @@
         const check = document.getElementById("cierre-proyecto-check");
         const button = document.getElementById("cierre-proyecto-confirmar");
         if (!check || !button) return;
-        button.disabled = !check.checked;
-        button.style.opacity = check.checked ? "1" : ".45";
+        const date = document.getElementById("cierre-fecha");
+        const valid = date.validity.valid;
+        const info = document.getElementById("cierre-fecha-info");
+        document.getElementById("cierre-proyecto-compensacion").hidden = date.value !== date.max;
+        info.textContent = valid ? "Desde el " + fmtDate(date.min)
+          : "Elige una fecha entre " + fmtDate(date.min) + " y " + fmtDate(date.max) + ".";
+        info.style.color = valid ? "var(--text2)" : "var(--red)";
+        button.disabled = !check.checked || !valid || !!proyectoPendienteCierre?.saving;
+        button.style.opacity = button.disabled ? ".45" : "1";
       }
 
       function cerrarRevisionCierre() {
@@ -6869,7 +6891,13 @@
           );
           return;
         }
-        const balances = getPartnerBalances(state);
+        const date = document.getElementById("cierre-fecha");
+        date.min = fechaMinimaCierre(projectName);
+        date.max = fechaColombia();
+        date.value = date.max;
+        document.getElementById("cierre-proyecto-socios").classList.toggle("hidden",
+          project.incomeByPartner.frank + project.incomeByPartner.cristian !== project.income ||
+          project.expenseByPartner.frank + project.expenseByPartner.cristian !== project.expenses);
         const amount = state.settlement ? Math.round(state.settlement.amount) : 0;
         const from = state.settlement ? FINANCE_ENGINE.PARTNER_NAMES[state.settlement.from] : "";
         const to = state.settlement ? FINANCE_ENGINE.PARTNER_NAMES[state.settlement.to] : "";
@@ -6905,7 +6933,15 @@
         const pending = proyectoPendienteCierre;
         const button = document.getElementById("cierre-proyecto-confirmar");
         const check = document.getElementById("cierre-proyecto-check");
-        if (!pending || !check || !check.checked || !button) return;
+        if (!pending || !check || !check.checked || !button || button.disabled) return;
+        const date = document.getElementById("cierre-fecha");
+        date.min = fechaMinimaCierre(pending.name);
+        date.max = fechaColombia();
+        if (!date.validity.valid) {
+          actualizarBotonCierre();
+          return;
+        }
+        pending.saving = true;
         button.disabled = true;
         button.textContent = "Cerrando...";
         try {
@@ -6913,8 +6949,16 @@
           if (isProjectClosed(pending.name, state)) {
             throw new Error("El proyecto ya está cerrado.");
           }
+          const project = state.projects[pending.name];
+          if (!project || project.income !== pending.income || project.expenses !== pending.expenses) {
+            throw new Error("Los movimientos cambiaron. Vuelve a revisar el cierre.");
+          }
           await saveFinanceEvents([
             makeFinanceEvent("project_close", {
+              fecha: date.value,
+              hora: date.value < date.max ? "23:59" : new Date().toLocaleTimeString("es-CO", {
+                hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Bogota",
+              }),
               project: pending.name,
               proyecto: pending.name,
               projectId: pending.projectId,
@@ -6925,7 +6969,7 @@
                 profit: pending.profit,
                 incomeByPartner: pending.incomeByPartner,
                 expenseByPartner: pending.expenseByPartner,
-                settlement: pending.settlement,
+                settlement: date.value === date.max ? pending.settlement : null,
               },
             }),
           ]);
@@ -6934,6 +6978,7 @@
         } catch (e) {
           showToast("No se pudo cerrar: " + e.message, "delete");
         } finally {
+          pending.saving = false;
           button.textContent = "Cerrar definitivamente";
           actualizarBotonCierre();
         }
@@ -6953,13 +6998,11 @@
               ? "var(--accent-bright)"
               : "var(--green)"
             : "var(--red)";
-        const toggleLabel = esHistorial
-          ? "Historial"
-          : p.cerrado
-            ? "Cerrado"
-            : "Revisar cierre";
+        const toggleLabel = esHistorial ? "Historial" : "Revisar cierre";
         const profitLabel = p.cerrado ? "Profit" : "Balance";
-        const statusText = p.empty ? "Sin movimientos" : esHistorial ? "Historial" : p.cerrado ? "Cerrado" : "Activo";
+        const statusText = p.cerrado
+          ? (p.closedOn ? "Cerrado el " + fmtDate(p.closedOn) : "Sin fecha de cierre")
+          : p.empty ? "Sin movimientos" : esHistorial ? "Historial" : "Activo";
         const statusColor = p.cerrado ? "var(--accent)" : "var(--blue)";
         const statusBg = p.cerrado
           ? "rgba(184,144,77,0.15)"
@@ -6970,15 +7013,15 @@
         div.innerHTML = `<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px">
   <div style="flex:1;min-width:0">
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px">
-      <span style="font-size:0.875rem;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px">${escapeHtml(p.nombre)}</span>
+      <span style="font-size:0.875rem;font-weight:700;color:var(--text);overflow-wrap:anywhere">${escapeHtml(p.nombre)}</span>
       <span style="font-size:0.62rem;font-weight:700;padding:2px 7px;border-radius:999px;background:${statusBg};color:${statusColor};flex-shrink:0">${statusText}</span>
     </div>
   </div>
-  ${p.empty ? "" : `<button type="button" style="display:flex;align-items:center;gap:5px;flex-shrink:0;padding:6px 8px;border-radius:6px;border:1px solid ${p.cerrado ? "rgba(184,144,77,.35)" : "rgba(56,189,248,.4)"};color:${p.cerrado ? "var(--accent-bright)" : "var(--blue)"};font-size:.67rem;font-weight:700" class="proj-toggle-label" aria-label="${toggleLabel}: ${escapeHtml(p.nombre)}">
-    <i data-lucide="${p.cerrado ? "lock-keyhole" : "clipboard-check"}" style="width:13px;height:13px"></i><span>${toggleLabel}</span>
+  ${p.empty || p.cerrado ? "" : `<button type="button" style="display:flex;align-items:center;gap:5px;flex-shrink:0;padding:6px 8px;border-radius:6px;border:1px solid rgba(56,189,248,.4);color:var(--blue);font-size:.67rem;font-weight:700" class="proj-toggle-label" aria-label="${toggleLabel}: ${escapeHtml(p.nombre)}">
+    <i data-lucide="clipboard-check" style="width:13px;height:13px"></i><span>${toggleLabel}</span>
   </button>`}
 </div>
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
+<div class="project-amounts">
   <div>
     <p style="font-size:0.62rem;color:var(--text2);margin-bottom:2px;text-transform:uppercase;letter-spacing:.04em">Ingresos</p>
     <p class="sv" style="font-size:0.8rem;font-weight:700;color:var(--green)">${fmt(p.ingresos)}</p>
@@ -6997,6 +7040,17 @@
           filtrarPorProyecto(p.nombre);
         });
         const closeButton = div.querySelector(".proj-toggle-label");
+        if (p.cerrado) {
+          div.tabIndex = 0;
+          div.setAttribute("role", "button");
+          div.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              filtrarPorProyecto(p.nombre);
+            }
+          });
+          return div;
+        }
         if (closeButton)
           closeButton.addEventListener("click", (e) => {
             e.preventDefault();
@@ -7008,103 +7062,37 @@
               );
               return;
             }
-            if (p.cerrado) {
-              showToast(
-                "Este proyecto ya esta cerrado y no se puede abrir de nuevo.",
-                "info",
-              );
-              return;
-            }
             toggleProyectoCerrado(p.nombre);
           });
         return div;
       }
 
-      function renderProfitMes() {
-        const noProj = new Set(
-          [
-            ...CATS.gasto,
-            ...CATS.ingreso,
-            "Operación General",
-            "Sin Proyecto",
-          ].map((s) => s.toLowerCase()),
-        );
-        const isNonProject = (n) => {
-          const nl = (n || "").trim().toLowerCase();
-          return !nl || noProj.has(nl) || nl.startsWith("publicidad");
-        };
-        const prefix = mesSel.y + "-" + String(mesSel.m + 1).padStart(2, "0");
-        // Proyectos que recibieron Saldo Final este mes
-        const conSaldoFinal = new Set(
-          transactions
-            .filter(
-              (t) =>
-                t.categoria === "Saldo Final" &&
-                (t.fecha || "").startsWith(prefix) &&
-                t.proyecto &&
-                !isNonProject(t.proyecto),
-            )
-            .map((t) => t.proyecto),
-        );
-        const section = document.getElementById("profit-mes-section");
-        const list = document.getElementById("profit-mes-list");
+      function renderCerrados(cerrados) {
+        const month = mesSel.y + "-" + String(mesSel.m + 1).padStart(2, "0");
+        const monthProjects = cerrados.filter((p) => p.closedOn?.startsWith(month));
+        document.getElementById("profit-mes-section").style.display = monthProjects.length ? "" : "none";
+        document.getElementById("profit-mes-periodo").textContent = "· " + MESES[mesSel.m] + " " + mesSel.y;
+        const total = monthProjects.reduce((sum, p) => sum + p.net, 0);
         const totalEl = document.getElementById("profit-mes-total");
-        const perEl = document.getElementById("profit-mes-periodo");
-        if (!section || !list) return;
-        if (conSaldoFinal.size === 0) {
-          section.style.display = "none";
-          return;
+        totalEl.textContent = fmt(total);
+        totalEl.style.color = total >= 0 ? "var(--green)" : "var(--red)";
+
+        const list = document.getElementById("cerrados-list");
+        list.replaceChildren();
+        const all = document.getElementById("cerrados-periodo").value === "all";
+        const today = fechaColombia();
+        const cutoff = new Date(Date.parse(today) - 30 * 86400000).toISOString().slice(0, 10);
+        const visible = cerrados
+          .filter((p) => all || (p.closedOn > cutoff && p.closedOn <= today))
+          .sort((a, b) => (b.closedOn || "").localeCompare(a.closedOn || "") || a.nombre.localeCompare(b.nombre));
+        if (!visible.length) {
+          const empty = document.createElement("p");
+          empty.className = "text-sm py-3";
+          empty.style.color = "var(--text2)";
+          empty.textContent = all ? "No hay proyectos cerrados." : "Sin cierres en los últimos 30 días.";
+          list.appendChild(empty);
         }
-        section.style.display = "";
-        if (perEl) perEl.textContent = "· " + MESES[mesSel.m] + " " + mesSel.y;
-        const proyectos = [];
-        conSaldoFinal.forEach((nombre) => {
-          const txP = transactions.filter(
-            (t) =>
-              t.proyecto === nombre &&
-              t.categoria !== TRANSFER_CAT &&
-              t.categoria !== CAPITAL_INGRESO_CAT &&
-              !CAPITAL_GASTO_CATS.includes(t.categoria),
-          );
-          const ingresos = txP
-            .filter((t) => t.tipo === "ingreso")
-            .reduce((s, t) => s + t.monto, 0);
-          const gastos = txP
-            .filter((t) => t.tipo === "gasto")
-            .reduce((s, t) => s + t.monto, 0);
-          const net = ingresos - gastos;
-          proyectos.push({ nombre, ingresos, gastos, net });
-        });
-        proyectos.sort((a, b) => b.net - a.net);
-        const totalProfit = proyectos.reduce((s, p) => s + p.net, 0);
-        if (totalEl) {
-          totalEl.textContent = fmt(totalProfit);
-          totalEl.style.color =
-            totalProfit >= 0 ? "var(--green)" : "var(--red)";
-        }
-        list.innerHTML = "";
-        proyectos.forEach((p) => {
-          const netColor = p.net >= 0 ? "var(--green)" : "var(--red)";
-          const margen =
-            p.ingresos > 0
-              ? ((p.net / p.ingresos) * 100).toFixed(0) + "%"
-              : "--";
-          const div = document.createElement("div");
-          div.className = "rounded-xl p-3 transition";
-          div.style.cssText =
-            "background:rgba(34,214,138,0.06);border:1px solid rgba(34,214,138,0.2);cursor:pointer";
-          div.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-  <span style="font-size:0.875rem;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%">${escapeHtml(p.nombre)}</span>
-  <span class="sv" style="font-size:0.875rem;font-weight:800;color:${netColor};flex-shrink:0">${fmt(p.net)}</span>
-</div>
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
-  <div><p style="font-size:0.62rem;color:var(--text2);text-transform:uppercase;letter-spacing:.04em">Ingresos</p><p class="sv" style="font-size:0.8rem;font-weight:700;color:var(--green)">${fmt(p.ingresos)}</p></div>
-  <div><p style="font-size:0.62rem;color:var(--text2);text-transform:uppercase;letter-spacing:.04em">Gastos</p><p class="sv" style="font-size:0.8rem;font-weight:700;color:var(--red)">${fmt(p.gastos)}</p></div>
-  <div><p style="font-size:0.62rem;color:var(--text2);text-transform:uppercase;letter-spacing:.04em">Margen</p><p style="font-size:0.8rem;font-weight:700;color:var(--text)">${margen}</p></div>
-</div>`;
-          div.addEventListener("click", () => filtrarPorProyecto(p.nombre));
-          list.appendChild(div);
-        });
+        visible.forEach((p) => list.appendChild(crearTarjetaProyecto(p)));
       }
 
       function renderProyectos() {
@@ -7155,8 +7143,6 @@
           }
         });
 
-        let capitalTrabajo = 0;
-        let profitReal = 0;
         const activos = [],
           cerrados = [];
         Object.entries(projMap).forEach(([projectKey, v]) => {
@@ -7170,28 +7156,23 @@
             gastos: v.gastos,
             net: engineProject && engineProject.closed ? engineProject.profit : net,
             cerrado: esCerrado,
+            closedOn: engineProject?.closedOn || "",
             legacy: !engineProject,
             empty: v.empty,
           };
           if (esCerrado) {
-            if (engineProject) profitReal += engineProject.profit;
             cerrados.push(entry);
           } else {
             activos.push(entry);
           }
         });
-        capitalTrabajo = activos.reduce((total, project) => total + project.net, 0);
+        const capitalTrabajo = activos.reduce((total, project) => total + project.net, 0);
+        renderCerrados(cerrados);
 
         const ctEl = document.getElementById("proj-capital-trabajo");
-        const prEl = document.getElementById("proj-profit-real");
         if (ctEl) {
           ctEl.textContent = fmt(capitalTrabajo);
           ctEl.style.color = capitalTrabajo >= 0 ? "var(--blue)" : "var(--red)";
-        }
-        if (prEl) {
-          prEl.textContent = fmt(profitReal);
-          prEl.style.color =
-            profitReal >= 0 ? "var(--accent-bright)" : "var(--red)";
         }
 
         const list = document.getElementById("proyectos-list");
@@ -7199,11 +7180,9 @@
         list.innerHTML = "";
 
         activos.sort((a, b) => b.net - a.net);
-        cerrados.sort((a, b) => b.net - a.net);
-
-        if (activos.length === 0 && cerrados.length === 0) {
+        if (activos.length === 0) {
           list.innerHTML =
-            '<p class="text-center py-6 text-sm" style="color:var(--text2)">Todavía no hay proyectos registrados.</p>';
+            '<p class="text-center py-6 text-sm" style="color:var(--text2)">No hay proyectos activos.</p>';
           return;
         }
 
@@ -7211,57 +7190,13 @@
           const h = document.createElement("p");
           h.style.cssText =
             "font-size:0.62rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--blue);margin-bottom:8px;margin-top:4px";
-          h.textContent = "En proceso · Capital de trabajo";
+          h.textContent = "En proceso";
           list.appendChild(h);
           activos.forEach((p, i) => {
             const card = crearTarjetaProyecto(p);
             card.style.animationDelay = i * 0.06 + "s";
             list.appendChild(card);
           });
-        }
-
-        if (cerrados.length > 0) {
-          const h2 = document.createElement("p");
-          h2.style.cssText =
-            "font-size:0.62rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;margin-top:16px";
-          h2.textContent = "Cerrados · Profit real";
-          list.appendChild(h2);
-          // Sort by most recent transaction date
-          const lastFechaMap = {};
-          transactions.forEach((t) => {
-            if (!t.proyecto || !t.fecha) return;
-            if (!lastFechaMap[t.proyecto] || t.fecha > lastFechaMap[t.proyecto])
-              lastFechaMap[t.proyecto] = t.fecha;
-          });
-          cerrados.sort((a, b) =>
-            (lastFechaMap[b.nombre] || "").localeCompare(
-              lastFechaMap[a.nombre] || "",
-            ),
-          );
-          const MAX_C = 4;
-          const visibleC = mostrarTodasCerradas
-            ? cerrados
-            : cerrados.slice(0, MAX_C);
-          visibleC.forEach((p, i) => {
-            const card = crearTarjetaProyecto(p);
-            card.style.animationDelay = (activos.length + i + 1) * 0.06 + "s";
-            list.appendChild(card);
-          });
-          if (cerrados.length > MAX_C) {
-            const btnM = document.createElement("button");
-            btnM.className =
-              "w-full text-xs font-semibold py-2 rounded-xl mt-2 transition";
-            btnM.style.cssText =
-              "background:rgba(184,144,77,0.1);border:1px solid rgba(184,144,77,0.25);color:var(--accent)";
-            btnM.textContent = mostrarTodasCerradas
-              ? "Ver menos"
-              : "Ver " + (cerrados.length - MAX_C) + " más";
-            btnM.addEventListener("click", () => {
-              mostrarTodasCerradas = !mostrarTodasCerradas;
-              renderProyectos();
-            });
-            list.appendChild(btnM);
-          }
         }
       }
 
@@ -7363,6 +7298,8 @@
                     ? "income"
                     : "expense";
           const fundingSource = motorType === "expense" ? document.getElementById("tx-funding").value : "company";
+          const reserveSelect = document.getElementById("tx-reserve-project");
+          const reserveProject = reserveSelect.disabled ? "" : reserveSelect.value;
           const beneficiary = motorType === "personal_repayment" ? document.getElementById("tx-beneficiary").value : "";
           const requiresProject =
             motorType === "income" ||
@@ -7384,6 +7321,7 @@
               const edited = {
                 ...original,
                 fundingSource,
+                reserveProject,
                 beneficiary,
                 settlementVersion: 2,
                 tipo,
@@ -7398,6 +7336,7 @@
                 medio: document.getElementById("tx-medio").value,
                 receptor: responsable,
               };
+              if (original.amount != null) edited.amount = monto;
               if (fundingSource === "personal" && !isAfterFinanceOpening(edited)) throw new Error("Este pago pertenece al saldo de apertura. Requiere conciliación antes de reclasificarlo.");
               if (original.motorVersion === FINANCE_ENGINE.ENGINE_VERSION) {
                 edited.motorVersion = FINANCE_ENGINE.ENGINE_VERSION;
@@ -7421,6 +7360,7 @@
             const saved = await saveFinanceEvents([
               makeFinanceEvent(motorType, {
                 fundingSource,
+                reserveProject,
                 beneficiary,
                 settlementVersion: 2,
                 tipo: tipo,
@@ -8026,11 +7966,11 @@
             if (sessionStorage.getItem(swReloadKey)) return;
             sessionStorage.setItem(swReloadKey, "1");
             const refreshedUrl = new URL(window.location.href);
-            refreshedUrl.searchParams.set("_cbd_build", "53");
+            refreshedUrl.searchParams.set("_cbd_build", "54");
             window.location.replace(refreshedUrl.href);
           });
           navigator.serviceWorker
-            .register("/sw.js?build=manual-repayment-v53", { updateViaCache: "none" })
+            .register("/sw.js?build=project-reserves-v54", { updateViaCache: "none" })
             .then((registration) => registration.update())
             .catch(() => {});
         });

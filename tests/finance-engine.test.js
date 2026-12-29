@@ -865,4 +865,74 @@ function assertValid(state) {
   assert.equal(state.settlement.amount, 60000);
 }
 
+// Same jobs, two possible funding assignments. A deficit does not free cash.
+{
+  const opening = { asOf: "2026-10-01", cash: 1035131, capital: { frank: 330000, cristian: 705131 } };
+  const job = (type, project, partner, monto, data) => event(type, {
+    fecha: "2026-11-19", project, monto, receptor: partner, responsible: partner, ...data,
+  });
+  const entries = [
+    job("income", "A", "Cristian", 2500000),
+    job("expense", "A", "Cristian", 1000000),
+    job("expense", "A", "Frank", 190000),
+    job("expense", "A", "Frank", 600000, { fundingSource: "personal" }),
+    job("expense", "Loss", "Frank", 140000),
+    job("expense", "Personal", "Cristian", 11500000, { fundingSource: "personal" }),
+    job("expense", "Open", "Frank", 434000),
+    job("income", "Open", "Frank", 1500000),
+    job("expense", "Open", "Frank", 114100),
+    job("income", "B", "Frank", 1000000),
+    job("expense", "B", "Frank", 150000),
+    job("expense", "B", "Frank", 150000),
+    job("profit_withdrawal", "", "Frank", 700000),
+    event("project_close", { project: "B", fecha: "2026-12-28" }),
+  ];
+  const original = calculate(entries.concat(
+    job("expense", "B", "Cristian", 350000),
+    job("profit_withdrawal", "B", "Cristian", 350000),
+  ), opening);
+  assertValid(original);
+  assert.deepStrictEqual(original.cashAllocation, { reserved: 2451900, unassigned: 5131 });
+  const corrected = entries.concat(
+    job("expense", "B", "Cristian", 300000, { reserveProject: "A" }),
+    job("profit_withdrawal", "B", "Cristian", 500000, { reserveProject: "A" }),
+  );
+  const s = calculate(corrected, opening);
+  assertValid(s);
+  assert.deepStrictEqual(s.balanceByPartner, { frank: 951900, cristian: 1405131 });
+  assert.deepStrictEqual(s.cashAllocation, { reserved: 1651900, unassigned: 705131 });
+  assert.equal(s.projects.A.funds.cristian, 700000);
+  assert.equal(s.projects.A.expenses, 1790000);
+  assert.equal(s.projects.B.profit, 400000);
+  assert.equal(s.projects.B.closedOn, "2026-12-28");
+  assert.equal(s.personalDue.frank, 600000);
+  assert.equal(s.cash, 2357031);
+  const closed = calculate(corrected.concat(
+    event("project_close", { project: "Loss", fecha: "2026-12-27" }),
+    event("project_close", { project: "Personal", fecha: "2026-12-27" }),
+    job("income", "Open", "Frank", 100000, { archived: true }),
+  ), opening);
+  assertValid(closed);
+  assert.deepStrictEqual(closed.cashAllocation, s.cashAllocation);
+  assert.deepStrictEqual(closed.balanceByPartner, s.balanceByPartner);
+  const repaid = calculate(corrected.concat(job("personal_repayment", "", "Cristian", 600000, {
+    fecha:"2026-12-29", beneficiary:"Frank", reserveProject:"A",
+  })), opening);
+  assertValid(repaid);
+  assert.deepStrictEqual(repaid.cashAllocation, { reserved: 1051900, unassigned: 705131 });
+  assert.equal(repaid.personalDue.frank, 0);
+  assert.equal(repaid.projects.A.expenses, s.projects.A.expenses);
+  for (const [partner, fecha, value, code] of [
+    ["Frank", "2026-12-01", 1, "RESERVE_INSUFFICIENT"],
+    ["Cristian", "2026-11-18", 1, "RESERVE_UNAVAILABLE"],
+    ["Cristian", "2026-12-01", 700001, "RESERVE_INSUFFICIENT"],
+  ]) {
+    const invalid = calculate(corrected.concat(job("expense", "Open", partner, value, {
+      fecha, reserveProject: "A",
+    })), opening);
+    assert.equal(invalid.validation.errors[0].code, code);
+    assert.equal(invalid.cash, s.cash);
+  }
+}
+
 console.log("finance-engine: all tests passed");

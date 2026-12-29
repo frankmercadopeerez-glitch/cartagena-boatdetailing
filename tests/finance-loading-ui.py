@@ -51,7 +51,12 @@ try:
         assert not page.locator('#data-loading').is_visible()
         assert page.evaluate('getFinanceState().cash') == 5425593
         before=page.locator('#cuenta-frank-val').inner_text()
-        assert '2.774.525' in before # Exact on first paint, no animation from zero.
+        # Round the shared opening peso once, matching the sum on first paint.
+        assert '2.774.524' in before
+        assert '2.651.069' in page.locator('#cuenta-cristian-val').inner_text()
+        assert '5.425.593' in page.locator('#kpi-saldo').inner_text()
+        assert '123.456' in page.locator('#kpi-saldo-capital').inner_text()
+        assert '5.302.137' in page.locator('#kpi-saldo-profit').inner_text()
         assert page.locator('#sync-status').get_attribute('title') == 'Cuentas actualizadas'
         page.evaluate('qa.emit("transacciones",true)')
         assert page.locator('#cuenta-frank-val').inner_text() == before

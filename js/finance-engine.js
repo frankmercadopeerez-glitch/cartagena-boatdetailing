@@ -170,6 +170,7 @@
         name,
         income: 0,
         incomeByPartner: { frank: 0, cristian: 0 },
+        funds: clonePartners(),
         expenses: 0,
         expenseByPartner: { frank: 0, cristian: 0 },
         capital: { frank: 0, cristian: 0 },
@@ -189,6 +190,8 @@
         name,
         income: money(project.income),
         incomeByPartner: clonePartners(project.incomeByPartner),
+        // The opening balance already includes historical work, not new advances.
+        funds: clonePartners(project.funds),
         expenses: money(project.expenses),
         expenseByPartner: clonePartners(project.expenseByPartner),
         capital: clonePartners(project.capital),
@@ -241,6 +244,41 @@
     );
   }
 
+  // The job that earned/incurred an amount and the advance that paid for it
+  // need not be the same. These allocations never post another cash movement.
+  function debitAdvance(state, event, partner, amount) {
+    const name = event.reserveProject || projectName(event);
+    const project = state.projects[name];
+    if (project && project.funds && !project.closed) {
+      project.funds[partner] -= amount;
+    }
+  }
+
+  function validAdvance(state, event) {
+    const project = state.projects[event.reserveProject];
+    const partner = partnerKey(event.responsible);
+    if (!project?.funds || project.closed) {
+      addError(state, "RESERVE_UNAVAILABLE", "El anticipo seleccionado no estaba activo en esa fecha.", event);
+      return false;
+    }
+    if (!partner || eventAmount(event) > positiveMoney(project.funds[partner])) {
+      addError(state, "RESERVE_INSUFFICIENT", "El monto supera lo que le quedaba a ese socio del anticipo en esa fecha.", event);
+      return false;
+    }
+    return true;
+  }
+
+  function allocateCash(state) {
+    let earmarked = 0;
+    for (const project of Object.values(state.projects)) {
+      if (project.closed) continue;
+      // Net each payer's movements before clamping, even for out-of-order entries.
+      for (const partner of PARTNERS) earmarked += positiveMoney(project.funds[partner]);
+    }
+    const reserved = Math.min(positiveMoney(state.cash), money(earmarked));
+    return { reserved, unassigned: positiveMoney(state.cash - reserved) };
+  }
+
   function usesAutomaticPersonalRepayment(event) {
     const date = eventDate(event);
     return date >= AUTO_PERSONAL_REPAYMENT_FROM && date < MANUAL_PERSONAL_REPAYMENT_FROM;
@@ -287,7 +325,7 @@
     state.partnerIncome[partner] += amount;
     target.income += amount;
     target.incomeByPartner[partner] += amount;
-    replayLegacyRepayment(state, event, partner);
+    target.funds[partner] += amount - (replayLegacyRepayment(state, event, partner) || 0);
   }
 
   function applyLegacyIncomeAllocation(state, event) {
@@ -335,6 +373,7 @@
     } else {
       state.cash -= amount;
       state.activePartnerExpenses[partner] += amount;
+      debitAdvance(state, event, partner, amount);
     }
     state.totalExpenses += amount;
     state.partnerExpenses[partner] += amount;
@@ -370,6 +409,7 @@
     state.personalReturned[beneficiary] += amount;
     state.cash -= amount;
     state.accountWithdrawals[payer] += amount;
+    debitAdvance(state, event, payer, amount);
   }
 
   function applyCapitalContribution(state, event) {
@@ -390,6 +430,7 @@
     state.capitalActive += amount;
     state.capital[partner] += amount;
     target.capital[partner] += amount;
+    target.funds[partner] += amount;
   }
 
   function applyCapitalWithdrawal(state, event) {
@@ -414,6 +455,7 @@
     state.capitalActive -= amount;
     state.capital[partner] -= amount;
     target.capital[partner] -= amount;
+    target.funds[partner] -= amount;
   }
 
   function applyProfitWithdrawal(state, event) {
@@ -438,6 +480,7 @@
     state.profitAvailable[partner] -= profitPortion;
     state.accountWithdrawals[partner] += amount;
     state.profitWithdrawals += profitPortion;
+    debitAdvance(state, event, partner, amount);
   }
 
   function applyCapitalTransfer(state, event) {
@@ -522,6 +565,7 @@
     target.profit = projectProfit;
     target.closed = true;
     target.closeId = event.id || null;
+    target.closedOn = event.fecha || "";
     target.closeSnapshot = {
       income: target.income,
       expenses: target.expenses,
@@ -588,6 +632,9 @@
 
     events.forEach((event, index) => {
       const type = eventType(event);
+      if (event.reserveProject && event.fundingSource !== "personal" &&
+          ["expense", "personal_repayment", "profit_withdrawal"].includes(type) &&
+          !validAdvance(state, event)) return;
       if (type === "income") applyIncome(state, event);
       else if (type === "legacy_income_allocation") applyLegacyIncomeAllocation(state, event);
       else if (type === "expense") applyExpense(state, event);
@@ -604,6 +651,7 @@
     state.capitalActive = money(state.capitalActive);
     state.profitTotal = money(state.profitTotal);
     state.cash = money(state.cash);
+    state.cashAllocation = allocateCash(state);
     state.totalIncome = money(state.totalIncome);
     state.totalExpenses = money(state.totalExpenses);
     state.profitAvailableTotal = money(state.profitAvailable.frank + state.profitAvailable.cristian);
