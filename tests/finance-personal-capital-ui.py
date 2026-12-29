@@ -95,7 +95,35 @@ try:
         assert page.evaluate('getFinanceState().validation.valid')
         assert page.locator('#btn-equilibrar').is_visible()
         assert page.locator('#btn-equilibrar').get_attribute('data-amount') == '25000'
-        page.evaluate("showTab('estadisticas')")
+        screens.mkdir(parents=True,exist_ok=True)
+        page.evaluate("document.getElementById('toast').style.display='none'")
+        before_report = page.evaluate('window.__writes.length')
+        link = page.locator('#ver-reembolsos')
+        for width in (320,390,1366):
+            page.set_viewport_size({'width':width,'height':844})
+            page.evaluate("showTab('resumen')")
+            assert link.is_visible() and link.bounding_box()['height'] >= 44
+            assert link.evaluate('el => el.scrollWidth <= el.clientWidth + 1')
+            assert '150.000' in link.inner_text()
+            link.screenshot(path=str(screens/f'reimbursements-{width}.png'),animations='disabled')
+            if width == 320:
+                link.get_by_text('Reembolsos pendientes').click(timeout=5000)
+            elif width == 390:
+                page.evaluate('togglePrivacy()')
+                page.locator('#kpi-reembolsos').click(timeout=5000)
+                assert page.evaluate("privacyMode && getComputedStyle(document.getElementById('personal-capital-summary')).filter !== 'none'")
+                page.evaluate('togglePrivacy()')
+            else:
+                link.press('Enter')
+            page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))')
+            assert page.locator('#nav-estadisticas.active').count() == 1
+            assert page.evaluate("document.activeElement.id === 'personal-capital-report'")
+            title = page.locator('#personal-capital-title').bounding_box()
+            nav = page.locator('#main-nav').bounding_box()
+            assert nav['y']+nav['height'] <= title['y'] < 210, (width, nav, title)
+            page.screenshot(path=str(screens/f'reimbursements-detail-{width}.png'),animations='disabled')
+        assert page.evaluate('window.__writes.length') == before_report
+        assert page.evaluate('getFinanceState().cash') == 5252137
         assert page.locator('#personal-capital-summary').is_visible()
         assert '150.000' in page.locator('#personal-capital-summary').inner_text()
         assert page.locator('.personal-capital-partner').count() == 2
@@ -305,7 +333,8 @@ try:
             assert 'Yate antiguo' not in z.locator('#panel-resumen').inner_text()
             assert not z.evaluate('document.documentElement.scrollWidth > innerWidth + 1')
             z.locator('#kpi-saldo').locator('..').screenshot(path=str(screens/f'cash-{width}.png'))
-            z.evaluate("showTab('estadisticas')")
+            z.locator('#ver-reembolsos').click(timeout=5000)
+            assert z.locator('#personal-capital-summary').is_visible()
             assert z.locator('#cerrados-list .proj-card').count() == 2
             assert 'Hace 29 días' in z.locator('#cerrados-list').inner_text()
             assert 'Hace 30 días' not in z.locator('#cerrados-list').inner_text()

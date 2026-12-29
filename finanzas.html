@@ -947,6 +947,23 @@
         gap:8px;
         text-align:center;
       }
+      #ver-reembolsos {
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 0;
+        border-top: 1px solid var(--glass-b);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-align: left;
+        color: var(--text2);
+      }
+      #ver-reembolsos:hover,
+      #ver-reembolsos:focus-visible,
+      #ver-reembolsos:active { color: var(--blue); }
+      #ver-reembolsos:focus-visible { outline: 2px solid var(--blue); }
+      #ver-reembolsos > span:first-child { flex: 1; }
+      #personal-capital-report { scroll-margin-top: calc(var(--sat) + 4rem); }
       .personal-capital-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2118,11 +2135,14 @@
                 <dt>Dinero sin asignar</dt>
                 <dd id="kpi-saldo-profit" class="sv font-bold whitespace-nowrap" style="color:var(--accent-bright)">$0</dd>
               </div>
-              <div class="flex items-center justify-between gap-2 py-2 text-xs" style="color:var(--text2);border-top:1px solid var(--glass-b)">
-                <dt>Reembolsos pendientes</dt>
-                <dd id="kpi-reembolsos" class="sv font-semibold whitespace-nowrap">$0</dd>
-              </div>
             </dl>
+            <button type="button" id="ver-reembolsos" class="text-xs"
+              aria-controls="personal-capital-report"
+              onclick="showTab('estadisticas', 'personal-capital-report')">
+              <span>Reembolsos pendientes</span>
+              <span id="kpi-reembolsos" class="sv font-semibold whitespace-nowrap">$0</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 flex-shrink-0" style="color:var(--blue)" aria-hidden="true"></i>
+            </button>
           </div>
 
           <!-- KPIs MENSUALES -->
@@ -2526,7 +2546,7 @@
             </div>
             <div id="cerrados-list" style="max-height:22rem;overflow:auto" aria-live="polite"></div>
           </section>
-          <section class="glass-card p-4 mb-5" aria-labelledby="personal-capital-title">
+          <section class="glass-card p-4 mb-5" id="personal-capital-report" tabindex="-1" aria-labelledby="personal-capital-title">
             <div class="flex items-start justify-between gap-3 mb-3">
               <div>
                 <p class="text-xs uppercase tracking-widest font-semibold" style="color:var(--accent)">Historial acumulado</p>
@@ -4184,7 +4204,7 @@
 
       // ── Tabs ──────────────────────────────────────────────
       let currentTab = "resumen";
-      function showTab(tab) {
+      function showTab(tab, sectionId) {
         closeMasDrawer();
         currentTab = tab;
         ["resumen", "movimientos", "estadisticas", "nuevo", "notas"].forEach(
@@ -4213,15 +4233,21 @@
           renderNotas();
         }
         lucide.createIcons();
-        // Safari does not support behavior:"instant"; use a hard reset.
-        window.scrollTo(0, 0);
-        document.documentElement.scrollTop = 0;
-        document.body.scrollTop = 0;
-        requestAnimationFrame(() => {
+        const section = sectionId && document.getElementById(sectionId);
+        if (section) section.focus({ preventScroll: true });
+        function positionTab() {
+          if (currentTab !== tab) return;
+          if (section) {
+            section.scrollIntoView({ block: "start" });
+            return;
+          }
+          // Safari does not support behavior:"instant"; use a hard reset.
           window.scrollTo(0, 0);
           document.documentElement.scrollTop = 0;
           document.body.scrollTop = 0;
-        });
+        }
+        positionTab();
+        requestAnimationFrame(positionTab);
       }
 
       // ── Mes ───────────────────────────────────────────────
@@ -7884,7 +7910,7 @@
         "click",
         (event) => {
           const app = document.getElementById("main-app");
-          if (!privacyMode || !app || !event.target.closest(".sv")) return;
+          if (!privacyMode || !app || !event.target.closest(".sv") || event.target.closest("#ver-reembolsos")) return;
           event.preventDefault();
           event.stopPropagation();
           togglePrivacy();
@@ -7929,11 +7955,11 @@
             if (sessionStorage.getItem(swReloadKey)) return;
             sessionStorage.setItem(swReloadKey, "1");
             const refreshedUrl = new URL(window.location.href);
-            refreshedUrl.searchParams.set("_cbd_build", "57");
+            refreshedUrl.searchParams.set("_cbd_build", "58");
             window.location.replace(refreshedUrl.href);
           });
           navigator.serviceWorker
-            .register("/sw.js?build=finance-menu-v57", { updateViaCache: "none" })
+            .register("/sw.js?build=reimbursements-link-v58", { updateViaCache: "none" })
             .then((registration) => registration.update())
             .catch(() => {});
         });
