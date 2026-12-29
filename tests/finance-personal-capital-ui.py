@@ -91,6 +91,7 @@ try:
         page.locator('#btn-submit').click()
         page.wait_for_function('getFinanceState().personalDueTotal === 150000')
         assert page.evaluate('getFinanceState().cash') == 5252137
+        assert page.locator('#kpi-retiros-capital').inner_text().replace('\xa0',' ') == '$ 0'
         assert page.evaluate('getFinanceState().validation.valid')
         assert page.locator('#btn-equilibrar').is_visible()
         assert page.locator('#btn-equilibrar').get_attribute('data-amount') == '25000'
@@ -128,6 +129,50 @@ try:
         assert page.locator('#btn-equilibrar').is_visible()
         assert not errors,errors
         print(json.dumps({'result':'passed','viewports':[390,1366,1920], 'checks':['personal expense save','debt and cash','CSV','edit and reclassify','stored payload rehydration','partial and full repayment','no duplicate expense in charts','no overflow','no browser errors']}))
+        # One payout split between profit and personal reimbursement, plus unrelated withdrawals.
+        page.evaluate('''() => {
+          const movement = (id, motorType, categoria, monto, extra={}) => makeFinanceEvent(motorType, {
+            id, fecha:'2026-12-28', hora:'21:23', tipo:'gasto', categoria, monto,
+            responsible:'Frank', receptor:'Frank', descripcion:categoria, medio:'Transferencia',
+            project:'Prueba', proyecto:'Prueba', fundingSource:'company', ...extra
+          });
+          transactions = [
+            movement('prior','profit_withdrawal','Retiro de Profit',10000,{fecha:'2026-11-30'}),
+            movement('expense','expense','Mano de Obra',600000,{hora:'09:00',fundingSource:'personal'}),
+            movement('capital','capital_contribution','Aporte de Capital',50000,{hora:'10:00',tipo:'ingreso'}),
+            movement('other','capital_withdrawal','Retiro de Capital',50000,{hora:'11:00'}),
+            movement('refund','personal_repayment','Devolución de capital personal',600000,{beneficiary:'frank'}),
+            movement('profit','profit_withdrawal','Retiro de Profit',112729)
+          ];
+          renderAll();showTab('resumen');
+          document.getElementById('toast').style.display='none';
+        }''')
+        assert page.evaluate('getFinanceState().validation.valid')
+        assert page.evaluate('getFinanceState().cash') == 5302137 - 10000 - 712729
+        assert page.evaluate('getFinanceState().personalDue.frank') == 0
+        kpi = page.locator('#kpi-retiros-capital')
+        for width in (390,1366):
+            page.set_viewport_size({'width':width,'height':844})
+            assert kpi.inner_text().replace('\xa0',' ') == '$ 112.729'
+            grid = kpi.locator('../..')
+            grid.evaluate("el => el.scrollIntoView({block:'center',behavior:'instant'})")
+            assert grid.locator('.kpi-card:visible').count() == 6
+            assert grid.evaluate('el => el.scrollWidth <= el.clientWidth + 1')
+            grid.screenshot(path=str(screens/f'profit-{width}.png'),animations='disabled')
+        with page.expect_download() as summary:
+            page.evaluate('exportarResumenCompleto()')
+        with summary.value.path().open(encoding='utf-8-sig') as report:
+            rows = list(csv.reader(report))
+        assert ['Retiros de Profit','112729'] in rows
+        assert ['Retiros de Capital','50000'] in rows
+        assert ['Devoluciones de capital personal','600000'] in rows
+        page.evaluate("document.getElementById('toggle-todos-meses').checked = true")
+        kpi.click(timeout=5000)
+        assert not page.locator('#toggle-todos-meses').is_checked()
+        assert page.locator('#tx-table-body tr').count() == 1
+        assert '112.729' in page.locator('#tx-table-body').inner_text()
+        assert not errors,errors
+        print('Monthly profit withdrawal, details and CSV exclude repayments and capital: passed')
         # Separate zero-opening fixture, using real UI and a mocked database.
         zero=browser.new_context(viewport={'width':390,'height':844},reduced_motion='reduce',service_workers='block')
         def zero_route(route):

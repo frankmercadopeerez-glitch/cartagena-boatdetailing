@@ -2199,12 +2199,7 @@
             </div>
             <div
               class="kpi-card border-l-4 border-orange-400"
-              onclick="
-                irAMovimientosFiltrado(
-                  'gasto',
-                  'Retiro de Profit,Retiro de Capital',
-                )
-              "
+              onclick="irAMovimientosFiltrado('gasto', RETIRO_PROFIT_CAT, false)"
             >
               <p class="kpi-label">
                 Retiro de profit
@@ -3581,8 +3576,8 @@
       };
 
       const CAPITAL_INGRESO_CAT = "Aporte de Capital";
-      const CAPITAL_GASTO_CAT = "Retiro de Profit";
-      const CAPITAL_GASTO_CATS = ["Retiro de Profit", "Retiro de Capital", "Devolución de capital personal"];
+      const RETIRO_PROFIT_CAT = "Retiro de Profit";
+      const CAPITAL_GASTO_CATS = [RETIRO_PROFIT_CAT, "Retiro de Capital", "Devolución de capital personal"];
       const CUENTAS_DESDE = "2026-06-01"; // inicio del periodo contable actual (ambos socios en $0)
       // Desde esta fecha, los gastos SIN proyecto (operación general) dejan de
       // reducir el profit compartido y bajan SOLO el capital del socio que paga.
@@ -4294,6 +4289,12 @@
         return list.filter(
           (t) => !isInternalFinanceEvent(t) && (t.fecha || "").startsWith(prefix),
         );
+      }
+
+      function totalSalidasPorCategoria(movimientos, categoria) {
+        return movimientos
+          .filter((t) => t.tipo === "gasto" && t.categoria === categoria)
+          .reduce((s, t) => s + t.monto, 0);
       }
 
       // ── Auth ──────────────────────────────────────────────
@@ -5010,12 +5011,6 @@
               t.tipo === "gasto" && !CAPITAL_GASTO_CATS.includes(t.categoria),
           )
           .reduce((s, t) => s + t.monto, 0);
-        const mRet = mes
-          .filter(
-            (t) =>
-              t.tipo === "gasto" && CAPITAL_GASTO_CATS.includes(t.categoria),
-          )
-          .reduce((s, t) => s + t.monto, 0);
         const mApo = mes
           .filter(
             (t) => t.tipo === "ingreso" && t.categoria === CAPITAL_INGRESO_CAT,
@@ -5059,7 +5054,9 @@
         rows.push(["RESUMEN DEL MES — " + mesLabel.toUpperCase()]);
         rows.push(["Ingresos Operativos", mIng]);
         rows.push(["Gastos Operativos", mGas]);
-        rows.push(["Retiros de Capital", mRet]);
+        rows.push(["Retiros de Profit", totalSalidasPorCategoria(mes, RETIRO_PROFIT_CAT)]);
+        rows.push(["Retiros de Capital", totalSalidasPorCategoria(mes, "Retiro de Capital")]);
+        rows.push(["Devoluciones de capital personal", totalSalidasPorCategoria(mes, "Devolución de capital personal")]);
         rows.push(["Aportes de Capital", mApo]);
         rows.push(["Profit del Mes", mProfit]);
         rows.push(["Margen", mMargen]);
@@ -6141,12 +6138,7 @@
             (t) => t.tipo === "ingreso" && t.categoria === CAPITAL_INGRESO_CAT,
           )
           .reduce((s, t) => s + t.monto, 0);
-        const retirosCapitalMes = mes
-          .filter(
-            (t) =>
-              t.tipo === "gasto" && CAPITAL_GASTO_CATS.includes(t.categoria),
-          )
-          .reduce((s, t) => s + t.monto, 0);
+        const retirosProfitMes = totalSalidasPorCategoria(mes, RETIRO_PROFIT_CAT);
         const profit = totalIngresos - gastosProfitMes;
         const margen =
           totalIngresos > 0 ? ((profit / totalIngresos) * 100).toFixed(0) : 0;
@@ -6162,7 +6154,7 @@
         document.getElementById("kpi-aportes-capital").textContent =
           fmt(aportesCapitalMes);
         document.getElementById("kpi-retiros-capital").textContent =
-          fmt(retirosCapitalMes);
+          fmt(retirosProfitMes);
 
         const engineState = getFinanceState();
         const { reserved, unassigned } = engineState.cashAllocation;
@@ -7960,11 +7952,11 @@
             if (sessionStorage.getItem(swReloadKey)) return;
             sessionStorage.setItem(swReloadKey, "1");
             const refreshedUrl = new URL(window.location.href);
-            refreshedUrl.searchParams.set("_cbd_build", "55");
+            refreshedUrl.searchParams.set("_cbd_build", "56");
             window.location.replace(refreshedUrl.href);
           });
           navigator.serviceWorker
-            .register("/sw.js?build=withdrawal-pesos-v55", { updateViaCache: "none" })
+            .register("/sw.js?build=profit-repayments-v56", { updateViaCache: "none" })
             .then((registration) => registration.update())
             .catch(() => {});
         });
