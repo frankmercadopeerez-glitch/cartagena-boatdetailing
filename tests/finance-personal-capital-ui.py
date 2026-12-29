@@ -19,8 +19,14 @@ window.lucide = {createIcons(){}};
 window.__writes=[];
 window.__serial=0;
 window.__charts={};
+window.__revisions={};
 window.Chart=class {constructor(ctx,config){window.__charts[ctx.canvas.id]=config}destroy(){}};
 const qaDb={collection(){return {doc(id){return {id:id || 'qa-'+(++window.__serial),async set(data){window.__writes.push(data)}}}}},
+async runTransaction(callback){await callback({
+  get:async ref=>({data:()=>({repaymentRevision:window.__revisions[ref.id]})}),
+  update(ref,data){window.__revisions[ref.id]=data.repaymentRevision},
+  set(ref,data){window.__writes.push(data)}
+})},
 batch(){return {set(ref,data){window.__writes.push(data)},update(){},async commit(){}}}};
 window.firebase={initializeApp(){},auth(){return {currentUser:{uid:'local-qa',email:'qa@example.invalid'},onAuthStateChanged(){}}},firestore(){return qaDb}};
 '''
@@ -126,6 +132,11 @@ try:
         assert page.evaluate('getFinanceState().cash') == 5252137
         assert page.locator('#personal-capital-summary').is_visible()
         assert '150.000' in page.locator('#personal-capital-summary').inner_text()
+        assert page.locator('.pay-reimbursement').count() == 1
+        assert 'Abonado:' in page.locator('.repayment-row').inner_text()
+        assert 'Devuelto' not in page.locator('#personal-capital-summary').inner_text()
+        assert not page.locator('#cerrados-list').is_visible()
+        page.locator('#view-history').click()
         assert page.locator('.personal-capital-partner').count() == 2
         assert page.locator('.personal-capital-row').count() == 2
         report_text=page.locator('#personal-capital-summary').inner_text()
@@ -335,6 +346,9 @@ try:
             z.locator('#kpi-saldo').locator('..').screenshot(path=str(screens/f'cash-{width}.png'))
             z.locator('#ver-reembolsos').click(timeout=5000)
             assert z.locator('#personal-capital-summary').is_visible()
+            assert 'No hay reembolsos pendientes' in z.locator('#personal-capital-summary').inner_text()
+            assert z.locator('.pay-reimbursement').count() == 0
+            z.locator('#view-history').click()
             assert z.locator('#cerrados-list .proj-card').count() == 2
             assert 'Hace 29 días' in z.locator('#cerrados-list').inner_text()
             assert 'Hace 30 días' not in z.locator('#cerrados-list').inner_text()
@@ -351,6 +365,108 @@ try:
         assert 'undefined' not in z.locator('#tx-table-body').inner_text()
         assert not errors,errors
         print('Advance source, closing date, 30-day archive, full project history: passed')
+        # Two partners, a settled contribution, and two different sources for one item.
+        z.evaluate('''() => {
+          financeStreamsOnline.transactions=true; financeStreamsOnline.projects=true;
+          const tx = (id, project, monto, responsible, descripcion, motorType="expense") =>
+            makeFinanceEvent(motorType, {id, project, proyecto:project, fecha:"2026-12-23", hora:"09:00",
+              monto, responsible, receptor:responsible, descripcion,
+              categoria:motorType==="expense" ? "Materiales / Insumos" : "Anticipo",
+              fundingSource:motorType==="expense" ? "personal" : "company",
+              tipo:motorType==="income"?"ingreso":"gasto"});
+          transactions=[
+            tx("depositA","Infinity",951900,"Frank","Pulido","income"),
+            tx("depositB","Yago",700000,"Cristian","Trabajos","income"),
+            tx("old","Compra previa",150000,"Frank","Compra saldada"),
+            tx("patio","Shaula",500000,"Frank","Pago a Wilington por días de patio"),
+            tx("switch","Shaula",1200000,"Frank","Compra de switches usados"),
+            tx("work","Shaula",5000000,"Cristian","Abono a Wilington Berrick por trabajos"),
+            {...tx("paid","Compra previa",150000,"Frank","Reembolso anterior","personal_repayment"),
+              fecha:"2026-12-24",beneficiary:"frank",categoria:"Devolución de capital personal",reserveProject:"Infinity"},
+          ];
+          renderAll();showTab("resumen");document.getElementById("toast").style.display="none";
+        }''')
+        writes=z.evaluate('window.__writes.length')
+        for width in (320,390,1366):
+            z.set_viewport_size({'width':width,'height':844})
+            z.evaluate("showTab('resumen')")
+            z.locator('#ver-reembolsos').click()
+            assert z.locator('.pay-reimbursement').count() == 3
+            assert 'Compra saldada' not in z.locator('#personal-capital-summary').inner_text()
+            assert 'Reembolso anterior' not in z.locator('#personal-capital-summary').inner_text()
+            assert not z.evaluate('document.documentElement.scrollWidth > innerWidth + 1')
+            z.locator('#personal-capital-report').screenshot(path=str(screens/f'pay-list-{width}.png'))
+            z.locator('[data-expense="switch"]').click()
+            assert 'Frank' in z.locator('#repayment-title').inner_text()
+            assert z.locator('#repayment-submit').is_disabled()
+            z.locator('input[name=payer][value=cristian]').check()
+            assert z.locator('#repayment-source').input_value() == 'Yago'
+            assert '700.000' in z.locator('#repayment-preview').inner_text()
+            assert z.locator('#repayment-submit').is_disabled()
+            z.locator('#repayment-amount').fill('600000')
+            assert z.locator('#repayment-submit').is_enabled()
+            assert '600.000' in z.locator('#repayment-preview').inner_text()
+            assert z.locator('#repayment-dialog').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
+            assert z.locator('#repayment-dialog').evaluate('el => el.scrollHeight <= el.clientHeight + 1')
+            z.screenshot(path=str(screens/f'pay-dialog-{width}.png'))
+            z.locator('#repayment-cancel').click()
+            assert z.evaluate('window.__writes.length') == writes
+        before_expense=z.evaluate('getFinanceState().totalExpenses')
+        z.locator('[data-expense="switch"]').click()
+        z.locator('input[name=payer][value=cristian]').check()
+        z.locator('#repayment-amount').fill('600000')
+        z.locator('#repayment-method').select_option('Efectivo')
+        z.locator('#repayment-submit').click()
+        z.locator('#repayment-dialog').wait_for(state='hidden',timeout=4000)
+        assert z.evaluate('window.__writes.length') == writes+1
+        assert z.evaluate('window.__writes.at(-1).reimbursementFor') == 'switch'
+        assert z.evaluate('window.__writes.at(-1).medio') == 'Efectivo'
+        assert z.evaluate('getFinanceState().balanceByPartner') == {'frank':801900,'cristian':100000}
+        assert z.evaluate('getFinanceState().projects.Yago.funds.cristian') == 100000
+        assert 'Abonado' in z.locator('.repayment-row').filter(has_text='switches').inner_text()
+        z.locator('[data-expense="switch"]').click()
+        assert z.locator('#repayment-amount').input_value() == '600.000'
+        assert z.locator('input[name=payer]:checked').count() == 0
+        z.locator('input[name=payer][value=frank]').check()
+        assert z.locator('#repayment-source').input_value() == 'Infinity'
+        z.locator('#repayment-submit').click()
+        z.locator('#repayment-dialog').wait_for(state='hidden',timeout=4000)
+        assert z.locator('[data-expense="switch"]').count() == 0
+        assert z.locator('.pay-reimbursement').count() == 2
+        assert z.evaluate('window.__writes.length') == writes+2
+        assert z.evaluate('getFinanceState().balanceByPartner') == {'frank':201900,'cristian':100000}
+        assert z.evaluate('getFinanceState().totalExpenses') == before_expense
+        assert z.evaluate('getFinanceState().personalDueTotal') == 5500000
+        assert z.evaluate('getFinanceState().validation.valid')
+        # A payment made in a second tab has changed the original expense.
+        z.locator('[data-expense="patio"]').click()
+        z.locator('input[name=payer][value=frank]').check()
+        z.locator('#repayment-amount').fill('50000')
+        z.evaluate('window.__revisions.patio="second-tab"')
+        z.locator('#repayment-submit').click()
+        assert 'cambió' in z.locator('#repayment-preview').inner_text()
+        assert z.evaluate('window.__writes.length') == writes+2
+        z.locator('#repayment-cancel').click()
+        z.evaluate('''() => {
+          transactions.push({...transactions.find(tx => tx.id==="depositA"),id:"other",monto:100000,
+              project:"Otro proyecto",proyecto:"Otro proyecto"});
+          renderAll();
+        }''')
+        z.locator('[data-expense="work"]').click()
+        z.locator('input[name=payer][value=frank]').check()
+        z.locator('#repayment-amount').fill('150000')
+        assert z.locator('#repayment-source').is_visible()
+        assert z.locator('#repayment-submit').is_disabled()
+        z.locator('#repayment-source').select_option("Otro proyecto")
+        assert z.locator('#repayment-submit').is_disabled()
+        z.locator('#repayment-source').select_option("Infinity")
+        assert z.locator('#repayment-submit').is_enabled()
+        z.evaluate('transactions.find(tx => tx.id==="work").monto=2000000;renderAll()')
+        assert z.locator('#repayment-submit').is_disabled()
+        z.locator('#repayment-cancel').click()
+        assert z.evaluate('window.__writes.length') == writes+2
+        assert not errors,errors
+        print('Only pending contributions, cancel, partial payment and final payment from two accounts: passed')
         browser.close()
 finally:
     server.shutdown()

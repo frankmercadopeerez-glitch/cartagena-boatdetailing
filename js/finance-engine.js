@@ -264,6 +264,7 @@
   // The job that earned/incurred an amount and the advance that paid for it
   // need not be the same. These allocations never post another cash movement.
   function debitAdvance(state, event, partner, amount) {
+    if (event.reimbursementFor && !event.reserveProject) return;
     const name = event.reserveProject || projectName(event);
     const project = state.projects[name];
     if (project && project.funds && !project.closed) {
@@ -301,6 +302,22 @@
     return date >= AUTO_PERSONAL_REPAYMENT_FROM && date < MANUAL_PERSONAL_REPAYMENT_FROM;
   }
 
+  // Old returns have no expense ID. Match the project first, then the
+  // partner's oldest advances. Automatic returns belong to the legacy window.
+  function settleUnlinked(state, partner, amount, project = "", automatic = false) {
+    if (!amount) return;
+    const items = state.pendingReimbursements.filter(item => item.partner === partner && item.remaining > 0);
+    const preferred = item => automatic ? usesAutomaticPersonalRepayment(item)
+      : project && projectId(item.project) === projectId(project);
+    if (automatic || project) items.sort((a, b) => Number(preferred(b)) - Number(preferred(a)));
+    for (const item of items) {
+      const part = Math.min(amount, item.remaining);
+      item.remaining = money(item.remaining - part);
+      amount = money(amount - part);
+      if (!amount) break;
+    }
+  }
+
   function replayLegacyRepayment(state, event, partner) {
     if (!usesAutomaticPersonalRepayment(event)) return;
     const automaticDue = Math.min(
@@ -313,6 +330,7 @@
     );
     const amount = money(Math.min(automaticDue, available));
     if (!amount) return 0;
+    settleUnlinked(state, partner, amount, "", true);
     state.personalAutoDue[partner] = money(state.personalAutoDue[partner] - amount);
     state.personalDue[partner] = money(state.personalDue[partner] - amount);
     state.personalRepaid += amount;
@@ -381,6 +399,11 @@
     }
     const personal = event.fundingSource === "personal";
     if (personal) {
+      state.pendingReimbursements.push({
+        id: event.id, partner, project, amount, remaining: amount,
+        fecha: event.fecha, hora: event.hora,
+        description: event.descripcion || event.categoria || "Aporte personal",
+      });
       state.personalDue[partner] += amount;
       state.personalContributions[partner] += amount;
       state.personalFunded += amount;
@@ -409,7 +432,15 @@
     const payer = requirePartner(state, event, "responsible");
     const beneficiary = requirePartner(state, event, "beneficiary");
     if (!amount || !payer || !beneficiary) return;
-    const available = partnerAccountBalance(state, payer);
+    const balances = accountBalances(state);
+    const available = Number.isInteger(amount) ? wholePesoBalances(balances)[payer] : balances[payer];
+    const item = event.reimbursementFor && state.pendingReimbursements.find(
+      entry => entry.id === event.reimbursementFor && entry.partner === beneficiary,
+    );
+    if (event.reimbursementFor && (!item || amount > item.remaining)) {
+      addError(state, "REIMBURSEMENT_UNAVAILABLE", "El aporte ya no está pendiente por ese monto. Revisa el saldo por pagar.", event);
+      return;
+    }
     if (amount > money(state.personalDue[beneficiary])) {
       addError(state, "PERSONAL_REPAYMENT_EXCEEDED", "La devolución supera el capital personal pendiente de ese socio.", event);
       return;
@@ -418,6 +449,8 @@
       addError(state, "ACCOUNT_INSUFFICIENT", "No hay fondos de empresa suficientes en la cuenta de quien paga.", event);
       return;
     }
+    if (item) item.remaining = money(item.remaining - amount);
+    else settleUnlinked(state, beneficiary, amount, projectName(event));
     state.personalDue[beneficiary] = money(state.personalDue[beneficiary] - amount);
     state.personalAutoDue[beneficiary] = money(
       Math.max(0, state.personalAutoDue[beneficiary] - amount),
@@ -489,6 +522,7 @@
     const personalPortion = eventDate(event) < MANUAL_PERSONAL_REPAYMENT_FROM
       ? Math.min(state.personalDue[partner], amount)
       : 0;
+    settleUnlinked(state, partner, personalPortion, projectName(event));
     state.personalDue[partner] = money(state.personalDue[partner] - personalPortion);
     state.personalReturned[partner] += personalPortion;
     if (event.settlementVersion === 2 || state.personalFunded > 0) {
@@ -634,6 +668,7 @@
       releasedProjectCapital: 0,
       realizedProfitChange: 0,
       personalDue: { frank: 0, cristian: 0 },
+      pendingReimbursements: [],
       personalAutoDue: { frank: 0, cristian: 0 },
       personalContributions: { frank: 0, cristian: 0 },
       personalReturned: { frank: 0, cristian: 0 },
@@ -694,6 +729,7 @@
     state.workingCapitalActive = money(
       state.workingCapital.frank + state.workingCapital.cristian,
     );
+    state.pendingReimbursements = state.pendingReimbursements.filter(item => item.remaining > 0);
     state.personalDueTotal = money(state.personalDue.frank + state.personalDue.cristian);
     state.personalAutoDueTotal = money(
       state.personalAutoDue.frank + state.personalAutoDue.cristian,

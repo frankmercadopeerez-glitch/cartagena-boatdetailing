@@ -66,7 +66,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="/js/finance-engine.js?v=withdrawal-pesos-v55"></script>
+    <script src="/js/finance-engine.js?v=pending-reimbursements-v59"></script>
     <style>
       :root {
         --sat: env(safe-area-inset-top, 0px);
@@ -964,6 +964,44 @@
       #ver-reembolsos:focus-visible { outline: 2px solid var(--blue); }
       #ver-reembolsos > span:first-child { flex: 1; }
       #personal-capital-report { scroll-margin-top: calc(var(--sat) + 4rem); }
+      #panel-estadisticas.pending-only > :not(#personal-capital-report) { display: none !important; }
+      .repayment-views {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        max-width: 22rem;
+        padding: 3px;
+        border: 1px solid var(--glass-b);
+        border-radius: 8px;
+        margin-bottom: 1rem;
+      }
+      .repayment-views button, .pay-reimbursement {
+        min-height: 44px;
+        border-radius: 6px;
+        font-size: .82rem;
+        font-weight: 700;
+        color: var(--text2);
+      }
+      .repayment-views button[aria-pressed="true"] {
+        color: var(--accent-bright);
+        background: rgba(217,168,92,.16);
+      }
+      .repayment-row { align-items: center; }
+      .repayment-row .personal-capital-row-title { font-size: .86rem; }
+      .repayment-row .personal-capital-row-meta { font-size: .76rem; overflow-wrap: anywhere; }
+      .repayment-row .personal-capital-amount { color: var(--blue); font-size: .93rem; }
+      .repayment-actions, .pay-reimbursement {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+      }
+      .pay-reimbursement {
+        gap: 6px;
+        padding: 0 .8rem;
+        color: var(--blue);
+        background: rgba(82,200,255,.1);
+        border: 1px solid rgba(82,200,255,.45);
+      }
+      .pay-reimbursement:hover { background: rgba(82,200,255,.22); }
       .personal-capital-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1048,6 +1086,14 @@
         font-weight: 800;
         white-space: nowrap;
         text-align: right;
+      }
+      @container (max-width: 26rem) {
+        .repayment-row { grid-template-columns: minmax(0,1fr); gap: 6px; }
+        .repayment-actions { justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+        .pay-reimbursement { padding: 0 10px; }
+      }
+      @container (max-width: 16rem) {
+        .pay-reimbursement svg, .pay-reimbursement i { display: none; }
       }
       @media (max-width: 639px) {
         .personal-capital-grid { grid-template-columns: 1fr; }
@@ -1531,6 +1577,59 @@
 
       .project-create-dialog button:disabled {
         opacity: 0.55;
+      }
+      #repayment-dialog { max-height: 94dvh; overflow: auto; overscroll-behavior: contain; }
+      #repayment-form { display: grid; gap: 14px; min-width: 0; font-size: .87rem; }
+      #repayment-form > * { min-width: 0; overflow-wrap: anywhere; }
+      #repayment-form label, #repayment-form legend { font-weight: 600; color: var(--text2); }
+      #repayment-form select, #repayment-amount {
+        display: block;
+        width: 100%;
+        min-height: 46px;
+        margin-top: 5px;
+        padding: .55rem .7rem;
+        color: var(--text);
+        border: 1px solid var(--glass-b);
+        border-radius: 8px;
+        background: var(--glass);
+        font-size: 1rem;
+      }
+      #repayment-form select { padding-right: 2rem; }
+      #repayment-accounts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .5rem;
+        margin-top: .4rem;
+      }
+      #repayment-accounts label {
+        padding: .65rem;
+        border: 1px solid var(--glass-b);
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      #repayment-accounts input { accent-color: var(--accent-bright); margin-right: 5px; }
+      #repayment-accounts strong { display: block; margin-top: .3rem; color: var(--text); white-space: nowrap; }
+      #repayment-accounts label:has(:checked) {
+        background: rgba(217,168,92,.12);
+        border-color: var(--accent);
+        color: var(--accent-bright);
+      }
+      #repayment-accounts label:has(:disabled) { opacity: .6; cursor: default; }
+      #repayment-preview { color: var(--green); font-size: .82rem; }
+      #repayment-preview:empty { display: none; }
+      #repayment-fixed-source { color: var(--text2); font-size: .8rem; }
+      #repayment-preview.invalid { color: var(--red); }
+      #repayment-form button { min-height: 46px; border-radius: 8px; font-weight: 700; }
+      #repayment-submit { background: var(--accent-bright); color: #130d03; }
+      #repayment-cancel { border: 1px solid var(--glass-b); }
+      #repayment-actions { position: sticky; bottom: 0; background: #080d16; }
+      @media (max-width: 520px), (max-height: 680px) {
+        #repayment-dialog { width: min(26rem, calc(100% - 20px)); padding: 16px; }
+        #repayment-form { gap: 10px; font-size: 15px; }
+        #repayment-form select, #repayment-amount { font-size: 16px; }
+        #repayment-accounts label { padding: 8px; }
+        #repayment-accounts strong { font-size: 14px; }
+        #repayment-preview, #repayment-fixed-source { font-size: 14px; }
       }
     </style>
   </head>
@@ -2549,12 +2648,15 @@
           <section class="glass-card p-4 mb-5" id="personal-capital-report" tabindex="-1" aria-labelledby="personal-capital-title">
             <div class="flex items-start justify-between gap-3 mb-3">
               <div>
-                <p class="text-xs uppercase tracking-widest font-semibold" style="color:var(--accent)">Historial acumulado</p>
+                <p id="personal-capital-caption" class="text-xs uppercase font-semibold" style="color:var(--accent)">Historial acumulado</p>
                 <h2 id="personal-capital-title" class="text-base font-bold mt-1">Capital personal reembolsable</h2>
               </div>
               <i data-lucide="wallet-cards" class="w-5 h-5 flex-shrink-0" style="color:var(--blue)"></i>
             </div>
-            <p class="text-xs mb-4" style="color:var(--text2)">Consulta cuánto puso cada socio y los movimientos que forman ese total. Las devoluciones aparecen por separado y no duplican los gastos.</p>
+            <div class="repayment-views" role="group" aria-label="Vista de reembolsos">
+              <button type="button" id="view-pending" onclick="showTab('estadisticas', 'personal-capital-report')">Pendientes</button>
+              <button type="button" id="view-history" onclick="showTab('estadisticas', 'personal-capital-report', true)">Historial</button>
+            </div>
             <div id="personal-capital-summary" class="sv"></div>
           </section>
           <!-- REPORTES HEADER -->
@@ -3351,6 +3453,38 @@
         </div>
       </div>
     </div>
+    <dialog id="repayment-dialog" class="project-create-dialog" aria-labelledby="repayment-title">
+      <form id="repayment-form">
+        <div>
+          <h2 id="repayment-title" class="text-base font-bold"></h2>
+          <p id="repayment-detail" class="mt-1" style="color:var(--text2)"></p>
+          <p id="repayment-due" class="mt-1 font-bold" style="color:var(--blue)"></p>
+        </div>
+        <fieldset>
+          <legend>Cuenta de origen de CBD</legend>
+          <div id="repayment-accounts"></div>
+        </fieldset>
+        <p id="repayment-fixed-source" hidden></p>
+        <label hidden>Origen de los fondos
+          <select id="repayment-source"></select>
+        </label>
+        <label>Monto a pagar (COP)
+          <input id="repayment-amount" type="text" inputmode="numeric" autocomplete="off" required />
+        </label>
+        <label>Medio de pago
+          <select id="repayment-method">
+            <option>Transferencia</option>
+            <option>Efectivo</option>
+          </select>
+        </label>
+        <p id="repayment-preview" aria-live="polite"></p>
+        <div id="repayment-actions" class="grid grid-cols-2 gap-2">
+          <button id="repayment-cancel" type="button">Cancelar</button>
+          <button id="repayment-submit" type="submit" disabled>Registrar pago</button>
+        </div>
+      </form>
+    </dialog>
+
     <dialog id="project-create-dialog" class="project-create-dialog" aria-labelledby="project-create-title">
       <form id="project-create-form" class="space-y-4">
         <h2 id="project-create-title" class="text-base font-bold">Nuevo proyecto</h2>
@@ -4095,18 +4229,43 @@
         if (blockingError) {
           throw new Error(blockingError.message);
         }
-        const batch = db.batch();
-        idsToRemove.forEach((id) =>
-          batch.update(db.collection("transacciones").doc(id), {
-            archived: true,
-            archivedAt: createdAt,
-            archivedBy: actor.actorUid,
-            archivedByEmail: actor.actorEmail,
-          }),
-        );
-        stampedEvents.forEach((event, index) => batch.set(refs[index], event));
-        await batch.commit();
-        transactions = candidate;
+        const repayment = stampedEvents.length === 1 && stampedEvents[0].reimbursementFor && stampedEvents[0];
+        if (repayment) {
+          // The expense revision lets two tabs race safely, including partial payments.
+          const expenseId = repayment.reimbursementFor;
+          const expense = transactions.find(tx => tx.id === expenseId);
+          const ref = db.collection("transacciones").doc(expenseId);
+          const session = financeSession;
+          await db.runTransaction(async tx => {
+            const latest = (await tx.get(ref)).data();
+            if (!latest || latest.archived || latest.repaymentRevision !== expense.repaymentRevision ||
+                latest.updatedAt !== expense.updatedAt || session !== financeSession) {
+              throw new Error("El aporte cambió. Cierra esta ventana y revisa los pendientes.");
+            }
+            tx.update(ref, { repaymentRevision: refs[0].id });
+            tx.set(refs[0], repayment);
+          });
+          if (session !== financeSession) return false;
+          // A live snapshot can arrive while the transaction is committing.
+          transactions = transactions.map(tx => tx.id === expenseId
+            ? { ...tx, repaymentRevision: refs[0].id } : tx);
+          if (!transactions.some(tx => tx.id === refs[0].id)) {
+            transactions.push({ id: refs[0].id, ...repayment });
+          }
+        } else {
+          const batch = db.batch();
+          idsToRemove.forEach((id) =>
+            batch.update(db.collection("transacciones").doc(id), {
+              archived: true,
+              archivedAt: createdAt,
+              archivedBy: actor.actorUid,
+              archivedByEmail: actor.actorEmail,
+            }),
+          );
+          stampedEvents.forEach((event, index) => batch.set(refs[index], event));
+          await batch.commit();
+          transactions = candidate;
+        }
         financeState = nextState;
         renderAll();
         return true;
@@ -4204,9 +4363,11 @@
 
       // ── Tabs ──────────────────────────────────────────────
       let currentTab = "resumen";
-      function showTab(tab, sectionId) {
+      function showTab(tab, sectionId, showHistory = false) {
         closeMasDrawer();
         currentTab = tab;
+        document.getElementById("panel-estadisticas").classList.toggle("pending-only",
+          sectionId === "personal-capital-report" && !showHistory);
         ["resumen", "movimientos", "estadisticas", "nuevo", "notas"].forEach(
           (t) => {
             const panel = document.getElementById("panel-" + t);
@@ -4356,6 +4517,7 @@
         auth.onAuthStateChanged((user) => {
           const session = ++financeSession;
           projectCreateDialog.close();
+          repaymentDialog.close();
           financeSubscriptions.forEach(unsubscribe => unsubscribe());
           financeSubscriptions = [];
           clearTimeout(financeLoadingTimer);
@@ -5542,9 +5704,195 @@
         return ledger;
       }
 
+      const repaymentDialog = document.getElementById("repayment-dialog");
+      const repaymentForm = document.getElementById("repayment-form");
+      const repaymentAmount = document.getElementById("repayment-amount");
+      const repaymentSource = document.getElementById("repayment-source");
+      const repaymentPreview = document.getElementById("repayment-preview");
+      const repaymentSubmit = document.getElementById("repayment-submit");
+      const repaymentCancel = document.getElementById("repayment-cancel");
+      let activeReimbursement = null;
+      let savingReimbursement = false;
+
+      function repaymentSources(state, payer) {
+        const sources = Object.values(state.projects)
+          .filter(project => !project.closed && project.funds[payer] > 0)
+          .map(project => ({ name: project.name, amount: project.funds[payer] }));
+        const unassigned = getPartnerBalances(state)[payer] - sources.reduce((sum, source) => sum + source.amount, 0);
+        if (unassigned > 0) sources.unshift({ name: "", amount: unassigned });
+        return sources;
+      }
+
+      function selectRepaymentAccount() {
+        const payer = repaymentForm.elements.payer.value;
+        const sources = payer ? repaymentSources(getFinanceState(), payer) : [];
+        repaymentSource.replaceChildren();
+        if (sources.length > 1) repaymentSource.add(new Option("Elegir fondos", ""));
+        for (const source of sources) {
+          repaymentSource.add(new Option((source.name || "Sin asignar") + " · " + fmt(source.amount), source.name));
+        }
+        repaymentSource.parentElement.hidden = sources.length < 2;
+        const fixed = document.getElementById("repayment-fixed-source");
+        fixed.hidden = sources.length !== 1;
+        fixed.textContent = sources[0]?.name ? "Anticipo: " + sources[0].name : "Dinero sin asignar";
+        updateRepaymentPreview();
+      }
+
+      function setRepaymentMessage(message, invalid = true) {
+        repaymentPreview.textContent = message;
+        repaymentPreview.classList.toggle("invalid", invalid);
+        repaymentSubmit.disabled = invalid || savingReimbursement;
+      }
+
+      function updateRepaymentPreview() {
+        if (!activeReimbursement || savingReimbursement) return;
+        const state = getFinanceState();
+        const item = state.pendingReimbursements.find(entry => entry.id === activeReimbursement.id);
+        if (!item || item.remaining !== activeReimbursement.remaining || item.partner !== activeReimbursement.partner ||
+            item.project !== activeReimbursement.project || item.description !== activeReimbursement.description) {
+          return setRepaymentMessage("El aporte cambió. Cierra esta ventana y revisa los pendientes.");
+        }
+        const payer = repaymentForm.elements.payer.value;
+        if (!financeStreamsOnline.transactions || !financeStreamsOnline.projects || !navigator.onLine) {
+          return setRepaymentMessage("Espera a que las cuentas estén sincronizadas antes de registrar el pago.");
+        }
+        if (!payer) {
+          repaymentPreview.textContent = state.cash > 0 ? "" : "No hay dinero disponible en las cuentas de CBD.";
+          repaymentSubmit.disabled = true;
+          return;
+        }
+        const amount = Number(repaymentAmount.value.replace(/\D/g, ""));
+        if (!amount || amount > item.remaining) return setRepaymentMessage("Ingresa un monto entre $1 y " + fmt(item.remaining) + ".");
+        const sources = repaymentSources(state, payer);
+        if (sources.length > 1 && repaymentSource.selectedIndex === 0) return setRepaymentMessage("Elige el origen de los fondos.");
+        const source = sources.find(option => option.name === repaymentSource.value);
+        const available = Math.min(getPartnerBalances(state)[payer], state.cash, source?.amount || 0);
+        if (amount > available) {
+          return setRepaymentMessage(available > 0
+            ? "Puedes abonar hasta " + fmt(available) + " con estos fondos."
+            : "Esta cuenta no tiene fondos suficientes.");
+        }
+        setRepaymentMessage("Pendiente después del pago: " + fmt(item.remaining - amount), false);
+        return { item, payer, amount, reserveProject: source.name };
+      }
+
+      document.getElementById("personal-capital-summary").addEventListener("click", event => {
+        const button = event.target.closest(".pay-reimbursement");
+        if (!button || savingReimbursement) return;
+        const state = getFinanceState();
+        const item = state.pendingReimbursements.find(entry => entry.id === button.dataset.expense);
+        if (!item) return showToast("Este aporte ya no está pendiente.", "info");
+        activeReimbursement = item;
+        repaymentForm.reset();
+        document.getElementById("repayment-title").textContent = "Reembolsar a " + FINANCE_ENGINE.PARTNER_NAMES[item.partner];
+        document.getElementById("repayment-detail").textContent =
+          [item.description, item.project || "Operación general", fmtDate(item.fecha)].join(" · ");
+        document.getElementById("repayment-due").textContent = "Pendiente: " + fmt(item.remaining);
+        const balances = getPartnerBalances(state);
+        document.getElementById("repayment-accounts").innerHTML = FINANCE_ENGINE.PARTNERS.map(partner =>
+          `<label><input type="radio" name="payer" required value="${partner}" ${balances[partner] <= 0 ? "disabled" : ""}>${FINANCE_ENGINE.PARTNER_NAMES[partner]}
+            <strong>${fmt(balances[partner])}</strong></label>`
+        ).join("");
+        repaymentAmount.value = item.remaining.toLocaleString("es-CO");
+        selectRepaymentAccount();
+        repaymentDialog.showModal();
+      });
+      repaymentForm.addEventListener("input", event => {
+        if (event.target.name === "payer") return selectRepaymentAccount();
+        if (event.target === repaymentAmount) formatMontoInput(repaymentAmount);
+        updateRepaymentPreview();
+      });
+      repaymentCancel.addEventListener("click", () => repaymentDialog.close());
+      repaymentDialog.addEventListener("close", () => { activeReimbursement = null; });
+      repaymentDialog.addEventListener("cancel", event => { if (savingReimbursement) event.preventDefault(); });
+      repaymentForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const payment = updateRepaymentPreview();
+        if (!payment) return;
+        const { item, payer, amount, reserveProject } = payment;
+        const responsible = FINANCE_ENGINE.PARTNER_NAMES[payer];
+        const session = financeSession;
+        savingReimbursement = true;
+        repaymentSubmit.disabled = repaymentCancel.disabled = true;
+        repaymentSubmit.textContent = "Guardando…";
+        try {
+          const saved = await saveFinanceEvents([makeFinanceEvent("personal_repayment", {
+            reimbursementFor: item.id, beneficiary: item.partner,
+            responsible, receptor: responsible, tipo: "gasto", categoria: "Devolución de capital personal",
+            fundingSource: "company", settlementVersion: 2, monto: amount,
+            project: item.project, proyecto: item.project, projectId: FINANCE_ENGINE.projectId(item.project),
+            reserveProject, medio: document.getElementById("repayment-method").value,
+            descripcion: "Reembolso a " + FINANCE_ENGINE.PARTNER_NAMES[item.partner] + ": " + item.description,
+            fecha: fechaColombia(),
+            hora: new Date().toLocaleTimeString("en-GB", { timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit" }),
+          })]);
+          if (session !== financeSession) return;
+          if (!saved) throw new Error("No se pudo guardar el pago.");
+          repaymentDialog.close();
+          showToast(amount === item.remaining ? "Reembolso registrado" : "Abono registrado");
+        } catch (error) {
+          setRepaymentMessage(error.message);
+        } finally {
+          savingReimbursement = false;
+          repaymentCancel.disabled = false;
+          repaymentSubmit.textContent = "Registrar pago";
+        }
+      });
+
+      function renderPendingReimbursements(container, state) {
+        if (repaymentDialog.open) updateRepaymentPreview();
+        const items = state.pendingReimbursements;
+        container.className = "sv" + (items.length ? " personal-capital-grid" : "");
+        if (!items.length) {
+          container.innerHTML = '<p class="text-sm" style="color:var(--green)">No hay reembolsos pendientes.</p>';
+          return;
+        }
+        container.innerHTML = FINANCE_ENGINE.PARTNERS.map(partner => {
+          const entries = items.filter(item => item.partner === partner);
+          if (!entries.length) return "";
+          const name = FINANCE_ENGINE.PARTNER_NAMES[partner];
+          const rows = entries.map(item => {
+            const detail = [item.project || "Operación general", fmtDate(item.fecha), item.hora].filter(Boolean).join(" · ");
+            const partial = item.remaining < item.amount ? " · Abonado: " + fmt(item.amount - item.remaining) : "";
+            return `<div class="personal-capital-row repayment-row">
+              <div>
+                <p class="personal-capital-row-title">${escapeHtml(item.description)}</p>
+                <p class="personal-capital-row-meta">${escapeHtml(detail + partial)}</p>
+              </div>
+              <div class="repayment-actions">
+                <strong class="personal-capital-amount">${fmt(item.remaining)}</strong>
+                <button type="button" class="pay-reimbursement" data-expense="${escapeHtml(item.id)}"
+                  aria-haspopup="dialog" aria-label="Pagar a ${name}: ${escapeHtml(item.description)}, ${escapeHtml(fmtDate(item.fecha))}">
+                  <i data-lucide="wallet" class="w-4 h-4"></i>Pagar
+                </button>
+              </div>
+            </div>`;
+          }).join("");
+          return `<article class="personal-capital-partner">
+            <h3 class="personal-capital-head flex flex-wrap items-center justify-between gap-2 font-bold">
+              <span>${name}</span><span style="color:var(--accent-bright)">${fmt(state.personalDue[partner])}</span>
+            </h3>
+            <div class="personal-capital-list">${rows}</div>
+          </article>`;
+        }).join("");
+        lucide.createIcons();
+      }
+
       function renderPersonalCapitalReport(state) {
         const container = document.getElementById("personal-capital-summary");
         if (!container) return;
+        const pending = document.getElementById("panel-estadisticas").classList.contains("pending-only");
+        document.getElementById("view-pending").setAttribute("aria-pressed", String(pending));
+        document.getElementById("view-history").setAttribute("aria-pressed", String(!pending));
+        document.getElementById("personal-capital-title").textContent = pending
+          ? "Reembolsos pendientes" : "Capital personal reembolsable";
+        const caption = document.getElementById("personal-capital-caption");
+        caption.classList.toggle("sv", pending);
+        const count = state.pendingReimbursements.length;
+        caption.textContent = pending
+          ? count + (count === 1 ? " aporte · " : " aportes · ") + fmt(state.personalDueTotal)
+          : "Historial acumulado";
+        if (pending) return renderPendingReimbursements(container, state);
         const ledger = personalCapitalLedger();
         container.innerHTML = ["frank", "cristian"]
           .map((partner) => {
@@ -6399,6 +6747,7 @@
 
       function renderCharts() {
         renderPersonalCapitalReport(getFinanceState());
+        if (document.getElementById("panel-estadisticas").classList.contains("pending-only")) return;
         const isAnio = reportesVista === "anio";
         const anioPool = transactions.filter((t) =>
           (t.fecha || "").startsWith(String(mesSel.y)),
@@ -7326,6 +7675,7 @@
                 receptor: responsable,
               };
               if (original.amount != null) edited.amount = monto;
+              if (motorType !== "personal_repayment") delete edited.reimbursementFor;
               if (fundingSource === "personal" && !isAfterFinanceOpening(edited)) throw new Error("Este pago pertenece al saldo de apertura. Requiere conciliación antes de reclasificarlo.");
               if (original.motorVersion === FINANCE_ENGINE.ENGINE_VERSION) {
                 edited.motorVersion = FINANCE_ENGINE.ENGINE_VERSION;
@@ -7955,11 +8305,11 @@
             if (sessionStorage.getItem(swReloadKey)) return;
             sessionStorage.setItem(swReloadKey, "1");
             const refreshedUrl = new URL(window.location.href);
-            refreshedUrl.searchParams.set("_cbd_build", "58");
+            refreshedUrl.searchParams.set("_cbd_build", "59");
             window.location.replace(refreshedUrl.href);
           });
           navigator.serviceWorker
-            .register("/sw.js?build=reimbursements-link-v58", { updateViaCache: "none" })
+            .register("/sw.js?build=pending-reimbursements-v59", { updateViaCache: "none" })
             .then((registration) => registration.update())
             .catch(() => {});
         });

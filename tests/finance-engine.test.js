@@ -965,4 +965,59 @@ function assertValid(state) {
   }
 }
 
+// Un cruce antiguo de un proyecto no salda otro. Se puede escoger un aporte
+// posterior, abonarlo desde otra cuenta y completarlo sin duplicar el gasto.
+{
+  const personal = (id, project, fecha, monto) => event("expense", {
+    id, project, fecha, monto, fundingSource: "personal", responsible: "Frank",
+  });
+  const opening = { asOf: "2026-07-12", cash: 1000000, capital: { frank: 1000000 } };
+  const movements = [
+    event("income", { id: "deposit", project: "Infinity", fecha: "2026-11-01", monto: 700000, receptor: "Cristian" }),
+    personal("patio", "Shaula", "2026-11-02", 500000),
+    personal("ariel", "Yago", "2026-11-05", 500000),
+    personal("aseo", "Yago", "2026-11-18", 100000),
+    personal("cables", "Shaula", "2026-12-23", 1000000),
+    event("personal_repayment", { id: "old", project: "Yago", fecha: "2026-12-27", monto: 600000, responsible: "Frank", beneficiary: "Frank" }),
+  ];
+  const before = calculate(movements, opening);
+  assertValid(before);
+  assert.deepStrictEqual(before.pendingReimbursements.map(item => item.id), ["patio", "cables"]);
+  const part = event("personal_repayment", {
+    id: "part", reimbursementFor: "cables", project: "Shaula", fecha: "2026-12-28",
+    monto: 700000, responsible: "Cristian", beneficiary: "frank", reserveProject: "Infinity",
+  });
+  const final = { ...part, id: "final", fecha: "2026-12-29", monto: 300000, responsible: "Frank", reserveProject: "" };
+  const partial = calculate([...movements, part], opening);
+  assertValid(partial);
+  assert.deepStrictEqual(partial.pendingReimbursements.map(item => item.remaining), [500000, 300000]);
+  assert.deepStrictEqual(partial.balanceByPartner, { frank: 400000, cristian: 0 });
+  assert.equal(partial.cashAllocation.reserved, 0);
+  const paid = calculate([final, ...movements, part], opening);
+  assertValid(paid);
+  assert.deepStrictEqual(paid.pendingReimbursements.map(item => item.id), ["patio"]);
+  assert.deepStrictEqual(paid.balanceByPartner, { frank: 100000, cristian: 0 });
+  assert.equal(paid.personalDueTotal, 500000);
+  assert.equal(paid.totalExpenses, before.totalExpenses);
+  assert.equal(paid.profitTotal, before.profitTotal);
+  assert.equal(paid.projects.Shaula.funds.frank, 0);
+  for (const invalid of [
+    { monto: 300001 }, { reimbursementFor: "ariel" }, { reimbursementFor: "missing" }, { beneficiary: "Cristian" },
+  ]) {
+    const blocked = calculate([...movements, part, { ...final, ...invalid }], opening);
+    assert.equal(blocked.validation.errors[0].code, "REIMBURSEMENT_UNAVAILABLE");
+    assert.equal(blocked.cash, partial.cash);
+    assert.deepEqual(blocked.pendingReimbursements, partial.pendingReimbursements);
+  }
+  const archived = calculate([...movements, part, { ...final, archived: true }], opening);
+  assert.deepStrictEqual(archived.pendingReimbursements, partial.pendingReimbursements);
+  const legacy = calculate([
+    personal("before", "A", "2026-09-17", 100000),
+    personal("automatic", "B", "2026-09-20", 150000),
+    event("profit_withdrawal", { fecha: "2026-09-21", monto: 75000, responsible: "Frank" }),
+  ], opening);
+  assertValid(legacy);
+  assert.deepStrictEqual(legacy.pendingReimbursements.map(item => [item.id, item.remaining]), [["before", 25000]]);
+}
+
 console.log("finance-engine: all tests passed");
