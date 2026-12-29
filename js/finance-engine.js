@@ -244,6 +244,23 @@
     );
   }
 
+  // La apertura dividió un peso en dos mitades. Asignarlo una sola vez,
+  // tanto en pantalla como al validar un retiro en pesos enteros.
+  function wholePesoBalances({ frank, cristian }) {
+    const roundedCristian = Math.round(cristian);
+    return {
+      frank: Math.round(frank + cristian) - roundedCristian,
+      cristian: roundedCristian || 0,
+    };
+  }
+
+  function accountBalances(state) {
+    return {
+      frank: partnerAccountBalance(state, "frank"),
+      cristian: partnerAccountBalance(state, "cristian"),
+    };
+  }
+
   // The job that earned/incurred an amount and the advance that paid for it
   // need not be the same. These allocations never post another cash movement.
   function debitAdvance(state, event, partner, amount) {
@@ -462,8 +479,9 @@
     const amount = requireAmount(state, event);
     const partner = requirePartner(state, event, "responsible");
     if (!amount || !partner) return;
-    const accountBalance = partnerAccountBalance(state, partner);
-    if (accountBalance < amount) {
+    const balances = accountBalances(state);
+    const available = Number.isInteger(amount) ? wholePesoBalances(balances)[partner] : balances[partner];
+    if (available < amount) {
       addError(state, "ACCOUNT_INSUFFICIENT", "El retiro supera el dinero disponible en cuenta del socio.", event);
       return;
     }
@@ -504,10 +522,7 @@
   }
 
   function settlementFor(state, date) {
-    const balances = {
-      frank: partnerAccountBalance(state, "frank"),
-      cristian: partnerAccountBalance(state, "cristian"),
-    };
+    const balances = accountBalances(state);
     const cash = money(balances.frank + balances.cristian);
     // An internal transfer balances company funds, not personal debts.
     let targetFrank = money(cash / 2);
@@ -779,6 +794,7 @@
     canonicalProjectName,
     projectId,
     eventType,
+    wholePesoBalances,
     findBlockingValidationError,
     makeEvent,
     partnerKey,

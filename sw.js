@@ -65,11 +65,11 @@ self.addEventListener("activate", (e) => {
           const url = new URL(client.url);
           if (
             url.pathname !== "/finanzas.html" ||
-            url.searchParams.get("_cbd_build") === "54"
+            url.searchParams.get("_cbd_build") === "55"
           ) {
             return Promise.resolve();
           }
-          url.searchParams.set("_cbd_build", "54");
+          url.searchParams.set("_cbd_build", "55");
           return client.navigate(url.href).catch(() => undefined);
         }),
       );

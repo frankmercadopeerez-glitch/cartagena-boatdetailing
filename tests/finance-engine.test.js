@@ -350,6 +350,36 @@ function assertValid(state) {
   assert.equal(state.balanceByPartner.frank, 400);
 }
 
+// Un retiro en COP puede agotar exactamente el saldo mostrado, sin que el
+// peso compartido de la apertura quede disponible para ambos socios.
+{
+  const opening = {
+    asOf: "2026-09-19", cash: 1657031,
+    capital: { frank: 951900.5, cristian: 705130.5 },
+  };
+  const withdrawal = event("profit_withdrawal", {
+    fecha: "2026-09-20", hora: "20:18", responsible: "Cristian", monto: 705131,
+  });
+  const paid = calculate([withdrawal], opening);
+  assertValid(paid);
+  assert.deepStrictEqual(engine.wholePesoBalances(paid.balanceByPartner), { frank: 951900, cristian: 0 });
+  assert.equal(paid.cash, 951900);
+  const later = calculate([withdrawal,
+    event("income", { fecha: "2026-10-26", project: "A", receptor: "Cristian", monto: 700000 }),
+  ], opening);
+  assertValid(later);
+  assert.deepStrictEqual(engine.wholePesoBalances(later.balanceByPartner), { frank: 951900, cristian: 700000 });
+  assert.equal(later.cash, 1651900);
+  for (const override of [{ monto: 705132 }, { monto: 705130.51 }, { responsible: "Frank", monto: 951901 }]) {
+    const rejected = calculate([{ ...withdrawal, ...override }], opening);
+    assert.equal(rejected.validation.errors[0].code, "ACCOUNT_INSUFFICIENT");
+    assert.equal(rejected.cash, opening.cash);
+  }
+  const extra = calculate([withdrawal, { ...withdrawal, hora: "20:19", monto: 1 }], opening);
+  assert.equal(extra.validation.errors[0].code, "ACCOUNT_INSUFFICIENT");
+  assert.equal(extra.cash, paid.cash);
+}
+
 // Equilibrio: mueve exclusivamente capital y no cambia caja ni profit.
 {
   const before = calculate([]);
