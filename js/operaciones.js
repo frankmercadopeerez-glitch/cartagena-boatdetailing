@@ -995,9 +995,9 @@
       return;
     }
 
-    const amounts = [first, second].map((item) => item.done ? 0 : Number(item.amount));
+    const pendingPayments = [first, second].filter((item) => !item.done);
     const current = { paid: projectFinancialSummary(project).ledgerPaid, pending: projectReceivableValue(project) };
-    const totals = Engine.cashPlanSummary(cash, plan.baseline, current, amounts);
+    const totals = Engine.cashPlanSummary(cash, plan.baseline, current, pendingPayments.map((item) => item.amount));
     const money = (value) => escapeHtml(formatMoney(value));
     const result = (value, when) => `<div class="cash-plan-result" data-tone="${value < 0 ? "short" : "covered"}"><dt>${value < 0 ? "Faltante" : "Saldo restante"} ${when}</dt><dd>${money(Math.abs(value))}</dd></div>`;
     target.innerHTML = `
@@ -1008,9 +1008,8 @@
       <dl class="cash-plan-inputs">
         <div><dt>Saldo real en cuenta</dt><dd>${money(cash)}</dd></div>
         <div><dt>Por cobrar · ${escapeHtml(project.name)}</dt><dd>${money(totals.pending)}</dd></div>
-        <div><dt>${escapeHtml(first.title)}</dt><dd>${money(amounts[0])}</dd></div>
-        <div><dt>${escapeHtml(second.title)}</dt><dd>${money(amounts[1])}</dd></div>
-        <div><dt>Total para ambos pagos</dt><dd>${money(totals.due)}</dd></div>
+        ${pendingPayments.map((item) => `<div><dt>${escapeHtml(item.title)}</dt><dd>${money(item.amount)}</dd></div>`).join("")}
+        <div><dt>Total pendiente de pago</dt><dd>${money(totals.due)}</dd></div>
       </dl>`;
     collect.hidden = totals.pending <= 0;
   }

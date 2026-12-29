@@ -39,7 +39,7 @@ vm.runInContext(source.replace(/  init\(\);\s*\}\)\(\);\s*$/, `
     cacheElements, installEventHandlers, defaultProject, workAccountSummary,
     renderProjectFinanceOverview, renderProjectFinanceDetail, workAccountCard,
     markProjectReviewed, saveProject, filteredProjects, prioritizeProjects,
-    renderProjects, renderTodayControl, projectCard,
+    renderProjects, renderTodayControl, projectCard, renderCashPlan,
   };
 })();`), context);
 const ui = context.testUi;
@@ -88,6 +88,26 @@ assert.equal(ui.hasProjectChanges(), true, "a not-yet-added reminder must also b
 ui.els.reminderTitle.value = "";
 assert.equal(ui.hasProjectChanges(), false);
 ui.state.draft = null;
+
+// Resolved reminders remain in the agenda, but not in the upcoming payments.
+const payment = { id: "refund", type: "payment", title: "Devolver anticipo", amount: 780000, done: true };
+const yard = { id: "yard", type: "payment", title: "Pagar patio", amount: 500000 };
+ui.state.projects = [{ name: "Prueba", reminders: [payment, yard] }];
+ui.state.financeMeta = { cashPlan: {
+  projectKey: "prueba", baseline: { paid: 0, pending: 0 }, first: { id: payment.id }, second: { id: yard.id },
+} };
+ui.renderCashPlan(220000);
+const plan = node("cash-plan-summary");
+assert.doesNotMatch(plan.innerHTML, /Devolver anticipo|780\.000/);
+assert.match(plan.innerHTML, /Pagar patio/);
+assert.match(plan.innerHTML, /Faltante hoy.*280\.000/);
+yard.done = true;
+ui.renderCashPlan(220000);
+assert.doesNotMatch(plan.innerHTML, /Devolver anticipo|Pagar patio/);
+assert.match(plan.innerHTML, /Saldo restante hoy.*220\.000/);
+assert.equal(ui.state.projects[0].reminders.length, 2);
+ui.state.projects = [];
+ui.state.financeMeta = null;
 
 async function run() {
   let writes = 0;

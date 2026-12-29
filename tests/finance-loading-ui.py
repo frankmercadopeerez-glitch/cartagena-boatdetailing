@@ -78,6 +78,18 @@ try:
         page.evaluate('qa.emit("config",false)')
         assert page.locator('#main-app').is_visible()
         assert page.evaluate('getFinanceState().cash') == 5302137
+        # The operations portal is accessed independently of the finance menu.
+        assert page.locator('a[href*="operaciones.html"]').count() == 0
+        for width in (390,1366):
+            page.set_viewport_size({'width':width,'height':844})
+            page.locator('#nav-mas').click(timeout=4000)
+            menu = page.locator('#mas-drawer.open')
+            assert menu.is_visible()
+            assert 'Notas' in menu.inner_text() and 'Cerrar sesión' in menu.inner_text()
+            assert 'Operaciones' not in menu.inner_text()
+            menu.screenshot(path=str(root/'artifacts'/f'finance-menu-{width}.png'),animations='disabled')
+            page.locator('#nav-mas').click(timeout=4000)
+            assert not menu.count()
         assert page.evaluate('qa.writes') == 0
         assert not errors,errors
         browser.close()
