@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "python3 tools/verify_sitemap.py",
+  "buildCommand": "python3 -B tools/build_public.py",
   "outputDirectory": ".",
   "crons": [
     {
@@ -228,6 +228,11 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/tools/build_public.py",
+      "destination": "/sitemap.xml",
+      "permanent": false
+    },
     {
       "source": "/tools/verify_sitemap.py",
       "destination": "/sitemap.xml",

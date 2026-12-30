@@ -5,6 +5,7 @@
 tools/*
 *.py
 !tools/verify_sitemap.py
+!tools/build_public.py
 *.ps1
 
 # Source / build tooling not needed at runtime
