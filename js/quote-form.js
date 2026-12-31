@@ -46,7 +46,18 @@
   for (const field of [name, phone]) {
     field.addEventListener("input", () => field.setCustomValidity(""));
   }
-  country?.addEventListener("change", () => phone.setCustomValidity(""));
+  if (country) {
+    const showExample = () => {
+      phone.placeholder = country.value === "+1" ? "305 555 0123"
+        : country.value === "+57" ? "300 000 0000" : "";
+    };
+    country.addEventListener("change", () => {
+      phone.setCustomValidity("");
+      showExample();
+    });
+    // The English quote page sets its initial country in the next deferred script.
+    document.addEventListener("DOMContentLoaded", showExample, { once: true });
+  }
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
@@ -59,9 +70,19 @@
     const rawPhone = phone.value.trim();
     const international = /^(?:\+|00)/.test(rawPhone);
     const digits = rawPhone.replace(/^00/, "").replace(/\D/g, "");
-    const number = (international ? "+" : (country?.value || "")) + digits;
-    if (!/^\+?[\d\s().-]+$/.test(rawPhone) || digits.length < 5 || number.replace(/^\+/, "").length > 15) {
-      phone.setCustomValidity(english ? "Enter a valid phone number." : "Escriba un número de teléfono válido.");
+    const dialCode = country?.value || (english ? "+1" : "+57");
+    // Accept pasted +/00 numbers as-is. A US or Colombian number may also
+    // include its dialing code without a plus sign (e.g. 1 (305) 555-0123).
+    const includesCode = (dialCode === "+1" && /^1\d{10}$/.test(digits)) ||
+      (dialCode === "+57" && /^57\d{10}$/.test(digits));
+    const number = (international || includesCode ? "+" : dialCode) + digits;
+    if (!/^\+?[\d\s().-]+$/.test(rawPhone) || digits.length < 5 ||
+        !/^\+[1-9]\d{4,14}$/.test(number) ||
+        (number.startsWith("+1") && !/^\+1[2-9]\d{9}$/.test(number)) ||
+        (number.startsWith("+57") && !/^\+57\d{10}$/.test(number))) {
+      phone.setCustomValidity(english
+        ? "Enter a 10-digit US number or include the international country code, starting with +."
+        : "Escriba un teléfono válido. Para Colombia use 10 dígitos; para otro país puede incluir el prefijo con +.");
     }
     if (!form.reportValidity()) return;
 
@@ -80,6 +101,7 @@
     button.disabled = true;
     button.replaceChildren(english ? "Sending…" : "Enviando…");
     form.setAttribute("aria-busy", "true");
+    window.CBDConsultas?.attempted?.(form);
 
     let received = false;
     try {
@@ -101,6 +123,7 @@
     } else {
       button.replaceChildren(...label);
       button.disabled = false;
+      window.CBDConsultas?.failed?.(form);
       error.hidden = false;
       error.textContent = english
         ? "We couldn’t send your request. Your information is still here. Please try again."

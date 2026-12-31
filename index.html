@@ -6,13 +6,13 @@
     <link rel="icon" href="/favicon.svg?v=20260812" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/images/icon-192.png?v=20260812" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Boat Detailing en Cartagena para Yates y Botes</title>
-    <link rel="stylesheet" href="css/home-bundle.css?v=20261206-cotizacion" />
+    <title>Mantenimiento y pulido de yates en Cartagena | CBD</title>
+    <link rel="stylesheet" href="css/home-bundle.css?v=20261229-us" />
 
     <!-- SEO Meta Tags -->
     <meta
       name="description"
-      content="Boat detailing en su marina de Cartagena. Cotice pulido de gelcoat, limpieza de cojinería o pisos EVA para su yate. Coordinamos la visita según el muelle y el acceso."
+      content="Cotice en Cartagena pulido de gelcoat, pisos EVA, pintura naval y limpieza de cojinería. Revisamos su bote en la marina y entregamos la propuesta por escrito."
     />
     <meta
       name="keywords"
@@ -55,11 +55,11 @@
     <meta property="og:url" content="https://www.colombiaboatdetailing.com/" />
     <meta
       property="og:title"
-      content="Boat Detailing en Cartagena para Yates y Botes"
+      content="Mantenimiento y pulido de yates en Cartagena | CBD"
     />
     <meta
       property="og:description"
-      content="Boat detailing en su marina de Cartagena. Cotice pulido de gelcoat, limpieza de cojinería o pisos EVA para su yate. Coordinamos la visita según el muelle y el acceso."
+      content="Cotice en Cartagena pulido de gelcoat, pisos EVA, pintura naval y limpieza de cojinería. Revisamos su bote en la marina y entregamos la propuesta por escrito."
     />
     <meta
       property="og:image"
@@ -72,11 +72,11 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="Boat Detailing en Cartagena para Yates y Botes"
+      content="Mantenimiento y pulido de yates en Cartagena | CBD"
     />
     <meta
       name="twitter:description"
-      content="Boat detailing en su marina de Cartagena. Cotice pulido de gelcoat, limpieza de cojinería o pisos EVA para su yate. Coordinamos la visita según el muelle y el acceso."
+      content="Cotice en Cartagena pulido de gelcoat, pisos EVA, pintura naval y limpieza de cojinería. Revisamos su bote en la marina y entregamos la propuesta por escrito."
     />
     <meta
       name="twitter:image"
@@ -93,8 +93,9 @@
       crossorigin
     />
     <link rel="dns-prefetch" href="https://www.google-analytics.com" />
-    <!-- Preconnect FIRST (before any resource fetch) -->
+
     <!-- Preload LCP image -->
+    <link rel="preload" as="image" type="image/webp" href="images/portada-le-meridiem.webp" media="(min-width: 768px)" fetchpriority="high" />
     <link
       rel="preload"
       href="images/portada-le-meridiem-movil.webp"
@@ -140,8 +141,10 @@
       }
       header.relative {
         position: relative;
-        height: 100vh;
-        min-height: 700px;
+        height: auto;
+        min-height: 100vh;
+        min-height: 100svh;
+        padding-block: 7rem 6rem;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -194,7 +197,6 @@
       as="font"
       type="font/woff2"
       crossorigin
-      media="(min-width: 768px)"
     />
     <link
       rel="preload"
@@ -202,7 +204,6 @@
       as="font"
       type="font/woff2"
       crossorigin
-      media="(min-width: 768px)"
     />
     <!-- El CSS compartido y los iconos ya están en home-bundle.css. -->
     <style>
@@ -226,11 +227,11 @@
          portátiles y pantallas de escritorio de poca altura. */
       @media (min-width: 768px) and (max-height: 950px) {
         .home-hero-content {
-          transform: translateY(-2rem);
+          transform: none;
         }
         .home-hero-title {
-          font-size: clamp(4.5rem, 6.2vw, 7rem);
-          line-height: 0.98;
+          font-size: clamp(3.4rem, 5.3vw, 5.75rem);
+          line-height: 1.07;
         }
         .home-hero-description {
           margin-bottom: 1.25rem;
@@ -238,6 +239,14 @@
         }
         .home-hero-actions {
           gap: 1rem;
+        }
+      }
+
+      .home-hero-description { text-wrap: balance; }
+      @media (max-width: 767px) {
+        header .home-hero-title {
+          font-size: clamp(2rem, 10vw, 3.25rem) !important;
+          line-height: 1.07 !important;
         }
       }
 
@@ -252,8 +261,8 @@
 
       /* Evita calcular de inmediato las secciones que aún están fuera de
          pantalla; conserva su espacio y reduce mucho el trabajo inicial. */
-      body > section,
-      body > .ocean-divider,
+      main > section,
+      main > .ocean-divider,
       body > footer,
       #mobile-menu {
         content-visibility: auto;
@@ -266,8 +275,6 @@
         .aurora-orb {
           display: none !important;
         }
-        .hero-wave-container svg,
-        .ocean-divider svg,
         .text-gold-shimmer,
         .whatsapp-float__img,
         .whatsapp-float::before {
@@ -381,6 +388,7 @@
               "@type": "Offer",
               "itemOffered": {
                 "@type": "Service",
+                "url": "https://www.colombiaboatdetailing.com/paint-polishing.html",
                 "name": "Pulido de Yates y Botes",
                 "description": "Pulido profesional de gelcoat para recuperar brillo, corregir oxidación y mejorar el acabado de la embarcación"
               }
@@ -389,6 +397,7 @@
               "@type": "Offer",
               "itemOffered": {
                 "@type": "Service",
+                "url": "https://www.colombiaboatdetailing.com/cubierta-sintetica.html",
                 "name": "Instalación de Pisos Sintéticos EVA",
                 "description": "Diseño e instalación de pisos náuticos EVA y cubiertas sintéticas para yates y botes"
               }
@@ -397,6 +406,7 @@
               "@type": "Offer",
               "itemOffered": {
                 "@type": "Service",
+                "url": "https://www.colombiaboatdetailing.com/gelcoat.html",
                 "name": "Reparación de Gelcoat y Fibra de Vidrio",
                 "description": "Reparación de rayones, grietas, golpes, ósmosis y daños en cascos de embarcaciones"
               }
@@ -405,6 +415,7 @@
               "@type": "Offer",
               "itemOffered": {
                 "@type": "Service",
+                "url": "https://www.colombiaboatdetailing.com/boat-painting.html",
                 "name": "Pintura Naval",
                 "description": "Pintura completa de yates y botes, pintura de casco, antifouling y pintura de motores marinos"
               }
@@ -413,6 +424,7 @@
               "@type": "Offer",
               "itemOffered": {
                 "@type": "Service",
+                "url": "https://www.colombiaboatdetailing.com/interior-detailing.html",
                 "name": "Limpieza de Cojinería y Tapicería Náutica",
                 "description": "Limpieza profunda, desinfección y cuidado de cojines, tapicería e interiores de yates y botes"
               }
@@ -421,6 +433,7 @@
               "@type": "Offer",
               "itemOffered": {
                 "@type": "Service",
+                "url": "https://www.colombiaboatdetailing.com/electrical-systems.html",
                 "name": "Electricidad y Aire Acondicionado para Yates",
                 "description": "Instalación y mantenimiento de sistemas eléctricos y aire acondicionado marino"
               }
@@ -429,6 +442,7 @@
               "@type": "Offer",
               "itemOffered": {
                 "@type": "Service",
+                "url": "https://www.colombiaboatdetailing.com/mecanica-naval.html",
                 "name": "Mecánica Naval para Yates y Botes",
                 "description": "Diagnóstico, mantenimiento preventivo y reparación de motores marinos, generadores y sistemas auxiliares"
               }
@@ -437,6 +451,7 @@
               "@type": "Offer",
               "itemOffered": {
                 "@type": "Service",
+                "url": "https://www.colombiaboatdetailing.com/ppf.html",
                 "name": "PPF para Embarcaciones",
                 "description": "Servicio opcional de película de protección de pintura para áreas seleccionadas de la embarcación"
               }
@@ -455,22 +470,6 @@
   "@id": "https://www.colombiaboatdetailing.com/#website",
   "alternateName": "CBD Colombia"
 }</script>
-
-    <!-- Schema.org - BreadcrumbList -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Inicio",
-            "item": "https://www.colombiaboatdetailing.com/"
-          }
-        ]
-      }
-    </script>
 
     <!-- Schema.org - FAQPage -->
     <script type="application/ld+json">
@@ -524,7 +523,7 @@
         }
       }
     </style>
-    <link rel="stylesheet" href="/css/public-controls.css?v=20261213-campos">
+
 </head>
   <body
     class="bg-navy-900 text-slate-800 antialiased selection:bg-gold-400 selection:text-navy-900"
@@ -824,6 +823,7 @@
     </div>
 
     <!-- Hero Section -->
+    <main id="main-content">
     <header
       class="relative h-screen min-h-[700px] flex items-center justify-center overflow-hidden"
     >
@@ -858,152 +858,6 @@
         ></div>
       </div>
 
-      <!-- Naval Particles Canvas -->
-      <canvas
-        id="naval-particles"
-        class="absolute inset-0 z-[1]"
-        style="width: 100%; height: 100%"
-        aria-hidden="true"
-      ></canvas>
-
-      <!-- Aurora orbs -->
-      <div
-        class="aurora-orb aurora-orb-gold"
-        style="
-          width: 500px;
-          height: 500px;
-          top: -10%;
-          right: -5%;
-          animation-delay: 0s;
-        "
-      ></div>
-      <div
-        class="aurora-orb aurora-orb-gold"
-        style="
-          width: 360px;
-          height: 360px;
-          bottom: 10%;
-          left: -5%;
-          animation-delay: 5s;
-        "
-      ></div>
-
-      <!-- Compass Rose decorative -->
-      <div
-        class="compass-rose"
-        style="
-          width: 600px;
-          height: 600px;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-        "
-      >
-        <svg
-          viewBox="0 0 200 200"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          style="width: 100%; height: 100%; color:var(--cbd-accent-text)"
-        >
-          <circle
-            cx="100"
-            cy="100"
-            r="95"
-            stroke="currentColor"
-            stroke-width="0.5"
-            opacity="0.5"
-          />
-          <circle
-            cx="100"
-            cy="100"
-            r="70"
-            stroke="currentColor"
-            stroke-width="0.3"
-            opacity="0.4"
-          />
-          <circle
-            cx="100"
-            cy="100"
-            r="45"
-            stroke="currentColor"
-            stroke-width="0.3"
-            opacity="0.3"
-          />
-          <!-- Cardinal directions -->
-          <polygon
-            points="100,5 106,95 100,85 94,95"
-            fill="currentColor"
-            opacity="0.7"
-          />
-          <polygon
-            points="100,195 106,105 100,115 94,105"
-            fill="currentColor"
-            opacity="0.4"
-          />
-          <polygon
-            points="5,100 95,94 85,100 95,106"
-            fill="currentColor"
-            opacity="0.4"
-          />
-          <polygon
-            points="195,100 105,94 115,100 105,106"
-            fill="currentColor"
-            opacity="0.4"
-          />
-          <!-- Tick marks -->
-          <g opacity="0.4" stroke="currentColor" stroke-width="0.5">
-            <line x1="100" y1="8" x2="100" y2="18" />
-            <line x1="100" y1="182" x2="100" y2="192" />
-            <line x1="8" y1="100" x2="18" y2="100" />
-            <line x1="182" y1="100" x2="192" y2="100" />
-          </g>
-          <text
-            x="100"
-            y="28"
-            text-anchor="middle"
-            fill="currentColor"
-            font-size="10"
-            font-family="serif"
-            opacity="0.7"
-          >
-            N
-          </text>
-          <text
-            x="100"
-            y="182"
-            text-anchor="middle"
-            fill="currentColor"
-            font-size="8"
-            font-family="serif"
-            opacity="0.5"
-          >
-            S
-          </text>
-          <text
-            x="24"
-            y="104"
-            text-anchor="middle"
-            fill="currentColor"
-            font-size="8"
-            font-family="serif"
-            opacity="0.5"
-          >
-            W
-          </text>
-          <text
-            x="178"
-            y="104"
-            text-anchor="middle"
-            fill="currentColor"
-            font-size="8"
-            font-family="serif"
-            opacity="0.5"
-          >
-            E
-          </text>
-        </svg>
-      </div>
-
       <div
         class="home-hero-content container mx-auto px-6 relative z-10 text-center"
       >
@@ -1012,59 +866,30 @@
         >
           <i class="ph-fill ph-star text-gold-400"></i>
           <span class="text-white/90 text-xs tracking-[0.2em] uppercase"
-            >Servicio técnico móvil en Cartagena</span
+            >Servicio en su marina</span
           >
         </div>
 
         <h1
           class="home-hero-title font-serif text-5xl md:text-7xl lg:text-8xl text-white font-medium leading-tight mb-4 drop-shadow-2xl"
         >
-          Boat detailing para yates y botes
+          Mantenimiento de yates y botes
           <span class="italic text-gold-400 font-normal text-gold-shimmer"
             ><br />en Cartagena</span
           >
         </h1>
 
-        <!-- Nautical coordinate decoration -->
-        <div
-          class="hidden md:flex items-center justify-center gap-3 mb-4 opacity-50"
-        >
-          <div
-            class="wind-indicator"
-            style="animation: none; flex-shrink: 0"
-          ></div>
-          <span class="text-white/50 text-xs tracking-[0.3em] font-mono"
-            >10°23'N</span
-          >
-          <div
-            class="wind-indicator"
-            style="animation: none; flex-shrink: 0"
-          ></div>
-          <span class="text-white/50 text-xs tracking-[0.3em] font-mono"
-            >75°28'W</span
-          >
-          <div
-            class="wind-indicator"
-            style="animation: none; flex-shrink: 0"
-          ></div>
-          <span class="text-white/50 text-xs tracking-[0.3em] font-mono"
-            >Cartagena de Indias</span
-          >
-        </div>
-
         <p
           class="home-hero-description text-slate-200 text-lg md:text-xl font-light max-w-2xl mx-auto mb-8 leading-relaxed tracking-wide"
         >
-          Coordinamos la visita a su marina en Cartagena para evaluar el casco,
-          la cubierta o la cojinería de su embarcación. Con esa revisión definimos
-          qué conviene limpiar, pulir, instalar o reparar.
+          Pulido de gelcoat, pisos EVA, pintura naval y limpieza de cojinería. Envíenos fotos, la eslora y la ubicación del bote para coordinar la visita.
         </p>
 
         <div
           class="home-hero-actions flex flex-col md:flex-row gap-6 justify-center items-center"
         >
           <a
-            href="https://wa.me/573044301112?text=Hola%2C%20vi%20la%20p%C3%A1gina%20web%20de%20Colombia%20Boat%20Detailing%20y%20quiero%20cotizar%20un%20servicio%20para%20mi%20embarcaci%C3%B3n"
+            href="https://wa.me/573044301112?text=Hola%2C%20quiero%20cotizar%20un%20servicio%20para%20mi%20embarcaci%C3%B3n%20en%20Cartagena.%0AServicio%3A%20%0AEslora%3A%20%0AMarina%3A%20"
             target="_blank"
             rel="noopener noreferrer"
             class="cbd-button cbd-button--gold group relative px-10 py-4 bg-white text-navy-900 font-bold text-sm tracking-widest uppercase overflow-hidden transition-all hover:bg-gold-400 hover:text-white shadow-xl btn-wake water-ripple"
@@ -2280,7 +2105,7 @@
               </a>
             </form>
 
-            <script defer src="/js/quote-form.js?v=20261211-numeros"></script>
+            <script defer src="/js/quote-form.js?v=20261229-us"></script>
           </div>
         </div>
       </div>
@@ -2289,6 +2114,7 @@
     <!-- Footer -->
     <!-- Footer -->
     <!-- Footer -->
+    </main>
     <footer class="bg-navy-900 text-slate-300 py-6 md:py-10">
       <div class="container mx-auto px-6">
         <div
@@ -2316,11 +2142,11 @@
             </p>
           </div>
           <div>
-            <h4
+            <h2
               class="text-navy-900 text-sm font-bold tracking-widest uppercase mb-4"
             >
               Navegación
-            </h4>
+            </h2>
             <ul class="space-y-2 text-xs font-light">
               <li>
                 <a
@@ -2367,11 +2193,11 @@
             </ul>
           </div>
           <div>
-            <h4
+            <h2
               class="text-navy-900 text-sm font-bold tracking-widest uppercase mb-4"
             >
               Contacto
-            </h4>
+            </h2>
             <p class="text-xs font-light mb-2">
               <a href="tel:+573044301112" class="hover:text-gold-400 transition"
                 >+57 304 430 1112</a
@@ -2421,8 +2247,8 @@
     </a>
 
     <!-- Main Scripts -->
-    <script defer src="/js/mobile-ui.js?v=20261208-escritorio"></script>
-    <script defer src="js/home.js?v=20261208-movil"></script>
+    <script defer src="/js/mobile-ui.js?v=20261226-web"></script>
+    <script defer src="js/home.js?v=20261229-us"></script>
     <script defer src="js/case-gallery.js?v=20261208-escritorio"></script>
     <script>
       window.addEventListener(
@@ -2438,6 +2264,6 @@
         { once: true },
       );
     </script>
-    <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>
+    <script defer src="/js/meta-pixel.js?v=20261229-us"></script>
   </body>
 </html>

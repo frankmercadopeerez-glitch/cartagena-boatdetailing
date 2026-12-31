@@ -21,12 +21,13 @@
     if (menu) {
       var services = english
         ? [
-            ["paint-polishing-en.html", "Polishing & Gelcoat"],
+            ["paint-polishing-en.html", "Gelcoat Polishing"],
             ["interior-detailing-en.html", "Upholstery & Interiors"],
             ["synthetic-decking-en.html", "EVA Decking"],
             ["boat-painting-en.html", "Marine Painting"],
             ["hull-cleaning-en.html", "Hull Cleaning"],
-            ["electrical-systems-en.html", "Electrical, A/C & Mechanics"],
+            ["electrical-systems-en.html", "Electrical & A/C"],
+            ["marine-mechanics-en.html", "Marine Engine Repair"],
           ]
         : [
             ["paint-polishing.html", "Pulido y Gelcoat"],
@@ -34,7 +35,8 @@
             ["cubierta-sintetica.html", "Pisos EVA y Cubiertas"],
             ["boat-painting.html", "Pintura Naval"],
             ["hull-cleaning.html", "Limpieza de Casco"],
-            ["electrical-systems.html", "Electricidad, Aire y Mecánica"],
+            ["electrical-systems.html", "Electricidad y aire"],
+            ["mecanica-naval.html", "Mecánica naval"],
           ];
       menu.innerHTML = services
         .map(function (service, index) {
@@ -63,33 +65,6 @@
           (english ? "View all services" : "Ver todos los servicios") +
           '</span><span aria-hidden="true">→</span></a>',
       );
-    }
-
-    if (typeof window.gtag === "function") {
-      document.addEventListener("click", function (event) {
-        var link = event.target.closest && event.target.closest("a[href]");
-        if (!link) return;
-        var href = link.getAttribute("href") || "";
-        var method = "";
-        if (/wa\.me|api\.whatsapp\.com|whatsapp\.com\/send/i.test(href)) {
-          method = "whatsapp";
-        } else if (/^tel:/i.test(href)) {
-          method = "phone";
-        } else if (/^mailto:/i.test(href)) {
-          method = "email";
-        }
-        if (!method) return;
-        window.gtag("event", "contact", {
-          method: method,
-          event_category: "contact",
-          event_label:
-            method === "whatsapp" && link.classList.contains("whatsapp-float")
-              ? "boton_flotante"
-              : document.title.split("|")[0].trim().slice(0, 60),
-          page_path: window.location.pathname,
-        });
-      });
-      document.documentElement.setAttribute("data-cbd-conversion-tracking", "");
     }
 
     document.querySelectorAll(".faq-item").forEach(function (item, index) {
@@ -123,7 +98,7 @@
       }
     }
 
-    var language = target.closest(".lang-switch a.lang-opt");
+    var language = target.closest(".lang-switch a.lang-opt, #mobile-menu a[hreflang]");
     if (language) {
       try {
         localStorage.setItem(

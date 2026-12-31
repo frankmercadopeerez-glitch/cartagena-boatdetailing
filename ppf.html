@@ -846,8 +846,8 @@
     /></noscript>
 
     <!-- Custom Styles -->
-    <link rel="preload" href="css/styles.css?v=20261124-olas-blog" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-    <noscript><link rel="stylesheet" href="css/styles.css?v=20261124-olas-blog" /></noscript>
+    <link rel="preload" href="css/styles.css?v=20261226-web" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="css/styles.css?v=20261226-web" /></noscript>
     <style>
       /* Custom Styles for that premium feel */
       .glass-nav {
@@ -887,10 +887,14 @@
         font-size: 0.8rem;
       }
     </style>
-      <link rel="stylesheet" href="css/site-polish.css?v=20261206-cotizacion" />
-  <link rel="stylesheet" href="/css/public-controls.css?v=20261208-escritorio">
+      <link rel="stylesheet" href="css/site-polish.css?v=20261226-web" />
+  <link rel="stylesheet" href="/css/public-controls.css?v=20261229-us">
 <link rel="stylesheet" href="/css/service-journey.css">
-</head>
+  <style>
+      :root { --detail-photo: url("images/services/ppf.webp"); }
+      @media (max-width: 767px) { :root { --detail-photo: url("images/services/ppf-480.webp"); } }
+    </style>
+  </head>
   <body
     class="bg-navy-900 text-slate-800 antialiased selection:bg-gold-400 selection:text-navy-900"
   >
@@ -1116,6 +1120,7 @@
     </div>
 
     <!-- Hero Section -->
+    <main id="main-content">
     <section
       class="pt-32 pb-16 text-white relative overflow-hidden"
       style="padding-top: 8rem"
@@ -1158,12 +1163,10 @@
             </span>
           </div>
           <h1 class="font-serif text-5xl md:text-6xl mb-6 leading-tight">
-            Paint Protection Film <span class="text-gold-400">(PPF)</span>
+            Película protectora <span class="text-gold-400">PPF para yates</span>
           </h1>
           <p class="text-xl text-slate-300 font-light mb-6 max-w-2xl mx-auto">
-            Película protectora transparente para zonas expuestas a roces,
-            abrasión y contaminantes. Evaluamos la superficie y proponemos la
-            cobertura adecuada para preservar el acabado de tu embarcación.
+            Instalamos película transparente en zonas de roce y alto contacto de tu embarcación en Cartagena. Envíanos fotos para revisar el acabado y definir qué áreas proteger.
           </p>
           <div class="flex items-center justify-center gap-3 mb-8">
             <span
@@ -1204,9 +1207,9 @@
                     class="ph ph-check-circle text-gold-400 text-2xl flex-shrink-0 mt-1"
                   ></i>
                   <div>
-                    <h4 class="font-semibold text-navy-900 mb-1">
+                    <h3 class="font-semibold text-navy-900 mb-1">
                       Transparente e Invisible
-                    </h4>
+                    </h3>
                     <p class="text-slate-600 text-sm">
                       No altera el color original ni el brillo de la pintura
                     </p>
@@ -1217,9 +1220,9 @@
                     class="ph ph-check-circle text-gold-400 text-2xl flex-shrink-0 mt-1"
                   ></i>
                   <div>
-                    <h4 class="font-semibold text-navy-900 mb-1">
+                    <h3 class="font-semibold text-navy-900 mb-1">
                       Autorreparable
-                    </h4>
+                    </h3>
                     <p class="text-slate-600 text-sm">
                       Los arañazos leves desaparecen con el calor marino
                     </p>
@@ -1230,9 +1233,9 @@
                     class="ph ph-check-circle text-gold-400 text-2xl flex-shrink-0 mt-1"
                   ></i>
                   <div>
-                    <h4 class="font-semibold text-navy-900 mb-1">
+                    <h3 class="font-semibold text-navy-900 mb-1">
                       Cobertura según película
-                    </h4>
+                    </h3>
                     <p class="text-slate-600 text-sm">
                       Condiciones del fabricante y de instalación indicadas en
                       la cotización
@@ -1246,7 +1249,7 @@
               id="ppf-aplicacion"
               class="cbd-card ppf-application-image bg-cover rounded-sm text-white flex items-center justify-center relative overflow-hidden shadow-2xl"
               style="
-                background-image: url(&quot;images/services/ppf.webp&quot;);
+                background-image: var(--detail-photo);
                 background-position: center 70%;
               "
               role="img"
@@ -1534,9 +1537,9 @@
 
           <div class="grid md:grid-cols-2 gap-8">
             <div class="cbd-card bg-white p-8 rounded-sm border border-white/10">
-              <h4 class="font-semibold text-navy-900 mb-4 text-lg">
+              <h3 class="font-semibold text-navy-900 mb-4 text-lg">
                 Cobertura Estándar
-              </h4>
+              </h3>
               <ul class="space-y-3 text-slate-700 font-light">
                 <li>✓ Proa completa (frente colisión)</li>
                 <li>✓ Rodos y guardamancebos</li>
@@ -1547,9 +1550,9 @@
             </div>
 
             <div class="cbd-card bg-white p-8 rounded-sm border border-white/10">
-              <h4 class="font-semibold text-navy-900 mb-4 text-lg">
+              <h3 class="font-semibold text-navy-900 mb-4 text-lg">
                 Cobertura Completa (Premium)
-              </h4>
+              </h3>
               <ul class="space-y-3 text-slate-700 font-light">
                 <li>✓ Casco completo</li>
                 <li>✓ Cubierta exterior total</li>
@@ -1738,6 +1741,7 @@
         </div>
       </div>
     </section>
+    </main>
 
     <!-- Footer -->
     <!-- Footer -->
@@ -1769,11 +1773,11 @@
             </p>
           </div>
           <div>
-            <h4
+            <h2
               class="text-navy-900 text-sm font-bold tracking-widest uppercase mb-4"
             >
               Navegación
-            </h4>
+            </h2>
             <ul class="space-y-2 text-xs font-light">
               <li>
                 <a
@@ -1807,11 +1811,11 @@
             </ul>
           </div>
           <div>
-            <h4
+            <h2
               class="text-navy-900 text-sm font-bold tracking-widest uppercase mb-4"
             >
               Contacto
-            </h4>
+            </h2>
             <p class="text-xs font-light mb-2">
               <a href="tel:+573044301112" class="hover:text-gold-400 transition"
                 >+57 304 430 1112</a
@@ -1841,7 +1845,7 @@
           </p>
         </div>
       </div>
-    </footer>
+    <a class="cbd-privacy" href="/privacidad.html">Privacidad y cookies</a></footer>
 
     <!-- WhatsApp Floating Button -->
     <a
@@ -1861,9 +1865,9 @@
     </a>
 
     <!-- Main Scripts -->
-    <script defer src="/js/mobile-ui.js?v=20261208-escritorio"></script>
-    <script defer src="js/main.js?v=20261208-escritorio"></script>
+    <script defer src="/js/mobile-ui.js?v=20261226-web"></script>
+    <script defer src="js/main.js?v=20261229-us"></script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>
+    <script defer src="/js/meta-pixel.js?v=20261229-us"></script>
   </body>
 </html>

@@ -7,10 +7,10 @@
 <link href="/favicon.svg?v=20260812" rel="icon" type="image/svg+xml"/>
 <link href="/images/icon-192.png?v=20260812" rel="apple-touch-icon"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Boat Detailing Cartagena | Yacht &amp; Boat Services</title>
-<link href="css/home-bundle.css?v=20261206-cotizacion" rel="stylesheet"/>
+<title>Yacht Maintenance &amp; Boat Detailing in Cartagena, Colombia</title>
+<link href="css/home-bundle.css?v=20261229-us" rel="stylesheet"/>
 <!-- SEO Meta Tags -->
-<meta content="Boat detailing for yachts and boats in Cartagena, Colombia: gelcoat polishing, upholstery cleaning, EVA decks, marine painting, electrical work and mechanics." name="description"/>
+<meta content="Get a dockside quote in Cartagena, Colombia, for gelcoat polishing, EVA decking, upholstery cleaning, fiberglass repair or marine painting." name="description"/>
 <meta content="yacht polishing Cartagena, boat polishing Cartagena, EVA foam deck Cartagena, yacht flooring installation, gelcoat repair Cartagena, marine painting Cartagena, yacht upholstery cleaning, marine electrical Cartagena, yacht air conditioning, marine mechanics Cartagena" name="keywords"/>
 <meta content="Colombia Boat Detailing" name="author"/>
 <meta content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" name="robots"/>
@@ -27,23 +27,24 @@
 <!-- Open Graph / Facebook -->
 <meta content="website" property="og:type"/>
 <meta content="https://www.colombiaboatdetailing.com/index-en.html" property="og:url"/>
-<meta content="Boat Detailing Cartagena | Yacht &amp; Boat Services" property="og:title"/>
-<meta content="Boat detailing for yachts and boats in Cartagena, Colombia: gelcoat polishing, upholstery cleaning, EVA decks, marine painting, electrical work and mechanics." property="og:description"/>
+<meta content="Yacht Maintenance &amp; Boat Detailing in Cartagena, Colombia" property="og:title"/>
+<meta content="Get a dockside quote in Cartagena, Colombia, for gelcoat polishing, EVA decking, upholstery cleaning, fiberglass repair or marine painting." property="og:description"/>
 <meta content="https://www.colombiaboatdetailing.com/images/portada-le-meridiem.webp" property="og:image"/>
 <meta content="en_US" property="og:locale"/>
 <meta content="Colombia Boat Detailing" property="og:site_name"/>
 <!-- Twitter Cards -->
 <meta content="summary_large_image" name="twitter:card"/>
-<meta content="Boat Detailing Cartagena | Yacht &amp; Boat Services" name="twitter:title"/>
-<meta content="Boat detailing for yachts and boats in Cartagena, Colombia: gelcoat polishing, upholstery cleaning, EVA decks, marine painting, electrical work and mechanics." name="twitter:description"/>
+<meta content="Yacht Maintenance &amp; Boat Detailing in Cartagena, Colombia" name="twitter:title"/>
+<meta content="Get a dockside quote in Cartagena, Colombia, for gelcoat polishing, EVA decking, upholstery cleaning, fiberglass repair or marine painting." name="twitter:description"/>
 <meta content="https://www.colombiaboatdetailing.com/images/portada-le-meridiem.webp" name="twitter:image"/>
 <!-- PWA Manifest -->
 <link href="/manifest.webmanifest" rel="manifest"/>
 <meta content="#d4af37" name="theme-color"/>
 <link crossorigin="" href="https://www.googletagmanager.com" rel="preconnect"/>
 <link href="https://www.google-analytics.com" rel="dns-prefetch"/>
-<!-- Preconnect FIRST (before any resource fetch) -->
+
 <!-- Preload LCP image -->
+    <link rel="preload" as="image" type="image/webp" href="images/portada-le-meridiem.webp" media="(min-width: 768px)" fetchpriority="high" />
 <link as="image" fetchpriority="high" href="images/portada-le-meridiem-movil.webp" media="(max-width: 767px)" rel="preload" type="image/webp"/>
 <!-- Critical CSS inline — evita flash blanco y renderiza navbar+hero sin esperar CSS externo -->
 <style>
@@ -81,8 +82,10 @@
       }
       header.relative {
         position: relative;
-        height: 100vh;
-        min-height: 700px;
+        height: auto;
+        min-height: 100vh;
+        min-height: 100svh;
+        padding-block: 7rem 6rem;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -128,8 +131,8 @@
       }
     </style>
 <!-- Preload critical fonts -->
-<link as="font" crossorigin="" href="fonts/inter-normal-400-latin.woff2" media="(min-width: 768px)" rel="preload" type="font/woff2"/>
-<link as="font" crossorigin="" href="fonts/playfair-display-normal-400-latin.woff2" media="(min-width: 768px)" rel="preload" type="font/woff2"/>
+<link as="font" crossorigin="" href="fonts/inter-normal-400-latin.woff2" rel="preload" type="font/woff2"/>
+<link as="font" crossorigin="" href="fonts/playfair-display-normal-400-latin.woff2" rel="preload" type="font/woff2"/>
 <!-- El CSS compartido y los iconos ya están en home-bundle.css. -->
 <style>
       /* Custom Styles for that premium feel */
@@ -152,11 +155,11 @@
          portátiles y pantallas de escritorio de poca altura. */
       @media (min-width: 768px) and (max-height: 950px) {
         .home-hero-content {
-          transform: translateY(-2rem);
+          transform: none;
         }
         .home-hero-title {
-          font-size: clamp(4.5rem, 6.2vw, 7rem);
-          line-height: 0.98;
+          font-size: clamp(3.4rem, 5.3vw, 5.75rem);
+          line-height: 1.07;
         }
         .home-hero-description {
           margin-bottom: 1.25rem;
@@ -164,6 +167,14 @@
         }
         .home-hero-actions {
           gap: 1rem;
+        }
+      }
+
+      .home-hero-description { text-wrap: balance; }
+      @media (max-width: 767px) {
+        header .home-hero-title {
+          font-size: clamp(2rem, 10vw, 3.25rem) !important;
+          line-height: 1.07 !important;
         }
       }
 
@@ -178,8 +189,8 @@
 
       /* Evita calcular de inmediato las secciones que aún están fuera de
          pantalla; conserva su espacio y reduce mucho el trabajo inicial. */
-      body > section,
-      body > .ocean-divider,
+      main > section,
+      main > .ocean-divider,
       body > footer,
       #mobile-menu {
         content-visibility: auto;
@@ -192,8 +203,6 @@
         .aurora-orb {
           display: none !important;
         }
-        .hero-wave-container svg,
-        .ocean-divider svg,
         .text-gold-shimmer,
         .whatsapp-float__img,
         .whatsapp-float::before {
@@ -306,6 +315,7 @@
         "@type": "Offer",
         "itemOffered": {
           "@type": "Service",
+          "url": "https://www.colombiaboatdetailing.com/paint-polishing-en.html",
           "name": "Yacht and Boat Polishing",
           "description": "Gelcoat correction and polishing for yachts and boats in Cartagena"
         }
@@ -314,6 +324,7 @@
         "@type": "Offer",
         "itemOffered": {
           "@type": "Service",
+          "url": "https://www.colombiaboatdetailing.com/synthetic-decking-en.html",
           "name": "EVA Foam Deck Flooring",
           "description": "Custom EVA synthetic flooring installation for yachts and boats"
         }
@@ -322,6 +333,7 @@
         "@type": "Offer",
         "itemOffered": {
           "@type": "Service",
+          "url": "https://www.colombiaboatdetailing.com/gelcoat-en.html",
           "name": "Gelcoat Repair",
           "description": "Color-matched repair of scratches, cracks and damaged gelcoat"
         }
@@ -330,6 +342,7 @@
         "@type": "Offer",
         "itemOffered": {
           "@type": "Service",
+          "url": "https://www.colombiaboatdetailing.com/boat-painting-en.html",
           "name": "Marine Painting",
           "description": "Preparation and painting for yacht hulls, superstructures and marine engines"
         }
@@ -338,6 +351,7 @@
         "@type": "Offer",
         "itemOffered": {
           "@type": "Service",
+          "url": "https://www.colombiaboatdetailing.com/interior-detailing-en.html",
           "name": "Yacht Upholstery Cleaning",
           "description": "Deep cleaning of marine upholstery, cushions and interior surfaces"
         }
@@ -346,6 +360,7 @@
         "@type": "Offer",
         "itemOffered": {
           "@type": "Service",
+          "url": "https://www.colombiaboatdetailing.com/electrical-systems-en.html",
           "name": "Marine Electrical and Air Conditioning",
           "description": "Installation, diagnosis and service for electrical and marine air conditioning systems"
         }
@@ -354,6 +369,7 @@
         "@type": "Offer",
         "itemOffered": {
           "@type": "Service",
+          "url": "https://www.colombiaboatdetailing.com/marine-mechanics-en.html",
           "name": "Marine Mechanics",
           "description": "Diagnostics, preventive maintenance and repairs for marine engines and auxiliary systems"
         }
@@ -371,21 +387,6 @@
   "@id": "https://www.colombiaboatdetailing.com/#website",
   "alternateName": "CBD Colombia"
 }</script>
-<!-- Schema.org - BreadcrumbList -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Home",
-      "item": "https://www.colombiaboatdetailing.com/index-en.html"
-    }
-  ]
-}
-</script>
 <!-- Schema.org - FAQPage -->
 <script type="application/ld+json">
 {
@@ -405,7 +406,7 @@
       "name": "How much does EVA decking installation cost?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "As a guide, a 240 × 90 cm EVA sheet costs COP 800,000 and labor starts at COP 300,000 per sheet. We confirm the quantity after measuring the areas and making templates. Installation includes reinforced adhesion and edge sealing with 3M marine silicone. Our installation comes with a one-year warranty."
+        "text": "A 240 × 90 cm EVA sheet (about 94 × 35 inches) costs COP 800,000 and labor starts at COP 300,000 per sheet. Prices are in Colombian pesos (COP). We measure the deck and make templates to confirm how many sheets you need. Installation includes reinforced adhesion and edge sealing with 3M marine silicone. Our installation comes with a one-year warranty."
       }
     },
     {
@@ -454,7 +455,7 @@
         }
       }
     </style>
-<link href="/css/public-controls.css?v=20261213-campos" rel="stylesheet"/>
+
 </head>
 <body class="bg-navy-900 text-slate-800 antialiased selection:bg-gold-400 selection:text-navy-900">
 <!-- Navigation -->
@@ -508,7 +509,7 @@
 <a class="nav-dropdown-link" href="anti-corrosion-en.html">Corrosion Protection</a>
 <a class="nav-dropdown-link" href="electrical-systems-en.html">Marine Electrical &amp; Air Conditioning</a>
 <a class="nav-dropdown-link" href="marine-mechanics-en.html">Marine Mechanics</a>
-<a class="nav-dropdown-link" href="technical-wash-en.html">Technical Wash</a>
+<a class="nav-dropdown-link" href="technical-wash-en.html">Exterior Boat Wash</a>
 <a class="nav-dropdown-link" href="ceramic-coating-en.html">Ceramic Coating</a>
 <a class="nav-dropdown-link" href="ppf-en.html">PPF</a>
 <button class="submenu-item nav-dropdown-link relative w-full text-left" style="grid-column: 1" type="button">
@@ -532,7 +533,7 @@
 </div>
 </div>
 <a class="text-white/90 hover:text-gold-400 text-sm tracking-widest uppercase transition-colors" href="about-en.html">About Us</a>
-<a class="text-white/90 hover:text-gold-400 text-sm tracking-widest uppercase transition-colors" href="case-studies.html">Real Work</a>
+<a class="text-white/90 hover:text-gold-400 text-sm tracking-widest uppercase transition-colors" href="case-studies.html">Our Work</a>
 <a class="text-white/90 hover:text-gold-400 text-sm tracking-widest uppercase transition-colors" href="blog-en.html">Blog</a>
 <div aria-label="Language" class="lang-switch" role="group">
 <i aria-hidden="true" class="ph ph-globe"></i>
@@ -562,14 +563,15 @@
 </button>
 <a class="mobile-link text-2xl font-serif text-white hover:text-gold-400" href="services-en.html">Services</a>
 <a class="mobile-link text-2xl font-serif text-white hover:text-gold-400" href="about-en.html">About Us</a>
-<a class="mobile-link text-2xl font-serif text-white hover:text-gold-400" href="case-studies.html">Real Work</a>
+<a class="mobile-link text-2xl font-serif text-white hover:text-gold-400" href="case-studies.html">Our Work</a>
 <a class="mobile-link text-2xl font-serif text-white hover:text-gold-400" href="blog-en.html">Blog</a>
 <a class="mobile-link" href="contact-en.html">Contact</a>
 <a class="mobile-link" href="/" hreflang="es-CO" lang="es">Español</a>
 <a class="mobile-link cbd-button cbd-button--gold" href="https://wa.me/573044301112?text=Hello%2C%20I%20would%20like%20a%20quote%20for%20my%20vessel." rel="noopener noreferrer" target="_blank">Book an Inspection</a>
 </div>
 <!-- Hero Section -->
-<header class="relative h-screen min-h-[700px] flex items-center justify-center overflow-hidden">
+<main id="main-content">
+    <header class="relative h-screen min-h-[700px] flex items-center justify-center overflow-hidden">
 <!-- Background -->
 <div class="absolute inset-0 z-0">
 <picture class="block w-full h-full">
@@ -586,84 +588,20 @@
             );
           "></div>
 </div>
-<!-- Naval Particles Canvas -->
-<canvas aria-hidden="true" class="absolute inset-0 z-[1]" id="naval-particles" style="width: 100%; height: 100%"></canvas>
-<!-- Aurora orbs -->
-<div class="aurora-orb aurora-orb-gold" style="
-          width: 500px;
-          height: 500px;
-          top: -10%;
-          right: -5%;
-          animation-delay: 0s;
-        "></div>
-<div class="aurora-orb aurora-orb-gold" style="
-          width: 360px;
-          height: 360px;
-          bottom: 10%;
-          left: -5%;
-          animation-delay: 5s;
-        "></div>
-<!-- Compass Rose decorative -->
-<div class="compass-rose" style="
-          width: 600px;
-          height: 600px;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-        ">
-<svg fill="none" style="width: 100%; height: 100%; color:var(--cbd-accent-text)" viewbox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-<circle cx="100" cy="100" opacity="0.5" r="95" stroke="currentColor" stroke-width="0.5"></circle>
-<circle cx="100" cy="100" opacity="0.4" r="70" stroke="currentColor" stroke-width="0.3"></circle>
-<circle cx="100" cy="100" opacity="0.3" r="45" stroke="currentColor" stroke-width="0.3"></circle>
-<!-- Cardinal directions -->
-<polygon fill="currentColor" opacity="0.7" points="100,5 106,95 100,85 94,95"></polygon>
-<polygon fill="currentColor" opacity="0.4" points="100,195 106,105 100,115 94,105"></polygon>
-<polygon fill="currentColor" opacity="0.4" points="5,100 95,94 85,100 95,106"></polygon>
-<polygon fill="currentColor" opacity="0.4" points="195,100 105,94 115,100 105,106"></polygon>
-<!-- Tick marks -->
-<g opacity="0.4" stroke="currentColor" stroke-width="0.5">
-<line x1="100" x2="100" y1="8" y2="18"></line>
-<line x1="100" x2="100" y1="182" y2="192"></line>
-<line x1="8" x2="18" y1="100" y2="100"></line>
-<line x1="182" x2="192" y1="100" y2="100"></line>
-</g>
-<text fill="currentColor" font-family="serif" font-size="10" opacity="0.7" text-anchor="middle" x="100" y="28">
-            N
-          </text>
-<text fill="currentColor" font-family="serif" font-size="8" opacity="0.5" text-anchor="middle" x="100" y="182">
-            S
-          </text>
-<text fill="currentColor" font-family="serif" font-size="8" opacity="0.5" text-anchor="middle" x="24" y="104">
-            W
-          </text>
-<text fill="currentColor" font-family="serif" font-size="8" opacity="0.5" text-anchor="middle" x="178" y="104">
-            E
-          </text>
-</svg>
-</div>
 <div class="home-hero-content container mx-auto px-6 relative z-10 text-center">
 <div class="hero-badge inline-flex items-center gap-2 px-4 py-2 rounded-sm mb-4 animate-[fadeIn_1s_ease-out]">
 <i class="ph-fill ph-star text-gold-400"></i>
-<span class="text-white/90 text-xs tracking-[0.2em] uppercase">Mobile marine service in Cartagena</span>
+<span class="text-white/90 text-xs tracking-[0.2em] uppercase">Dockside in Colombia</span>
 </div>
 <h1 class="home-hero-title font-serif text-5xl md:text-7xl lg:text-8xl text-white font-medium leading-tight mb-4 drop-shadow-2xl">
-          Boat detailing for yachts and boats
+          Yacht and boat maintenance
           <span class="italic text-gold-400 font-normal text-gold-shimmer"><br/>in Cartagena</span>
 </h1>
-<!-- Nautical coordinate decoration -->
-<div class="hidden md:flex items-center justify-center gap-3 mb-4 opacity-50">
-<div class="wind-indicator" style="animation: none; flex-shrink: 0"></div>
-<span class="text-white/50 text-xs tracking-[0.3em] font-mono">10°23'N</span>
-<div class="wind-indicator" style="animation: none; flex-shrink: 0"></div>
-<span class="text-white/50 text-xs tracking-[0.3em] font-mono">75°28'W</span>
-<div class="wind-indicator" style="animation: none; flex-shrink: 0"></div>
-<span class="text-white/50 text-xs tracking-[0.3em] font-mono">Cartagena de Indias</span>
-</div>
 <p class="home-hero-description text-slate-200 text-lg md:text-xl font-light max-w-2xl mx-auto mb-8 leading-relaxed tracking-wide">
-          We visit your marina in Cartagena to assess your hull, deck or upholstery. From there, we recommend what to clean, polish, install or repair.
+          We polish gelcoat, install EVA decking, paint boats and clean upholstery. Send photos, your boat’s length and the name of your marina.
         </p>
 <div class="home-hero-actions flex flex-col md:flex-row gap-6 justify-center items-center">
-<a class="cbd-button cbd-button--gold group relative px-10 py-4 bg-white text-navy-900 font-bold text-sm tracking-widest uppercase overflow-hidden transition-all hover:bg-gold-400 hover:text-white shadow-xl btn-wake water-ripple" href="https://wa.me/573044301112?text=Hello%2C%20I%20would%20like%20a%20quote%20for%20my%20vessel." rel="noopener noreferrer" target="_blank">
+<a class="cbd-button cbd-button--gold group relative px-10 py-4 bg-white text-navy-900 font-bold text-sm tracking-widest uppercase overflow-hidden transition-all hover:bg-gold-400 hover:text-white shadow-xl btn-wake water-ripple" href="https://wa.me/573044301112?text=Hello%2C%20I%E2%80%99d%20like%20a%20quote%20for%20my%20boat%20in%20Cartagena.%0AService%3A%20%0ALength%3A%20%0AMarina%3A%20" rel="noopener noreferrer" target="_blank">
 <span class="relative z-10 flex items-center gap-2">
 <span aria-hidden="true" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#25D366] text-white">
 <i class="ph-fill ph-whatsapp-logo"></i>
@@ -686,7 +624,7 @@
 <div aria-hidden="true" class="ocean-divider" style="--cbd-wave-from:transparent;--cbd-wave-to:#f8fafc"></div>
 <section aria-label="Service commitments" class="bg-white border-b border-slate-200">
 <div class="container mx-auto px-6 py-5 grid grid-cols-2 lg:grid-cols-4 gap-4">
-<div class="home-trust-chip"><i class="ph-fill ph-map-pin"></i><span>Mobile service in Cartagena</span></div>
+<div class="home-trust-chip"><i class="ph-fill ph-map-pin"></i><span>Dockside service in Cartagena</span></div>
 <div class="home-trust-chip"><i class="ph-fill ph-calendar-check"></i><span>Inspection before quoting</span></div>
 <div class="home-trust-chip"><i class="ph-fill ph-check-circle"></i><span>Written scope and materials</span></div>
 <div class="home-trust-chip"><i class="ph-fill ph-shield-check"></i><span>Service-specific warranty</span></div>
@@ -857,12 +795,12 @@
 <section class="py-20 md:py-24 bg-white overflow-hidden scroll-mt-24" id="resultados">
 <div class="container mx-auto px-6">
 <div class="max-w-3xl mx-auto mb-12 text-center">
-<span class="text-gold-600 tracking-[0.3em] uppercase text-xs font-bold">Real Work · Cartagena</span>
+<span class="text-gold-600 tracking-[0.3em] uppercase text-xs font-bold">Our Work · Cartagena</span>
 <h2 class="font-serif text-4xl md:text-5xl text-navy-900 mt-4 leading-tight">
             Recent Yacht and Boat Projects
           </h2>
 <p class="text-slate-600 mt-5 text-base md:text-lg leading-relaxed">
-            Work completed and documented by our team. Each case shows the vessel, the scope of work and photos of the finished result.
+            See which surfaces we worked on, the materials we used and the finished result on each boat.
           </p>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -875,7 +813,7 @@
 </div>
 <figcaption>
 <span>Le Meridiem · Princess 65 ft</span>
-<h3>Full White Gelcoat Polish</h3>
+<h3>White Gelcoat Restoration</h3>
 <p>Three-stage correction, refinement and protection with 3M Marine on accessible exterior surfaces.</p>
 </figcaption>
 </figure>
@@ -994,7 +932,7 @@
 <div>
 <span class="text-xs font-bold tracking-[0.25em] uppercase">Talk to Our Team</span>
 <h2 class="font-serif text-3xl md:text-4xl mt-2">Tell us what your boat needs.</h2>
-<p class="mt-3 max-w-2xl text-navy-900/80">Share a photo, the vessel length and its location so we can advise you and arrange an inspection.</p>
+<p class="mt-3 max-w-2xl text-navy-900/80">Send a photo, your boat’s length in feet and the marina name. We’ll help you plan a dockside inspection.</p>
 </div>
 <a class="cbd-button cbd-button--ink inline-flex items-center justify-center gap-3 bg-navy-900 text-white px-8 py-4 font-bold shrink-0 hover:bg-navy-800 transition-colors" href="https://wa.me/573044301112?text=Hello%2C%20I%20would%20like%20a%20quote%20for%20my%20vessel." rel="noopener noreferrer" target="_blank">
 <i aria-hidden="true" class="ph ph-whatsapp-logo"></i>
@@ -1019,7 +957,7 @@
 <img alt="White cylindrical fender hanging alongside a boat on a black line" class="w-full h-full object-cover" height="1200" loading="lazy" src="images/casos-reales/lavado-profundo/3999.webp" width="900"/>
 </div>
 <div class="p-6">
-<span class="inline-block text-[10px] font-bold text-gold-400 mb-1 uppercase tracking-wider">Technical Wash | Fenders</span>
+<span class="inline-block text-[10px] font-bold text-gold-400 mb-1 uppercase tracking-wider">Boat Care | Fenders</span>
 <h3 class="font-serif text-base text-navy-900 mb-1">
                   How to Clean Boat Fenders Without Scratching the Hull
                 </h3>
@@ -1057,7 +995,7 @@
 <img alt="Le Meridiem bow and hull after polishing" class="w-full h-full object-cover" height="747" loading="lazy" src="images/casos-reales/le-meridiem-pulido/proa-560.webp" width="560"/>
 </div>
 <div class="p-6">
-<span class="inline-block text-[10px] font-bold text-gold-400 mb-1 uppercase tracking-wider">Technical Wash | Salt Water</span>
+<span class="inline-block text-[10px] font-bold text-gold-400 mb-1 uppercase tracking-wider">Boat Care | Salt Water</span>
 <h3 class="font-serif text-base text-navy-900 mb-1">
                   How to Wash a Yacht After a Trip in Salt Water
                 </h3>
@@ -1076,6 +1014,9 @@
               Practical Guides to Planning and Pricing Boat Maintenance
             </h3>
 <div class="home-guide-links grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+<a href="blog/boat-detailing-cost/#calculator">Boat Detailing Cost Calculator</a>
+<a href="blog/boat-maintenance-cost/#calculator">Annual Boat Budget Calculator</a>
+<a href="blog/how-to-dewinterize-a-boat/#checklist">Spring Launch Checklist</a>
 <a href="blog/yacht-electrical-safety/">Yacht Electrical Safety</a>
 <a href="blog/yacht-air-conditioning-maintenance/">Yacht Air Conditioning</a>
 <a href="blog/fiberglass-hull-repair/">Fiberglass Repair</a>
@@ -1132,9 +1073,9 @@
 <div class="faq-answer max-h-0 overflow-hidden opacity-0 transition-all duration-300">
 <div class="px-8 pb-6 text-slate-700 font-light">
 <p class="mb-3">
-                    As a guide, a 240 × 90 cm EVA sheet costs
+                    A 240 × 90 cm EVA sheet (about 94 × 35 inches) costs
                     <strong>COP 800,000</strong> and labor starts at
-                    <strong>COP 300,000 per sheet</strong>. We confirm the quantity after measuring the areas and making templates.
+                    <strong>COP 300,000 per sheet</strong>. Prices are in Colombian pesos (COP). We measure the deck and make templates to confirm how many sheets you need.
                   </p>
 <p>
                     Installation includes reinforced adhesion and edge sealing with 3M marine silicone. Our installation comes with a one-year warranty.
@@ -1225,7 +1166,7 @@
 <div>
 <h3 class="font-serif text-3xl mb-2">Book Your Inspection</h3>
 <p class="text-slate-400 font-light text-sm mb-6">
-                Dockside assessment for yacht and boat owners.
+                Planning from abroad? Tell us when you’ll be in Cartagena or who can meet us at the dock.
               </p>
 <div class="space-y-4">
 <div class="flex items-start gap-4">
@@ -1240,7 +1181,7 @@
 <div class="flex items-start gap-4">
 <i aria-hidden="true" class="ph ph-envelope text-gold-400 text-xl mt-1"></i>
 <div style="min-width:0">
-<p class="text-xs uppercase tracking-widest text-gold-400 mb-1">Project Email</p>
+<p class="text-xs uppercase tracking-widest text-gold-400 mb-1">Email</p>
 <a class="text-sm text-slate-300 hover:text-gold-400 transition-colors" href="mailto:proyectos@colombiaboatdetailing.com" style="overflow-wrap:anywhere">proyectos@colombiaboatdetailing.com</a>
 </div>
 </div>
@@ -1251,7 +1192,7 @@
                       Service Area
                     </p>
 <p class="text-sm font-light text-slate-300">
-<strong class="text-white">Cartagena de Indias</strong><br/>
+<strong class="text-white">Cartagena, Colombia</strong><br/>
                       and surrounding areas
                     </p>
 </div>
@@ -1295,7 +1236,8 @@
 </div>
 <div class="space-y-2 w-full">
 <label class="text-xs uppercase tracking-widest text-slate-500 font-bold" for="form-telefono">Phone / WhatsApp</label>
-<input autocomplete="tel" class="w-full" id="form-telefono" inputmode="tel" name="telefono" pattern="\+?[0-9\s\(\)\.\-]+" placeholder="+57 300 000 0000" required="" type="tel"/>
+<input autocomplete="tel" class="w-full" id="form-telefono" inputmode="tel" name="telefono" pattern="\+?[0-9\s\(\)\.\-]+" placeholder="+1 305 555 0123" aria-describedby="phone-country-hint" required="" type="tel"/>
+<p id="phone-country-hint" class="text-xs text-slate-600">Include your country code, e.g. +1 for the US.</p>
 </div>
 </div>
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -1318,7 +1260,7 @@
 <option data-service-id="bottom-paint">Antifouling</option>
 <option data-service-id="engine-painting">Engine Painting</option>
 <option data-service-id="anti-corrosion">Corrosion Protection</option>
-<option data-service-id="technical-wash">Technical Wash</option>
+<option data-service-id="technical-wash">Exterior Boat Wash</option>
 <option data-service-id="polarizado">Ceramic Window Tint</option>
 <option data-service-id="hull-cleaning">In-Water Hull Cleaning</option>
 <option data-service-id="ppf">Paint Protection Film (PPF)</option>
@@ -1334,7 +1276,7 @@
 <div class="space-y-2">
 <label class="text-xs uppercase tracking-widest text-slate-500 font-bold" for="form-descripcion">Tell Us More
                   <span class="font-normal normal-case">(optional)</span></label>
-<textarea class="w-full" id="form-descripcion" name="descripcion" placeholder="Vessel condition, service and preferred date" rows="3"></textarea>
+<textarea class="w-full" id="form-descripcion" name="descripcion" placeholder="Marina, boat condition and preferred date" rows="3"></textarea>
 </div>
 <p class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-navy-900 border border-slate-300" data-send-error="" hidden="" role="alert"></p>
 <button class="cbd-button cbd-button--ink w-full bg-navy-900 text-white font-bold text-sm tracking-widest uppercase py-4 hover:bg-gold-400 transition-colors mt-4 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed" id="contact-submit-btn" type="submit">
@@ -1345,7 +1287,7 @@
                 Chat on WhatsApp
               </a>
 </form>
-<script defer="" src="/js/quote-form.js?v=20261211-numeros"></script>
+<script defer="" src="/js/quote-form.js?v=20261229-us"></script>
 </div>
 </div>
 </div>
@@ -1353,7 +1295,8 @@
 <!-- Footer -->
 <!-- Footer -->
 <!-- Footer -->
-<footer class="bg-navy-900 text-slate-300 py-6 md:py-10">
+</main>
+    <footer class="bg-navy-900 text-slate-300 py-6 md:py-10">
 <div class="container mx-auto px-6">
 <div class="grid grid-cols-2 md:grid-cols-3 gap-5 md:gap-10 mb-6 md:mb-10">
 <div class="col-span-2 md:col-span-1">
@@ -1373,9 +1316,9 @@
             </p>
 </div>
 <div>
-<h4 class="text-navy-900 text-sm font-bold tracking-widest uppercase mb-4">
+<h2 class="text-navy-900 text-sm font-bold tracking-widest uppercase mb-4">
               Navigation
-            </h4>
+            </h2>
 <ul class="space-y-2 text-xs font-light">
 <li>
 <a class="text-slate-300 hover:text-gold-400 transition-colors" href="index-en.html">Home</a>
@@ -1384,7 +1327,7 @@
 <a class="text-slate-300 hover:text-gold-400 transition-colors" href="about-en.html">About Us</a>
 </li>
 <li>
-<a class="text-slate-300 hover:text-gold-400 transition-colors" href="case-studies.html">Real Work</a>
+<a class="text-slate-300 hover:text-gold-400 transition-colors" href="case-studies.html">Our Work</a>
 </li>
 <li>
 <a class="text-slate-300 hover:text-gold-400 transition-colors" href="blog-en.html">Blog</a>
@@ -1398,13 +1341,13 @@
 </ul>
 </div>
 <div>
-<h4 class="text-navy-900 text-sm font-bold tracking-widest uppercase mb-4">
+<h2 class="text-navy-900 text-sm font-bold tracking-widest uppercase mb-4">
               Contact
-            </h4>
+            </h2>
 <p class="text-xs font-light mb-2">
 <a class="hover:text-gold-400 transition" href="tel:+573044301112">+57 304 430 1112</a>
 </p>
-<p class="text-xs font-light mb-2">Cartagena de Indias</p>
+<p class="text-xs font-light mb-2">Mon–Fri 7 AM–6 PM · Sat 8 AM–2 PM (UTC−5)</p>
 <p class="text-xs font-light">Cartagena de Indias, Colombia</p>
 <a class="cbd-button cbd-button--gold inline-flex items-center gap-2 mt-4 bg-green-600 text-white px-4 py-2 rounded-sm text-xs font-semibold hover:bg-green-500 transition" href="https://wa.me/573044301112?text=Hello%2C%20I%20would%20like%20a%20quote%20for%20my%20vessel." rel="noopener noreferrer" target="_blank">
 <i aria-hidden="true" class="ph ph-whatsapp-logo"></i> WhatsApp
@@ -1425,8 +1368,8 @@
 <img alt="" class="whatsapp-float__img" height="58" src="images/whatsapp-96.webp" width="58"/>
 </a>
 <!-- Main Scripts -->
-<script defer="" src="/js/mobile-ui.js?v=20261208-escritorio"></script>
-<script defer="" src="js/home.js?v=localized-services-en"></script>
+<script defer="" src="/js/mobile-ui.js?v=20261226-web"></script>
+<script defer="" src="js/home.js?v=20261229-us"></script>
 <script defer="" src="js/case-gallery.js?v=20261208-escritorio"></script>
 <script>
       window.addEventListener(
@@ -1442,6 +1385,6 @@
         { once: true },
       );
     </script>
-<script defer="" src="/js/meta-pixel.js?v=20261206-consultas"></script>
+<script defer="" src="/js/meta-pixel.js?v=20261229-us"></script>
 </body>
 </html>

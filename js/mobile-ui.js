@@ -133,7 +133,28 @@ function initPublicMobileMenu() {
   });
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+// main.js can create the floating link during DOMContentLoaded. Group it
+// after the menu is ready so landmark navigation can also reach this action.
+window.addEventListener("DOMContentLoaded", () => {
+  const contact = document.querySelector("body > a.whatsapp-float");
+  if (contact) {
+    const region = document.createElement("aside");
+    region.setAttribute("aria-label", document.documentElement.lang.startsWith("en")
+      ? "Quick contact" : "Contacto rápido");
+    contact.replaceWith(region);
+    region.appendChild(contact);
+  }
+  const main = document.querySelector("main");
+  if (main && !document.querySelector(".cbd-skip")) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "cbd-skip";
+    skip.href = "#" + main.id;
+    skip.textContent = document.documentElement.lang.startsWith("en")
+      ? "Skip to content" : "Saltar al contenido";
+    main.tabIndex = -1;
+    document.body.prepend(skip);
+  }
   const formSections = document.querySelectorAll("form, #success-msg, #contact-success");
   if (!formSections.length || !("IntersectionObserver" in window)) return;
   const visible = new Set();

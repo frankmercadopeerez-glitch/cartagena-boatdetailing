@@ -39,7 +39,7 @@ p {
   text-wrap: pretty;
 }
 
-footer h4 {
+footer :is(h2, h4) {
   color: #fff !important;
 }
 

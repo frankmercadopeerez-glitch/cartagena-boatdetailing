@@ -11,7 +11,7 @@
   <!-- Página Principal -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -25,33 +25,38 @@
   <!-- Páginas Principales -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/about.html</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/satori-pulido-integral/resultado-01-960.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/contacto.html</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/le-meridiem-pulido/costado-960.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/cotizar.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/header.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/services.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/le-meridiem-pulido/superestructura-960.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/header.webp</image:loc></image:image>
   </url>
 
   <!-- ========================================
@@ -61,89 +66,73 @@
   <!-- PPF - Paint Protection Film -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/ppf.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.65</priority>
-    <image:image>
-      <image:loc>https://www.colombiaboatdetailing.com/images/blog/limpieza-acero-inoxidable-marino-cartagena.webp?v=20260726-3</image:loc>
-      <image:title>PPF Paint Protection Film para botes en Cartagena</image:title>
-    </image:image>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/ppf.webp</image:loc></image:image>
   </url>
   
   <!-- Ceramic Coating -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/ceramic-coating.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://www.colombiaboatdetailing.com/images/polichado.webp</image:loc>
-      <image:title>Ceramic Coating para embarcaciones en Cartagena</image:title>
-    </image:image>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/ceramic-coating.webp</image:loc></image:image>
   </url>
   
   <!-- Restauración Gelcoat -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/gelcoat.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://www.colombiaboatdetailing.com/images/blog/inspeccion-precompra-yate-cartagena.webp?v=20260726-3</image:loc>
-      <image:title>Restauración de gelcoat en Cartagena</image:title>
-    </image:image>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/restauracion-gelcoat.webp</image:loc></image:image>
   </url>
   
   <!-- Pintura de Botes -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/boat-painting.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://www.colombiaboatdetailing.com/images/pintura.webp</image:loc>
-      <image:title>Pintura profesional de botes en Cartagena</image:title>
-    </image:image>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/pintura-completa.webp</image:loc></image:image>
   </url>
   
   <!-- Pintura de Motores -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/engine-painting.html</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.colombiaboatdetailing.com/images/motores.webp</image:loc>
-      <image:title>Pintura de motores marinos en Cartagena</image:title>
-    </image:image>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/pintura-motores.webp</image:loc></image:image>
   </url>
   
   <!-- Pintura de Casco / Antifouling -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/bottom-paint.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/pintura-antifouling.webp</image:loc></image:image>
   </url>
   
   <!-- Pulido de Gelcoat - Servicio Estrella -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/paint-polishing.html</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.95</priority>
-    <image:image>
-      <image:loc>https://www.colombiaboatdetailing.com/images/polichado.webp</image:loc>
-      <image:title>Pulido de Gelcoat para botes en Cartagena | Colombia Boat Detailing</image:title>
-    </image:image>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/le-meridiem-pulido/superestructura-960.webp</image:loc></image:image>
   </url>
   
   <!-- Control Anticorrosivo -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/anti-corrosion.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/control-anticorrosivo.webp</image:loc></image:image>
   </url>
 
   <!-- Instalación Eléctrica Náutica -->
@@ -152,10 +141,11 @@
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/mantenimiento-aire-acondicionado-yate-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/casos-reales.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -167,33 +157,33 @@
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/case-studies.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/le-meridiem-pulido/proa-960.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/electrical-systems-en.html</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/mantenimiento-aire-acondicionado-yate-cartagena.webp</image:loc></image:image>
   </url>
 
   <!-- Mecánica Naval -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/mecanica-naval.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/musiquit-pintura-motor/despues-01-960.webp</image:loc>
-      <image:title>Mecánica naval para yates y botes en Cartagena</image:title>
-    </image:image>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/mecanica-naval-hero.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/marine-mechanics-en.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/mecanica-naval-hero.webp</image:loc></image:image>
   </url>
   
   <!-- Interiores y Tapicería -->
@@ -202,16 +192,13 @@
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://www.colombiaboatdetailing.com/images/blog/humedad-moho-interior-yate-cartagena.webp?v=20260726-3</image:loc>
-      <image:title>Limpieza de interiores de botes en Cartagena</image:title>
-    </image:image>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/interiores-tapiceria.webp</image:loc></image:image>
   </url>
   
   <!-- Lavado profundo y caso real -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/lavado-profundo-cartagena.html</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <image:image>
       <image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/lavado-profundo/4229.webp</image:loc>
       <image:title>Lavado profundo de botes y yates en Cartagena</image:title>
@@ -220,36 +207,28 @@
   <url>
     <loc>https://www.colombiaboatdetailing.com/caso-lavado-profundo.html</loc>
     <lastmod>2026-12-08</lastmod>
-    <image:image>
-      <image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/lavado-profundo/4215.webp</image:loc>
-      <image:title>Altavoces después de un lavado profundo en Cartagena</image:title>
-    </image:image>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/lavado-profundo/4229.webp</image:loc></image:image>
   </url>
 
   <!-- Lavado Técnico -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/technical-wash.html</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.colombiaboatdetailing.com/images/limpieza.webp</image:loc>
-      <image:title>Lavado técnico de embarcaciones en Cartagena</image:title>
-    </image:image>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/lavado-tecnico.webp</image:loc></image:image>
   </url>
 
   <!-- Limpieza de Casco en Agua -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/hull-cleaning.html</loc>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="es-CO" href="https://www.colombiaboatdetailing.com/hull-cleaning.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.colombiaboatdetailing.com/hull-cleaning-en.html" />
     <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
-    <image:image>
-      <image:loc>https://www.colombiaboatdetailing.com/images/blog/inspeccion-precompra-yate-cartagena.webp?v=20260726-3</image:loc>
-      <image:title>Limpieza de cascos de yates y veleros en el agua con buzos en Cartagena</image:title>
-    </image:image>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/limpieza-casco.webp</image:loc></image:image>
   </url>
 
   <!-- Páginas Locales de Limpieza de Casco -->
@@ -263,6 +242,7 @@
     <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/limpieza-casco.webp</image:loc></image:image>
   </url>
 
   <!-- ========================================
@@ -273,120 +253,140 @@
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/satori-pulido-integral/resultado-03-560.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/incrustaciones-marinas/</loc>
     <lastmod>2026-05-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/limpieza-casco-480.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/pulido-vs-limpieza-casco/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/pulido-vs-limpieza-casco.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/ceramic-comparativa/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/ceramic-comparativa.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/mantenimiento-tropical/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/mantenimiento-tropical.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/ppf-cartagena/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/ppf-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/restauracion-gelcoat/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/restauracion-gelcoat.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/cuidado-cojineria/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/cuidado-cojineria.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/precio-limpieza-casco-cartagena/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.84</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/limpieza-casco.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/limpieza-helice-casco-consumo/</loc>
-    <lastmod>2026-05-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.84</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/catalogo/limpieza-casco.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/limpieza-casco-veleros-cartagena-checklist/</loc>
-    <lastmod>2026-05-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.84</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/satori-pulido-integral/resultado-02-560.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/frecuencia-limpieza-casco-charter/</loc>
-    <lastmod>2026-05-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.84</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/catalogo/calcomanias.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/fouling-yates-senales-alerta/</loc>
-    <lastmod>2026-05-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.84</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/pintura-antifouling.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/limpieza-casco-antes-travesia/</loc>
-    <lastmod>2026-05-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.84</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/le-meridiem-pulido/proa-560.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/costo-casco-sucio-yate/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.84</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/costo-casco-sucio-yate.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/limpieza-casco-catamaran-cartagena/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.84</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/limpieza-casco-catamaran-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/mantenimiento-anodos-casco/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.84</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/mantenimiento-anodos-casco.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/suscripcion-limpieza-casco/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.84</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/suscripcion-limpieza-casco.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/pulido-casco-vs-limpieza-real/</loc>
-    <lastmod>2026-05-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.84</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/pulido-casco-vs-limpieza-real.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/checklist-anual-casco-yate/</loc>
-    <lastmod>2026-05-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.84</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/le-meridiem-pulido/costado-560.webp</image:loc></image:image>
   </url>
 
   <!-- ========================================
@@ -394,45 +394,52 @@
        ======================================== -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/reparacion-fibra-vidrio-casco/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.87</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/reparacion-fibra-vidrio-casco.webp?v=20260726-3</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/osmosis-casco-yate-cartagena/</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.87</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/osmosis-casco-yate-cartagena.webp?v=20260726-3</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/cubierta-teca-vs-sintetica-yate/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.87</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/editorial/veta-teca-natural-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/mantenimiento-cubierta-teca-yate/</loc>
     <lastmod>2026-05-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.87</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/editorial/veta-teca-natural-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/antifouling-embarcaciones-mar-cartagena/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.87</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/pintura-antifouling.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/pintura-antifouling-yate-colombia/</loc>
     <lastmod>2026-05-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.87</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/pintura-antifouling-yate-colombia.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/ceramic-coating-botes-cartagena/</loc>
     <lastmod>2026-05-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.87</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/ceramic-coating-botes-cartagena.webp</image:loc></image:image>
   </url>
 
   <!-- ========================================
@@ -440,27 +447,31 @@
        ======================================== -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/calcomanias.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.90</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/calcomanias-hero-v2.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/polarizado.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.90</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/polarizado.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/calcomanias-yate-cartagena/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.87</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/calcomanias-nombre-yate.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/polarizado-ventanas-yate-cartagena/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.87</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/catalogo/polarizado.webp</image:loc></image:image>
   </url>
 
   <!-- ========================================
@@ -471,18 +482,21 @@
     <lastmod>2026-11-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/instalacion-electrica-nautica-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/luces-led-yate-cartagena/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/catalogo/subacuaticas.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/seguridad-electrica-barco/</loc>
     <lastmod>2026-11-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/instalacion-electrica-nautica-cartagena.webp</image:loc></image:image>
   </url>
 
   <!-- ========================================
@@ -490,33 +504,24 @@
        ======================================== -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/fibra.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.90</priority>
-    <image:image>
-      <image:loc>https://www.colombiaboatdetailing.com/images/blog/inspeccion-precompra-yate-cartagena.webp?v=20260726-3</image:loc>
-      <image:caption>Reparación de Fibra de Vidrio en Cartagena Colombia</image:caption>
-    </image:image>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/reparacion-fibra.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/cubierta-sintetica.html</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://www.colombiaboatdetailing.com/images/editorial/muestras-eva-1200.webp</image:loc>
-      <image:caption>Muestras ilustrativas de espuma EVA en gris y color teca</image:caption>
-    </image:image>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/haya-foam-deck/plataforma-eva-960.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/cubierta-teka.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.90</priority>
-    <image:image>
-      <image:loc>https://www.colombiaboatdetailing.com/images/cubierta.webp</image:loc>
-      <image:caption>Teak Deck Installation Cartagena Colombia</image:caption>
-    </image:image>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/editorial/veta-teca-natural-1200.webp</image:loc></image:image>
   </url>
 
   <url>
@@ -524,18 +529,21 @@
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/costo-mantenimiento-anual-yate-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/tapiceria-nautica-cartagena/</loc>
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/tapiceria-nautica-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/ceramic-coating-vs-ppf-marino/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/ceramic-coating-vs-ppf-marino.webp</image:loc></image:image>
   </url>
 
   <!-- ========================================
@@ -543,21 +551,24 @@
        ======================================== -->
   <url>
     <loc>https://www.colombiaboatdetailing.com/pulido-gelcoat-bocagrande.html</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/le-meridiem-pulido/superestructura-960.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/pulido-gelcoat-baru.html</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/le-meridiem-pulido/superestructura-960.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/pulido-gelcoat-islas-rosario.html</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/le-meridiem-pulido/superestructura-960.webp</image:loc></image:image>
   </url>
 
   <!-- ========================================
@@ -568,18 +579,21 @@
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/ppf-vs-ceramic-coating-yate.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/precio-ppf-yate-cartagena/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/precio-ppf-yate-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/duracion-ppf-agua-salada-caribe/</loc>
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/duracion-ppf-agua-salada-caribe.webp</image:loc></image:image>
   </url>
 
   <!-- BLOG CALENDARIO SEO 2026 — JUL (Ceramic Coating) -->
@@ -588,18 +602,21 @@
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/precio-ceramic-coating-yate-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/ceramic-coating-vs-cera-marina-yate/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.78</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/ceramic-coating-vs-cera-marina-yate.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/mantenimiento-ceramic-coating-yate/</loc>
     <lastmod>2026-06-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/mantenimiento-ceramic-coating-yate.webp</image:loc></image:image>
   </url>
 
   <!-- BLOG CALENDARIO SEO 2026 — AGO (Pintura) -->
@@ -608,18 +625,21 @@
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/precio-pintura-casco-yate-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/precio-pintura-motores-marinos-cartagena/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.78</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/precio-pintura-motores-marinos-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/cuando-repintar-casco-yate/</loc>
     <lastmod>2026-08-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/cuando-repintar-casco-yate.webp</image:loc></image:image>
   </url>
 
   <!-- BLOG CALENDARIO SEO 2026 — SEP (Gelcoat/Ósmosis) -->
@@ -628,18 +648,21 @@
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/precio-restauracion-gelcoat-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/frecuencia-pulido-gelcoat-yate/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.78</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/frecuencia-pulido-gelcoat-yate.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/tratamiento-osmosis-casco-fibra/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/tratamiento-osmosis-casco-fibra.webp?v=20260726-3</image:loc></image:image>
   </url>
 
   <!-- BLOG CALENDARIO SEO 2026 — OCT (Geo) -->
@@ -648,18 +671,21 @@
     <lastmod>2026-08-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.78</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/limpieza-casco-club-pesca-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/limpieza-casco-club-nautico-cartagena/</loc>
     <lastmod>2026-08-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.78</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/haya-foam-deck/antes-560.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/buzos-limpieza-casco-cartagena/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.78</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/limpieza-casco.webp</image:loc></image:image>
   </url>
 
   <!-- BLOG CALENDARIO SEO 2026 — NOV (Mantenimiento) -->
@@ -668,18 +694,21 @@
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.78</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/plan-mantenimiento-anual-yate-charter.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/mantenimiento-helices-yate-cartagena/</loc>
     <lastmod>2026-08-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/mantenimiento-helices-yate-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/tapiceria-marina-cartagena-mantenimiento/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/tapiceria-marina-cartagena-mantenimiento.webp</image:loc></image:image>
   </url>
 
   <!-- BLOG CALENDARIO SEO 2026 — DIC (Evergreen) -->
@@ -688,78 +717,91 @@
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/lavado-profundo/4229-tarjeta-560.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/errores-mantenimiento-yates-cartagena/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/errores-mantenimiento-yates-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/guia-mantenimiento-yates-cartagena-2027/</loc>
     <lastmod>2026-08-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.82</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/guia-mantenimiento-yates-cartagena-2027.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/mantenimiento-naval-cartagena/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/mantenimiento-naval-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/festival-nautico-cartagena-2026/</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/festival-nautico-cartagena-2026.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/prepara-tu-yate-festival-nautico-cartagena/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.82</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/prepara-tu-yate-festival-nautico-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/bololo-arsenal-embarcaciones-cartagena/</loc>
     <lastmod>2026-08-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/bololo-arsenal-embarcaciones-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/limpieza-casco-antes-festival-nautico/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/satori-pulido-integral/resultado-01-560.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/precio-preparacion-yate-festival-nautico/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/precio-preparacion-yate-festival-nautico.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/cuidado-yate-despues-bololo-arsenal/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.78</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/cuidado-yate-despues-bololo-arsenal.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/plan-mantenimiento-naval-yate-cartagena/</loc>
     <lastmod>2026-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/plan-mantenimiento-naval-yate-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/detailing-naval-cartagena/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/detailing-naval-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/mantenimiento-preventivo-embarcaciones-cartagena/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.83</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/mantenimiento-preventivo-embarcaciones-cartagena.webp</image:loc></image:image>
   </url>
 
   <url>
@@ -767,90 +809,105 @@
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/preguntas-frecuentes-limpieza-casco-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/preguntas-frecuentes-ceramic-coating-yate/</loc>
     <lastmod>2026-06-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/preguntas-frecuentes-ceramic-coating-yate.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/preguntas-frecuentes-pulido-gelcoat-cartagena/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/preguntas-frecuentes-pulido-gelcoat-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/preguntas-frecuentes-detailing-interior-tapiceria-yate/</loc>
     <lastmod>2026-06-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/preguntas-frecuentes-detailing-interior-tapiceria-yate.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/preguntas-frecuentes-cotizacion-cobertura-cartagena/</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/preguntas-frecuentes-cotizacion-cobertura-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/index-en.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.90</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/portada-le-meridiem.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/services-en.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/le-meridiem-pulido/superestructura-960.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/paint-polishing-en.html</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.90</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/le-meridiem-pulido/superestructura-960.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/ceramic-coating-en.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/ceramic-coating.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/ppf-en.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/ppf.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/contact-en.html</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.70</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/le-meridiem-pulido/costado-960.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/about-en.html</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.70</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/satori-pulido-integral/resultado-01-960.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/gelcoat-en.html</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/restauracion-gelcoat.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/interior-detailing-en.html</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/interiores-tapiceria.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/anti-corrosion-en.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/control-anticorrosivo.webp</image:loc></image:image>
   </url>
 
   <!-- ========================================
@@ -871,10 +928,7 @@
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://www.colombiaboatdetailing.com/images/cubierta.webp</image:loc>
-      <image:title>Precio foam deck yate Cartagena 2026</image:title>
-    </image:image>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/haya-foam-deck/plataforma-eva-960.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/foam-deck-vs-cubierta-teca-yate/</loc>
@@ -901,17 +955,14 @@
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
-    <image:image>
-      <image:loc>https://www.colombiaboatdetailing.com/images/cubierta.webp</image:loc>
-      <image:title>Cubierta EVA Foamdeck para yates en Cartagena — Instalación y Precios 2026</image:title>
-      <image:caption>Instalación profesional de cubierta EVA foamdeck en Cartagena de Indias, Colombia</image:caption>
-    </image:image>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/haya-foam-deck/plataforma-eva-960.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/synthetic-decking-en.html</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/haya-foam-deck/plataforma-eva-960.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/inspeccion-precompra-yate-cartagena/</loc>
@@ -993,7 +1044,9 @@
     <lastmod>2026-10-04</lastmod><changefreq>monthly</changefreq><priority>0.86</priority>
     <image:image><image:loc>https://www.colombiaboatdetailing.com/images/editorial/borde-eva-levantado-1200.webp</image:loc><image:title>Reparación de foam deck despegado</image:title><image:caption>Ilustración de una esquina de espuma EVA despegada de la cubierta</image:caption></image:image>
   </url>
-  <url><loc>https://www.colombiaboatdetailing.com/blog/limpieza-cojineria-yate-cartagena/</loc><lastmod>2026-09-07</lastmod></url>
+  <url><loc>https://www.colombiaboatdetailing.com/blog/limpieza-cojineria-yate-cartagena/</loc><lastmod>2026-09-07</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/cojineria.webp</image:loc></image:image>
+  </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/boat-detailing-yates-charter-cartagena/</loc>
     <lastmod>2026-10-04</lastmod><changefreq>monthly</changefreq><priority>0.9</priority>
@@ -1022,90 +1075,139 @@
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/deep-cleaning-en.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/lavado-profundo/4229.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/fiberglass-repair-en.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/reparacion-fibra.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/teak-decking-en.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/editorial/veta-teca-natural-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/decals-graphics-en.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/calcomanias-hero-v2.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/window-tinting-en.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/polarizado.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/technical-wash-en.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/lavado-tecnico.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/engine-painting-en.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/pintura-motores.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/boat-painting-en.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/pintura-completa.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/bottom-paint-en.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/pintura-antifouling.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog-en.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/header.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/clean-boat-fenders/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/lavado-profundo/3999.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/measure-swim-platform-eva-decking/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/haya-foam-deck/despues-01-960.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/wash-yacht-after-saltwater/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/le-meridiem-pulido/proa-960.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/yacht-electrical-safety/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/instalacion-electrica-nautica-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/yacht-air-conditioning-maintenance/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/mantenimiento-aire-acondicionado-yate-cartagena.webp?v=20260726-3</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/fiberglass-hull-repair/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/reparacion-fibra-vidrio-casco.webp?v=20260726-3</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/pre-purchase-yacht-inspection/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/inspeccion-precompra-yate-cartagena.webp?v=20260726-3</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/annual-yacht-maintenance-cost/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/costo-mantenimiento-anual-yate-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/yacht-maintenance-guide/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/guia-mantenimiento-yates-cartagena-2027.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/blog/gelcoat-polishing-faq/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/preguntas-frecuentes-pulido-gelcoat-cartagena.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/limpieza-barcos-valencia.html</loc>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/lavado-profundo/4229.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/limpieza-barco-amarre-o-varadero.html</loc>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/lavado-profundo/4025.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/limpieza-barcos-cartagena-murcia.html</loc>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/lavado-profundo/4229.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/limpieza-barcos-alicante.html</loc>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/lavado-profundo/4229.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/limpieza-barcos-denia-javea.html</loc>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/lavado-profundo/4229.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/limpieza-barcos-torrevieja.html</loc>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/lavado-profundo/4229.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/limpieza-barcos-gandia-oliva.html</loc>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/lavado-profundo/4229.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/limpieza-barcos-palma-mallorca.html</loc>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/lavado-profundo/4229.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/boat-cleaning-palma-mallorca.html</loc>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/lavado-profundo/4229.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.colombiaboatdetailing.com/privacidad.html</loc>
@@ -1116,5 +1218,45 @@
     <loc>https://www.colombiaboatdetailing.com/privacy.html</loc>
     <lastmod>2026-12-29</lastmod>
     <image:image><image:loc>https://www.colombiaboatdetailing.com/images/portada-le-meridiem.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.colombiaboatdetailing.com/blog/boat-detailing-cost/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/pulido-gelcoat-720.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.colombiaboatdetailing.com/blog/boat-maintenance-cost/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/satori-pulido-integral/resultado-03-960.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.colombiaboatdetailing.com/blog/outboard-motor-maintenance/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/mantenimiento-motor-fuera-borda-cartagena.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.colombiaboatdetailing.com/blog/boat-bottom-paint/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/services/pintura-antifouling.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.colombiaboatdetailing.com/blog/boat-ceramic-coating-vs-wax/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/casos-reales/le-meridiem-pulido/costado-960.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.colombiaboatdetailing.com/blog/how-to-dewinterize-a-boat/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/costo-mantenimiento-anual-yate-cartagena.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.colombiaboatdetailing.com/blog/how-to-clean-boat-seats/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/precio-tapiceria-botes-cartagena-720.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.colombiaboatdetailing.com/blog/how-to-winterize-a-boat/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <image:image><image:loc>https://www.colombiaboatdetailing.com/images/blog/inspeccion-precompra-yate-cartagena.webp</image:loc></image:image>
   </url>
 </urlset>

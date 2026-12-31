@@ -1,8 +1,12 @@
 (function () {
   "use strict";
 
+  // One tracker for all public templates, including menus created after page load.
+  if (window.CBDConsultas) return;
+  document.documentElement.setAttribute("data-cbd-conversion-tracking", "");
   var PIXEL_ID = "1692665435160786";
-  var pagePath = window.location.pathname || "/";
+  var pagePath = safePath(window.location.pathname) || "/";
+  const language = document.documentElement.lang.startsWith("en") ? "en" : "es";
 
   var pixelScriptLoaded = false;
 
@@ -51,17 +55,16 @@
     { once: true },
   );
 
-  window.fbq("set", "autoConfig", false, PIXEL_ID);
-  window.fbq("init", PIXEL_ID);
-  window.fbq("track", "PageView", { page_path: pagePath });
-
   function pageCategory() {
-    if (pagePath.indexOf("/blog/") === 0 || pagePath === "/blog.html") {
+    if (pagePath.indexOf("/blog/") === 0 || /^\/blog(?:-en)?\.html$/.test(pagePath)) {
       return "blog";
     }
+    if (["/casos-reales.html", "/case-studies.html", "/caso-lavado-profundo.html"].includes(pagePath)) return "case";
+    if (pagePath === "/cotizar.html") return "quote";
     if (
       pagePath === "/" ||
       pagePath === "/index.html" ||
+      pagePath === "/index-en.html" ||
       pagePath === "/about.html" ||
       pagePath === "/about-en.html" ||
       pagePath === "/services.html" ||
@@ -73,12 +76,6 @@
     }
     return "service";
   }
-
-  window.fbq("track", "ViewContent", {
-    content_name: document.title,
-    content_category: pageCategory(),
-    page_path: pagePath,
-  });
 
   // Keep campaign and contact data separate. Only bounded categories and paths
   // are sent to analytics. Sales receives the reference and source with the inquiry.
@@ -94,13 +91,15 @@
   const params = page.searchParams;
   const aliases = {
     "synthetic-decking": "cubierta-sintetica", "marine-mechanics": "mecanica-naval",
+    "deep-cleaning": "lavado-profundo-cartagena", "fiberglass-repair": "fibra",
+    "teak-decking": "cubierta-teka", "decals-graphics": "calcomanias", "window-tinting": "polarizado",
     "caso-lavado-profundo": "lavado-profundo-cartagena", "pulido-gelcoat-bocagrande": "paint-polishing",
     "pulido-gelcoat-baru": "paint-polishing", "pulido-gelcoat-islas-rosario": "paint-polishing",
   };
   const storageKey = "cbd.visit.v1";
   const campaignKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
   function safePath(path) {
-    return /^\/(?:[a-z0-9/_-]+(?:\.html)?)?$/i.test(path) ? path : "";
+    return /^\/(?:[a-z0-9/_-]+(?:\.html)?)?$/i.test(path) && !/\d{7,}/.test(path) ? path : "";
   }
   function safeTag(value) {
     if (!value || value.length > 80 || !/^[\p{L}\p{N}_ .-]+$/u.test(value) || /\d{7,}/.test(value)) return "";
@@ -137,17 +136,38 @@
     return visit;
   }
   const visit = visitDetails();
+  function serviceOnPage(path) {
+    const name = (path || "").replace(/^\/|(?:-en)?\.html$/g, "");
+    return services.has(name) ? name : (Object.hasOwn(aliases, name) ? aliases[name] : "");
+  }
+  const requested = params.get("service");
+  const isContactPage = ["/cotizar.html", "/contacto.html", "/contact-en.html"].includes(pagePath);
+  const referringService = isContactPage && localReferrer ? serviceOnPage(referrer.pathname) : "";
+  const pageService = serviceOnPage(page.pathname) || (services.has(requested) ? requested : referringService);
+  const project = params.get("case") || (page.pathname === "/caso-lavado-profundo.html" ? "lavado-profundo" : "");
+  const pageCase = projects.has(project) ? project : "";
+  const pageFields = {
+    site_language: language, page_category: pageCategory(), service_id: pageService || "general",
+  };
+  try {
+    window.fbq("set", "autoConfig", false, PIXEL_ID);
+    window.fbq("init", PIXEL_ID);
+    window.fbq("track", "PageView", { ...pageFields, page_path: pagePath });
+    window.fbq("track", "ViewContent", {
+      ...pageFields, content_name: document.title, content_category: pageFields.page_category, page_path: pagePath,
+    });
+  } catch (_) {}
+
   // Queue GA configuration before the first contact event, then load the tag on interaction.
   if (typeof window.gtag !== "function") {
     const gaId = "G-01GC6QM018";
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag("js", new Date());
-    const referringSite = parseReferrer();
     const gaSettings = {
-      page_location: location.origin + safePath(location.pathname),
-      page_referrer: referringSite ? referringSite.origin +
-        (referringSite.origin === location.origin ? safePath(referringSite.pathname) : "/") : "",
+      ...pageFields,
+      page_location: location.origin + pagePath,
+      page_referrer: referrer ? referrer.origin + (localReferrer ? safePath(referrer.pathname) : "/") : "",
     };
     // Preserve campaign classification without sharing click identifiers or free text.
     const sources = ["google","bing","facebook","instagram","meta","linkedin","whatsapp","newsletter","email","youtube"];
@@ -170,20 +190,35 @@
       script.src = "https://www.googletagmanager.com/gtag/js?id=" + gaId;
       document.head.appendChild(script);
     }
-    ["click", "touchstart", "keydown", "scroll"].forEach(name =>
-      document.addEventListener(name, loadGA, { once: true, passive: true }));
+    ["pointerdown", "click", "touchstart", "keydown", "scroll"].forEach(name =>
+      document.addEventListener(name, loadGA, { once: true, passive: true, capture: true }));
     window.addEventListener("load", () => setTimeout(loadGA, 2000), { once: true });
   }
 
-  function serviceOnPage(path) {
-    const name = (path || "").replace(/^\/|(?:-en)?\.html$/g, "");
-    return services.has(name) ? name : (aliases[name] || "");
+  // The public site has little CrUX coverage. Collect field measurements after load,
+  // using the same GA4 queue and sanitized page metadata as contact events.
+  function observeVitals() {
+    if (!("PerformanceObserver" in window)) return;
+    import("/vendor/web-vitals-5.1.0/web-vitals.js").then(({ onLCP, onCLS, onINP }) => {
+      function report({ name, value, rating }) {
+        if (!Number.isFinite(value) || typeof window.gtag !== "function") return;
+        window.gtag("event", "web_vital", {
+          ...pageFields,
+          metric_name: name,
+          metric_rating: rating,
+          // Integer milliseconds, or thousandths for unitless layout shifts.
+          metric_value: Math.round(value * (name === "CLS" ? 1000 : 1)),
+          non_interaction: true,
+        });
+      }
+      onLCP(report);
+      onCLS(report);
+      onINP(report);
+    }).catch(() => { /* A blocked metrics module must not affect contact actions. */ });
   }
-  const requested = params.get("service");
-  const referringService = localReferrer ? serviceOnPage(referrer.pathname) : "";
-  const pageService = services.has(requested) ? requested : (serviceOnPage(page.pathname) || referringService);
-  const project = params.get("case") || (page.pathname === "/caso-lavado-profundo.html" ? "lavado-profundo" : "");
-  const pageCase = projects.has(project) ? project : "";
+  if (document.readyState === "complete") observeVitals();
+  else window.addEventListener("load", observeVitals, { once: true });
+
   function selectedServices(form) {
     if (!form) return [];
     return Array.from(form.querySelectorAll("input[data-service-id]:checked,option[data-service-id]:checked"))
@@ -203,13 +238,60 @@
       pagina_consulta: safePath(page.pathname), pagina_anterior: localReferrer ? safePath(referrer.pathname) : "",
     });
   }
-  function analytics(event, channel, form) {
-    const fields = { contact_channel: channel, service_id: serviceIds(form) || "general",
-      source_category: visit.origen, landing_page: visit.entrada, page_path: safePath(page.pathname) };
-    if (pageCase) fields.case_id = pageCase;
-    if (typeof window.gtag === "function") window.gtag("event", event, fields);
-    window.fbq("track", event === "generate_lead" ? "Lead" : "Contact", fields);
+  function placement(element) {
+    if (element.closest(".whatsapp-float")) return "floating";
+    if (element.closest("#mobile-menu")) return "mobile_menu";
+    if (element.closest("#navbar")) return "navigation";
+    if (element.closest("footer")) return "footer";
+    if (element.closest("#success-msg,#contact-success")) return "confirmation";
+    if (element.closest("form")) return "form";
+    if (element.closest("#precios")) return "pricing";
+    if (element.closest("[data-quote-case],.folio-card,#resultados")) return "case";
+    if (element.closest("#contacto,#cotizar")) return "contact";
+    if (element.closest("header,section")?.querySelector("h1")) return "hero";
+    return pageFields.page_category === "blog" ? "article" : "content";
   }
+
+  // Only fixed labels and known IDs. Never pass href, link text, form values,
+  // enquiry reference, raw campaign tags or URL search parameters to the tags.
+  function analytics(event, channel, form, link, destination) {
+    const service = destination?.searchParams.get("service");
+    const project = destination?.searchParams.get("case");
+    const ids = services.has(service) ? service : serviceIds(form);
+    const count = ids ? ids.split(",").length : 0;
+    const fields = {
+      ...pageFields,
+      method: channel, contact_channel: channel, service_id: count > 1 ? "multiple" : ids || "general",
+      service_count: count, cta_location: placement(link || form),
+      source_category: visit.origen, landing_page: safePath(visit.entrada), page_path: pagePath,
+    };
+    if (projects.has(project) || pageCase) fields.case_id = projects.has(project) ? project : pageCase;
+    // A disabled tag must never interrupt a quote or prevent WhatsApp opening.
+    try { window.gtag("event", event, fields); } catch (_) {}
+    if (event === "generate_lead" || event === "contact") {
+      try { window.fbq("track", event === "contact" ? "Contact" : "Lead", fields); } catch (_) {}
+    }
+  }
+
+  // Record first user interaction, not autofocus, query preselection or retries.
+  document.querySelectorAll("form[data-quote-request],form#quote-form").forEach(form => {
+    const channel = form.id === "quote-form" ? "whatsapp" : "formspree";
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        observer.disconnect();
+        analytics("quote_view", channel, form);
+      });
+      observer.observe(form);
+    }
+    function started() {
+      form.removeEventListener("input", started);
+      form.removeEventListener("change", started);
+      analytics("quote_start", channel, form);
+    }
+    form.addEventListener("input", started);
+    form.addEventListener("change", started);
+  });
   const formReferences = new WeakMap();
   document.addEventListener("formdata", function (event) {
     const form = event.target;
@@ -220,27 +302,55 @@
     event.formData.set("_source", fields.origen);
   }, true);
 
+  const englishSources = {
+    "Origen no disponible": "Unknown", "Directo o sin referente": "Direct or unknown",
+    "Buscador": "Search", "Red social": "Social media", "Sitio de referencia": "Referral",
+    "Campaña etiquetada": "Campaign", "Meta (medio sin identificar)": "Meta",
+  };
+  const englishServices = {
+    "cubierta-sintetica": "EVA decking", "paint-polishing": "Gelcoat polishing",
+    "lavado-profundo-cartagena": "Deep cleaning", "gelcoat": "Gelcoat repair",
+    "boat-painting": "Boat painting", "interior-detailing": "Upholstery and interiors",
+    "electrical-systems": "Electrical and A/C", "mecanica-naval": "Marine mechanics",
+    "fibra": "Fiberglass repair", "calcomanias": "Boat graphics", "ceramic-coating": "Ceramic coating",
+    "cubierta-teka": "Teak decking", "bottom-paint": "Bottom paint", "engine-painting": "Engine painting",
+    "anti-corrosion": "Corrosion control", "technical-wash": "Boat wash", "polarizado": "Window tinting",
+    "hull-cleaning": "Hull cleaning", "ppf": "PPF", "otro": "Other",
+  };
   function withReference(url, form, ref) {
     const fields = details(form, ref || newReference());
-    const source = [fields.origen, fields.utm_source || fields.referente, fields.utm_medium,
+    const en = document.documentElement.lang.startsWith("en");
+    const origin = en ? englishSources[fields.origen] || fields.origen : fields.origen;
+    const source = [origin, fields.utm_source || fields.referente, fields.utm_medium,
       fields.utm_campaign].filter(Boolean).join(" / ");
-    const note = ["Ref. web: " + fields.consulta_ref, "Origen: " + source, "Entrada: " + fields.entrada,
-      "Consulta: " + fields.pagina_consulta];
-    if (fields.service_id !== "general") note.push("Servicio: " + fields.service_id);
-    if (fields.caso) note.push("Caso: " + fields.caso);
+    const note = en
+      ? ["Web reference: " + fields.consulta_ref, "Source: " + source, "Landing page: " + fields.entrada,
+        "Inquiry page: " + fields.pagina_consulta]
+      : ["Ref. web: " + fields.consulta_ref, "Origen: " + source, "Entrada: " + fields.entrada,
+        "Consulta: " + fields.pagina_consulta];
+    if (fields.service_id !== "general") note.push(en
+      ? "Service: " + fields.service_id.split(",").map(id => englishServices[id] || id).join(", ")
+      : "Servicio: " + fields.service_id);
+    if (fields.caso) note.push((en ? "Project: " : "Caso: ") + fields.caso);
     const message = url.searchParams.get("text") || (document.documentElement.lang.startsWith("en") ?
       "Hello, I would like to request a quote." : "Hola, quisiera solicitar una cotización.");
     url.searchParams.set("text", message + "\n\n" + note.join("\n"));
     return url.href;
   }
   window.CBDConsultas = {
+    attempted(form) {
+      analytics("quote_attempt", "formspree", form);
+    },
+    failed(form) {
+      analytics("quote_error", "formspree", form);
+    },
     confirmed(form) {
       if (!formReferences.has(form) || form.dataset.consultaConfirmed) return;
       form.dataset.consultaConfirmed = formReferences.get(form);
       analytics("generate_lead", "formspree", form);
     },
     whatsapp(url, form) {
-      analytics("whatsapp_click", "whatsapp", form);
+      analytics("contact", "whatsapp", form);
       return withReference(new URL(url), form);
     },
   };
@@ -250,19 +360,30 @@
     if (!link) return;
     if (!link.href) return;
     const url = new URL(link.href, page);
+    if (url.origin === page.origin) {
+      const quote = url.pathname === "/cotizar.html";
+      const contact = ["/contact-en.html", "/contacto.html"].includes(url.pathname);
+      const homeForm = ["/", "/index.html", "/index-en.html"].includes(url.pathname) &&
+        ["#contacto", "#contact-form"].includes(url.hash);
+      if ((quote || contact || homeForm) && !link.closest("[hreflang],.lang-switch")) {
+        analytics("quote_click", contact ? "whatsapp" : "formspree", null, link, url);
+      }
+      return;
+    }
     if (url.protocol === "https:" && ((url.hostname === "wa.me" && url.pathname === "/573044301112") ||
         (["api.whatsapp.com", "web.whatsapp.com"].includes(url.hostname) && url.searchParams.get("phone") === "573044301112"))) {
       // Preserve the selection on the quote page and on explicit form follow-ups.
       // A header, gallery or unrelated service CTA has its own service context.
       const form = link.closest("form") ||
-        (page.pathname === "/cotizar.html" && (link.closest("#success-msg") || link.matches(".whatsapp-float"))
-          ? document.querySelector("#cotizar-form") : null) ||
-        (link.closest("#contact-success") ? document.querySelector("#contact-form") : null);
+        (link.closest("#success-msg,#contact-success,.whatsapp-float")
+          ? document.querySelector("form[data-quote-request],form#quote-form") : null);
       if (!link.dataset.initialWhatsapp) link.dataset.initialWhatsapp = url.href;
       link.href = withReference(new URL(link.dataset.initialWhatsapp), form, form && form.dataset.consultaConfirmed);
-      analytics("whatsapp_click", "whatsapp", form);
+      // Preserve the historical GA4 contact event. A post-confirmation
+      // conversation is a follow-up, not another contact or another lead.
+      analytics(form?.dataset.consultaConfirmed ? "quote_follow_up" : "contact", "whatsapp", form, link);
     } else if (url.protocol === "tel:" || url.protocol === "mailto:") {
-      analytics("contact_click", url.protocol === "tel:" ? "phone" : "email", null);
+      analytics("contact", url.protocol === "tel:" ? "phone" : "email", null, link);
     }
   }
   document.addEventListener("click", trackContact, true);

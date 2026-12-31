@@ -860,9 +860,18 @@
     <!-- Google Fonts -->
     <link
       rel="preload"
-      href="images/services/limpieza-casco.webp" imagesrcset="images/services/limpieza-casco-480.webp 480w, images/services/limpieza-casco.webp 941w" imagesizes="100vw"
+      href="images/services/limpieza-casco-480.webp"
       as="image"
       type="image/webp"
+      media="(max-width: 767px)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      href="images/services/limpieza-casco.webp"
+      as="image"
+      type="image/webp"
+      media="(min-width: 768px)"
       fetchpriority="high"
     />
     <!-- Phosphor Icons -->
@@ -882,14 +891,14 @@
     <!-- Custom Styles -->
     <link
       rel="preload"
-      href="css/styles.css?v=20261124-olas-blog"
+      href="css/styles.css?v=20261226-web"
       as="style"
       onload="
         this.onload = null;
         this.rel = 'stylesheet';
       "
     />
-    <noscript><link rel="stylesheet" href="css/styles.css?v=20261124-olas-blog" /></noscript>
+    <noscript><link rel="stylesheet" href="css/styles.css?v=20261226-web" /></noscript>
     <style>
       .glass-nav {
         background: #0a192f;
@@ -938,8 +947,8 @@
         display: none;
       }
     </style>
-      <link rel="stylesheet" href="css/site-polish.css?v=20261206-cotizacion" />
-  <link rel="stylesheet" href="/css/public-controls.css?v=20261208-escritorio">
+      <link rel="stylesheet" href="css/site-polish.css?v=20261226-web" />
+  <link rel="stylesheet" href="/css/public-controls.css?v=20261229-us">
 <link rel="stylesheet" href="/css/service-journey.css">
 </head>
   <body
@@ -1013,19 +1022,19 @@
               <a href="gelcoat-en.html" class="nav-dropdown-link"
                 >Gelcoat Restoration</a
               >
-              <a href="fibra.html" class="nav-dropdown-link"
+              <a href="fiberglass-repair-en.html" class="nav-dropdown-link"
                 >Fiberglass Repair</a
               >
               <a href="synthetic-decking-en.html" class="nav-dropdown-link"
                 >Synthetic Decking</a
               >
-              <a href="cubierta-teka.html" class="nav-dropdown-link"
+              <a href="teak-decking-en.html" class="nav-dropdown-link"
                 >Teak Decking</a
               >
-              <a href="calcomanias.html" class="nav-dropdown-link"
+              <a href="decals-graphics-en.html" class="nav-dropdown-link"
                 >Boat Lettering &amp; Graphics</a
               >
-              <a href="polarizado.html" class="nav-dropdown-link"
+              <a href="window-tinting-en.html" class="nav-dropdown-link"
                 >Nanoceramic Window Film</a
               >
               <button
@@ -1039,17 +1048,17 @@
                 ></i>
                 <div class="submenu-flyout">
                   <a
-                    href="engine-painting.html"
+                    href="engine-painting-en.html"
                     class="block px-4 py-3 text-white hover:bg-white/10 hover:text-gold-400 transition text-sm"
                     >Engine Painting</a
                   >
                   <a
-                    href="boat-painting.html"
+                    href="boat-painting-en.html"
                     class="block px-4 py-3 text-white hover:bg-white/10 hover:text-gold-400 transition text-sm border-t"
                     >Complete Yacht Painting</a
                   >
                   <a
-                    href="bottom-paint.html"
+                    href="bottom-paint-en.html"
                     class="block px-4 py-3 text-white hover:bg-white/10 hover:text-gold-400 transition text-sm border-t"
                     >Bottom Painting</a
                   >
@@ -1061,7 +1070,7 @@
               <a href="anti-corrosion-en.html" class="nav-dropdown-link"
                 >Corrosion Control</a
               >
-              <a href="technical-wash.html" class="nav-dropdown-link"
+              <a href="technical-wash-en.html" class="nav-dropdown-link"
                 >Technical Wash</a
               >
             </div>
@@ -1072,7 +1081,7 @@
             >About Us</a
           >
           <a
-            href="blog.html"
+            href="blog-en.html"
             class="text-white/90 hover:text-gold-400 text-sm tracking-widest uppercase transition-colors"
             >Blog</a
           >
@@ -1153,7 +1162,7 @@
         >About Us</a
       >
       <a
-        href="blog.html"
+        href="blog-en.html"
         class="mobile-link text-2xl font-serif text-white hover:text-gold-400"
         >Blog</a
       >
@@ -1167,18 +1176,22 @@
     </div>
 
     <!-- Hero Section -->
+    <main id="main-content">
     <section
       class="relative min-h-[80vh] flex items-center pt-32 pb-20 bg-navy-900 overflow-hidden"
     >
       <div class="absolute inset-0">
-        <img
+        <picture class="absolute inset-0">
+          <source media="(max-width: 767px)" srcset="images/services/limpieza-casco-480.webp" />
+          <img
           src="images/services/limpieza-casco.webp" srcset="images/services/limpieza-casco-480.webp 480w, images/services/limpieza-casco.webp 941w" sizes="100vw"
           alt="Professional underwater hull cleaning for a yacht in Cartagena, Colombia"
           class="w-full h-full object-cover opacity-40"
-          loading="eager"
-          width="608"
-          height="600"
+          loading="eager" fetchpriority="high" decoding="async"
+          width="941"
+          height="1672"
         />
+        </picture>
         <div class="hero-overlay absolute inset-0"></div>
       </div>
       <div class="relative container mx-auto px-6 text-center">
@@ -1190,8 +1203,8 @@
           <h1
             class="font-serif text-5xl md:text-6xl text-white mb-6 leading-tight"
           >
-            Hull Cleaning<br />
-            <span class="text-gold-400">Without Hauling Out</span>
+            In-Water Hull Cleaning<br />
+            <span class="text-gold-400">in Cartagena</span>
           </h1>
           <p class="text-xl text-slate-300 font-light mb-8 max-w-2xl mx-auto">
             Our professional dive team removes algae, barnacles and other marine
@@ -1204,7 +1217,7 @@
               href="#precios"
               class="cbd-button cbd-button--light inline-block border border-white/30 hover:border-gold-400 text-white hover:text-gold-400 px-10 py-4 rounded-sm font-light text-sm tracking-widest uppercase transition-all text-center"
             >
-              See totals per cleaning
+              See cleaning prices
             </a>
           </div>
         </div>
@@ -1287,15 +1300,15 @@
                 alt="Diver cleaning a sailboat hull in the water in Cartagena"
                 loading="lazy"
                 class="w-full h-[480px] object-cover rounded-sm shadow-2xl"
-                width="608"
-                height="600"
+                width="941"
+                height="1672"
               />
               <div
                 class="absolute -bottom-6 -left-6 bg-gold-400 text-navy-900 p-6 rounded-sm shadow-xl"
               >
                 <p class="text-sm font-semibold">40-foot sailboat</p>
                 <p class="price-with-currency font-bold text-3xl">COP&nbsp;150,000</p>
-                <p class="text-sm font-light">Total for one cleaning</p>
+                <p class="text-sm font-light">Colombian pesos per cleaning</p>
               </div>
             </div>
           </div>
@@ -1331,7 +1344,7 @@
                   >One-Time Service</span
                 >
                 <h3 class="font-serif text-3xl text-navy-900 mt-2">
-                  Two examples in Cartagena
+                  Examples in Colombian pesos (COP)
                 </h3>
               </div>
               <dl class="mb-8" aria-label="Totals per cleaning">
@@ -1771,6 +1784,7 @@
         </div>
       </div>
     </section>
+    </main>
 
     <!-- Footer -->
     <!-- Footer -->
@@ -1802,11 +1816,11 @@
             </p>
           </div>
           <div>
-            <h4
+            <h2
               class="text-navy-900 text-sm font-bold tracking-widest uppercase mb-4"
             >
               Navigation
-            </h4>
+            </h2>
             <ul class="space-y-2 text-xs font-light">
               <li>
                 <a
@@ -1824,7 +1838,7 @@
               </li>
               <li>
                 <a
-                  href="blog.html"
+                  href="blog-en.html"
                   class="text-slate-300 hover:text-gold-400 transition-colors"
                   >Blog</a
                 >
@@ -1840,17 +1854,17 @@
             </ul>
           </div>
           <div>
-            <h4
+            <h2
               class="text-navy-900 text-sm font-bold tracking-widest uppercase mb-4"
             >
               Contact
-            </h4>
+            </h2>
             <p class="text-xs font-light mb-2">
               <a href="tel:+573044301112" class="hover:text-gold-400 transition"
                 >+57 304 430 1112</a
               >
             </p>
-            <p class="text-xs font-light mb-2">Cartagena de Indias</p>
+
             <p class="text-xs font-light">Cartagena de Indias, Colombia</p>
             <a
               href="https://wa.me/573044301112?text=Hello%2C%20I%20would%20like%20a%20service%20quote."
@@ -1874,7 +1888,7 @@
           </p>
         </div>
       </div>
-    </footer>
+    <a class="cbd-privacy" href="/privacy.html">Privacy &amp; cookies</a></footer>
 
     <!-- WhatsApp Floating Button -->
     <a
@@ -1893,9 +1907,9 @@
       />
     </a>
 
-    <script defer src="/js/mobile-ui.js?v=20261208-escritorio"></script>
-    <script defer src="js/main.js?v=20261208-escritorio"></script>
+    <script defer src="/js/mobile-ui.js?v=20261226-web"></script>
+    <script defer src="js/main.js?v=20261229-us"></script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>
+    <script defer src="/js/meta-pixel.js?v=20261229-us"></script>
   </body>
 </html>

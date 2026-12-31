@@ -3,37 +3,32 @@
 (function () {
   if (new URLSearchParams(location.search).get("lang") !== "en") return;
   const phrases = {
-    "Cotización Gratis para tu": "Request a free quote for your",
-    "Bote o Yate": "boat or yacht",
-    "Completa el formulario para entender lo que necesita tu embarcación y coordinar una visita técnica antes de preparar la propuesta.": "Tell us what your boat needs. We will arrange a technical visit before preparing your quote.",
-    "Ir al formulario": "Go to the form",
-    "Llena el formulario": "Fill out the form",
-    "Cuéntanos qué necesita tu embarcación": "Tell us what your boat needs",
-    "Recibe tu cotización": "Receive your quote",
-    "Te enviamos el precio exacto por WhatsApp o email": "We will send the price by WhatsApp or email",
-    "Agendamos la visita": "Arrange a visit",
-    "Vamos a la marina en la fecha que más te convenga": "Choose a convenient date for the marina visit",
-    "Visita técnica antes de definir el trabajo": "Technical visit to define the work",
-    "Alcance, materiales y valor por escrito": "Written scope, materials and price",
-    "Garantía aplicable indicada según el servicio": "Applicable warranty stated for each service",
+    "Complete el formulario": "Fill out the form",
+    "Indique qué necesita su embarcación.": "Tell us what your boat needs.",
+    "Coordinamos la visita": "Schedule an inspection",
+    "Acordamos una fecha para revisar el bote en la marina.": "We’ll arrange a time to inspect your boat at the marina.",
+    "Reciba su cotización": "Receive your quote",
+    "Le enviamos la propuesta por WhatsApp o correo electrónico.": "We’ll send your quote by WhatsApp or email.",
+    "Visita técnica antes de definir el trabajo": "On-site inspection before we recommend repairs",
+    "Alcance, materiales y valor por escrito": "Scope, materials and pricing in writing",
+    "Garantía aplicable indicada según el servicio": "Warranty details for each service, where applicable",
     "Proceso claro antes de comenzar": "What to expect before work begins",
     "Revisamos la embarcación y enviamos una propuesta con el trabajo recomendado, materiales, tiempos, valor y condiciones de garantía antes de iniciar.": "We inspect your vessel and send a proposal detailing the recommended work, materials, schedule, price and applicable warranty.",
-    "La ejecución comienza únicamente después de tu aprobación.": "Work starts after you approve the proposal.",
+    "El trabajo comienza únicamente con su aprobación.": "Work starts only after you approve the quote.",
     "Solicitar Cotización": "Request a quote",
-    "Sin compromiso · 100% gratis": "Free quote · No obligation",
     "¡Mensaje recibido!": "Request received!",
-    "Revisaremos la información y te contactaremos por WhatsApp o al correo que dejaste.": "We will review your request and reply via WhatsApp or email.",
-    "También puedes escribirnos ahora": "You can also message us now",
-    "Correo de proyectos": "Project enquiries",
+    "Revisaremos su solicitud y le responderemos por WhatsApp o correo electrónico.": "We’ll review your request and reply by WhatsApp or email.",
+    "Escríbanos por WhatsApp": "Message us on WhatsApp",
+    "Correo de proyectos": "Project inquiries",
     "Nombre": "Name", "Teléfono / WhatsApp": "Phone / WhatsApp",
-    "Tipo de Embarcación": "Vessel type", "Eslora (Pies)": "Length (feet)",
-    "Ubicación de la Embarcación": "Vessel location", "Servicios de Interés": "Services of interest",
+    "Tipo de Embarcación": "Boat type", "Eslora (Pies)": "Length (feet)",
+    "Ubicación de la Embarcación": "Boat location", "Servicios de Interés": "Services of interest",
     "(puede marcar varios)": "(select all that apply)", "Detalles adicionales": "Additional details",
     "Solicitar Cotización Gratis": "Request a free quote",
     "Al enviar acepta que lo contactemos por WhatsApp o email.": "By submitting, you agree that we may contact you by WhatsApp or email.",
     "Servicios disponibles": "Available services", "Limpieza de Casco": "Hull cleaning",
     "Pulido de Gelcoat": "Gelcoat polishing", "Volver al inicio": "Back to home",
-    "Seleccionar...": "Select a vessel type...", "Seleccionar marina...": "Select a marina...",
+    "Seleccionar...": "Select a boat type...", "Seleccionar marina...": "Select a location...",
     "Yate a motor": "Motor yacht", "Velero": "Sailboat", "Catamarán": "Catamaran",
     "Lancha / Bote": "Powerboat", "Embarcación comercial": "Commercial vessel", "Otro": "Other",
     "Muelle Privado": "Private dock", "Muelle privado": "Private dock",
@@ -43,7 +38,11 @@
     "Llamar al +57 304 430 1112": "Call +57 304 430 1112", "Cotizar por WhatsApp": "Request a quote on WhatsApp",
   };
   document.documentElement.lang = "en";
-  document.title = "Request a boat or yacht service quote in Cartagena | Colombia Boat Detailing";
+  document.title = "Boat Service Quote in Cartagena, Colombia | Colombia Boat Detailing";
+  document.querySelector('meta[name="description"]').content =
+    "Request a free quote for boat maintenance or repairs in Cartagena, Colombia. We’ll arrange an inspection and send pricing in writing.";
+  const country = document.getElementById("country-code");
+  if (country && country.selectedOptions[0]?.defaultSelected) country.value = "+1";
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const node = walker.currentNode;
@@ -72,8 +71,9 @@
     link.href = url.href;
   });
   const translations = {
+    "/privacidad.html": "/privacy.html",
     "hull-cleaning.html": "/hull-cleaning-en.html", "paint-polishing.html": "/paint-polishing-en.html",
-    "ppf.html": "/ppf-en.html", "ceramic-coating.html": "/ceramic-coating-en.html",
+    "cubierta-sintetica.html": "/synthetic-decking-en.html", "mecanica-naval.html": "/marine-mechanics-en.html",
   };
   for (const [source, destination] of Object.entries(translations)) {
     document.querySelectorAll('a[href="' + source + '"]').forEach(link => { link.href = destination; });

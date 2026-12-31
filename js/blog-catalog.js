@@ -1,7 +1,7 @@
 window.BLOG_POSTS = [
   {"slug": "como-limpiar-defensas-bote", "url": "blog/como-limpiar-defensas-bote/", "title": "Cómo limpiar las defensas del bote sin rayar el casco", "excerpt": "Cómo quitar sal y arena de las defensas del bote, lavar una funda y reconocer cuándo dejar de frotar una marca en el casco. Fotos de un lavado en Cartagena.", "dateISO": "2026-12-06", "dateLabel": "6 Dic 2026", "readTime": "3 min de lectura", "category": "Lavado técnico", "featured": true, "image": "images/casos-reales/lavado-profundo/3999.webp"},
   {"slug": "medir-plataforma-popa-piso-eva", "url": "blog/medir-plataforma-popa-piso-eva/", "title": "Cómo medir la plataforma de popa para instalar piso EVA", "excerpt": "Qué medidas, fotos y detalles de escotillas enviar para cotizar foam deck en Cartagena. Incluye un croquis de ejemplo y fotos reales del yate HAYA.", "dateISO": "2026-11-22", "dateLabel": "22 Nov 2026", "readTime": "4 min de lectura", "category": "Pisos EVA", "featured": true, "image": "images/casos-reales/haya-foam-deck/despues-01-560.webp"},
-  {"slug": "lavar-yate-despues-agua-salada-cartagena", "url": "blog/lavar-yate-despues-agua-salada-cartagena/", "title": "Cómo Lavar un Yate Después de Navegar en Agua Salada", "excerpt": "Orden de lavado, errores frecuentes y checklist para retirar sal de gelcoat, metales, cristales y cubierta después de navegar en Cartagena.", "dateISO": "2026-10-09", "dateLabel": "9 Oct 2026", "readTime": "8 min de lectura", "category": "Lavado técnico", "featured": true, "image": "images/casos-reales/le-meridiem-pulido/proa-960.webp"},
+  {"slug": "lavar-yate-despues-agua-salada-cartagena", "url": "blog/lavar-yate-despues-agua-salada-cartagena/", "title": "Cómo Lavar un Yate Después de Navegar en Agua Salada", "excerpt": "Orden de lavado, errores frecuentes y checklist para retirar sal de gelcoat, metales, cristales y cubierta después de navegar en Cartagena.", "dateISO": "2026-10-09", "dateLabel": "9 Oct 2026", "readTime": "8 min de lectura", "category": "Lavado técnico", "featured": true, "image": "images/casos-reales/le-meridiem-pulido/proa-560.webp"},
   {"slug": "preparar-yate-para-venta-cartagena", "url": "blog/preparar-yate-para-venta-cartagena/", "title": "Cómo Preparar un Yate para la Venta en Cartagena: Checklist", "excerpt": "Qué revisar, limpiar y documentar antes de fotografiar, mostrar o entregar un yate para una inspección de compra.", "dateISO": "2026-09-21", "dateLabel": "21 Sep 2026", "readTime": "9 min de lectura", "category": "Venta y presentación", "featured": true, "image": "images/polichado (2).webp"},
   {"slug": "boat-detailing-yates-charter-cartagena", "url": "blog/boat-detailing-yates-charter-cartagena/", "title": "Boat Detailing para Yates Charter en Cartagena: Checklist Entre Salidas", "excerpt": "Cómo revisar, priorizar y preparar un yate charter entre reservas sin confundir limpieza, reparación y mantenimiento técnico.", "dateISO": "2026-09-14", "dateLabel": "14 Sep 2026", "readTime": "8 min de lectura", "category": "Mantenimiento", "featured": true, "image": "images/services/lavado-tecnico.webp"},
   {"slug": "limpieza-cojineria-yate-cartagena", "url": "blog/limpieza-cojineria-yate-cartagena/", "title": "Limpieza de Cojinería de Yates en Cartagena: Manchas y Secado", "excerpt": "Cómo cuidar cojines de yates y botes en Cartagena: limpieza por material, manchas de humedad, secado de espumas y cuándo conviene renovar la tapicería.", "dateISO": "2026-09-07", "dateLabel": "7 Sep 2026", "readTime": "6 min de lectura", "category": "Interiores", "featured": true, "image": "images/cojineria.webp"},
@@ -27,7 +27,7 @@ window.BLOG_POSTS = [
     readTime: "8 min de lectura",
     category: "Electricidad Naval",
     featured: true,
-    image: "images/blog/bateria-bote-se-descarga.webp",
+    image: "images/blog/bateria-bote-se-descarga-480.webp",
   },
   {
     slug: "generador-marino-se-apaga-recalienta",
@@ -39,7 +39,7 @@ window.BLOG_POSTS = [
     readTime: "8 min de lectura",
     category: "Generadores Marinos",
     featured: true,
-    image: "images/blog/generador-marino-se-apaga-recalienta.webp",
+    image: "images/blog/generador-marino-se-apaga-recalienta-480.webp",
   },
   {
     slug: "mal-olor-agua-dulce-yate",
@@ -51,7 +51,7 @@ window.BLOG_POSTS = [
     readTime: "8 min de lectura",
     category: "Agua Potable",
     featured: true,
-    image: "images/blog/mal-olor-agua-dulce-yate.webp",
+    image: "images/blog/mal-olor-agua-dulce-yate-480.webp",
   },
   {
     slug: "foam-deck-se-despega-reparacion",
@@ -85,9 +85,9 @@ window.BLOG_POSTS = [
     dateISO: "2026-08-21",
     dateLabel: "21 Ago 2026",
     readTime: "7 min de lectura",
-    category: "Protección Náutica",
+    category: "Protección",
     featured: true,
-    image: "images/blog/forros-botes-cartagena-1280.webp",
+    image: "images/blog/forros-botes-cartagena-720.webp",
   },
   {
     slug: "inspeccion-precompra-yate-cartagena",
@@ -99,7 +99,7 @@ window.BLOG_POSTS = [
     readTime: "9 min de lectura",
     category: "Compra de Yates",
     featured: true,
-    image: "images/blog/detailing-naval-cartagena.webp",
+    image: "images/blog/inspeccion-precompra-yate-cartagena.webp",
   },
   {
     slug: "humedad-moho-interior-yate-cartagena",
@@ -111,7 +111,7 @@ window.BLOG_POSTS = [
     readTime: "8 min de lectura",
     category: "Interiores",
     featured: true,
-    image: "images/blog/cuidado-cojineria.webp",
+    image: "images/blog/humedad-moho-interior-yate-cartagena-480.webp",
   },
   {
     slug: "mantenimiento-sentina-yate-cartagena",
@@ -123,7 +123,7 @@ window.BLOG_POSTS = [
     readTime: "7 min de lectura",
     category: "Mantenimiento",
     featured: true,
-    image: "images/blog/mantenimiento-anodos-casco.webp",
+    image: "images/blog/mantenimiento-sentina-yate-cartagena-480.webp",
   },
   {
     slug: "limpieza-acero-inoxidable-marino-cartagena",
@@ -133,9 +133,9 @@ window.BLOG_POSTS = [
     dateISO: "2026-07-17",
     dateLabel: "17 Jul 2026",
     readTime: "7 min de lectura",
-    category: "Protección Marina",
+    category: "Protección",
     featured: true,
-    image: "images/brillo.webp",
+    image: "images/blog/limpieza-acero-inoxidable-marino-cartagena-480.webp",
   },
   {
     slug: "mantenimiento-aire-acondicionado-yate-cartagena",
@@ -147,7 +147,7 @@ window.BLOG_POSTS = [
     readTime: "7 min de lectura",
     category: "Confort a Bordo",
     featured: true,
-    image: "images/header.webp",
+    image: "images/blog/mantenimiento-aire-acondicionado-yate-cartagena-480.webp",
   },
   {
     slug: "cubierta-eva-foamdeck-cartagena",
@@ -185,7 +185,7 @@ window.BLOG_POSTS = [
     dateISO: "2026-06-22",
     dateLabel: "22 Jun 2026",
     readTime: "8 min de lectura",
-    category: "Proteccion",
+    category: "Protección",
     featured: !0,
     image: "images/brillo.webp",
   },
@@ -200,7 +200,7 @@ window.BLOG_POSTS = [
     readTime: "7 min de lectura",
     category: "Pintura",
     featured: !1,
-    image: "images/polichado.webp",
+    image: "images/blog/preguntas-frecuentes-pulido-gelcoat-cartagena.webp",
   },
   {
     slug: "preguntas-frecuentes-detailing-interior-tapiceria-yate",
@@ -269,7 +269,7 @@ window.BLOG_POSTS = [
     category: "Mantenimiento",
     featured: !1,
     image:
-      "images/blog/detailing-naval-profesional-vs-diy.webp",
+      "images/casos-reales/lavado-profundo/4229-tarjeta-560.webp",
   },
   {
     slug: "tapiceria-marina-cartagena-mantenimiento",
@@ -325,7 +325,7 @@ window.BLOG_POSTS = [
     category: "Cascos",
     featured: !1,
     image:
-      "images/blog/buzos-limpieza-casco-cartagena.webp",
+      "images/catalogo/limpieza-casco.webp",
   },
   {
     slug: "limpieza-casco-club-nautico-cartagena",
@@ -339,7 +339,7 @@ window.BLOG_POSTS = [
     category: "Cascos",
     featured: !1,
     image:
-      "images/blog/limpieza-casco-club-nautico-cartagena.webp",
+      "images/casos-reales/haya-foam-deck/antes-560.webp",
   },
   {
     slug: "limpieza-casco-club-pesca-cartagena",
@@ -364,7 +364,7 @@ window.BLOG_POSTS = [
     dateISO: "2026-05-27",
     dateLabel: "27 May 2026",
     readTime: "6 min de lectura",
-    category: "Reparacion",
+    category: "Reparación",
     featured: !1,
     image:
       "images/blog/tratamiento-osmosis-casco-fibra.webp",
@@ -440,7 +440,7 @@ window.BLOG_POSTS = [
     readTime: "6 min de lectura",
     category: "Cascos",
     featured: !1,
-    image: "images/limpieza.webp",
+    image: "images/catalogo/calcomanias.webp",
   },
   {
     slug: "precio-preparacion-yate-festival-nautico",
@@ -522,7 +522,7 @@ window.BLOG_POSTS = [
     dateISO: "2026-07-15",
     dateLabel: "15 Jul 2026",
     readTime: "6 min de lectura",
-    category: "Proteccion",
+    category: "Protección",
     featured: !1,
     image:
       "images/blog/mantenimiento-ceramic-coating-yate.webp",
@@ -536,7 +536,7 @@ window.BLOG_POSTS = [
     dateISO: "2026-07-08",
     dateLabel: "08 Jul 2026",
     readTime: "6 min de lectura",
-    category: "Proteccion",
+    category: "Protección",
     featured: !1,
     image:
       "images/blog/ceramic-coating-vs-cera-marina-yate.webp",
@@ -550,7 +550,7 @@ window.BLOG_POSTS = [
     dateISO: "2026-07-01",
     dateLabel: "01 Jul 2026",
     readTime: "6 min de lectura",
-    category: "Proteccion",
+    category: "Protección",
     featured: !1,
     image:
       "images/blog/precio-ceramic-coating-yate-cartagena.webp",
@@ -564,7 +564,7 @@ window.BLOG_POSTS = [
     dateISO: "2026-06-15",
     dateLabel: "15 Jun 2026",
     readTime: "6 min de lectura",
-    category: "Proteccion",
+    category: "Protección",
     featured: !1,
     image:
       "images/blog/duracion-ppf-agua-salada-caribe.webp",
@@ -578,7 +578,7 @@ window.BLOG_POSTS = [
     dateISO: "2026-06-08",
     dateLabel: "08 Jun 2026",
     readTime: "6 min de lectura",
-    category: "Proteccion",
+    category: "Protección",
     featured: !1,
     image:
       "images/blog/precio-ppf-yate-cartagena.webp",
@@ -592,7 +592,7 @@ window.BLOG_POSTS = [
     dateISO: "2026-06-01",
     dateLabel: "01 Jun 2026",
     readTime: "6 min de lectura",
-    category: "Proteccion",
+    category: "Protección",
     featured: !1,
     image:
       "images/blog/ppf-vs-ceramic-coating-yate.webp",
@@ -601,13 +601,13 @@ window.BLOG_POSTS = [
     slug: "ceramic-coating-vs-ppf-marino",
     url: "blog/ceramic-coating-vs-ppf-marino/",
     title:
-      "Ceramic Coating vs PPF: ¿Cuál Elegir para tu Yate? | Colombia Boat\n      Detailing",
+      "Ceramic Coating vs PPF: ¿Cuál Elegir para tu Yate?",
     excerpt:
       "Comparación completa: Ceramic Coating vs PPF para yates en el Caribe. Diferencias de protección, duración, costo y mantenimiento. ¿Cuál elegir según el uso de tu embarcación en Cartagena?",
     dateISO: "2026-05-28",
     dateLabel: "28 May 2026",
     readTime: "6 min de lectura",
-    category: "Proteccion",
+    category: "Protección",
     featured: !1,
     image:
       "images/blog/ceramic-coating-vs-ppf-marino.webp",
@@ -631,7 +631,7 @@ window.BLOG_POSTS = [
     slug: "tapiceria-nautica-cartagena",
     url: "blog/tapiceria-nautica-cartagena/",
     title:
-      "Tapicería Náutica en Cartagena: Vinilo Marino, Cuero y Tela | Colombia\n      Boat Detailing",
+      "Tapicería Náutica en Cartagena: Vinilo Marino, Cuero y Tela",
     excerpt:
       "Guía de tapicería náutica en Cartagena: cómo cuidar vinilo marino, cuero y telas técnicas, controlar humedad y decidir cuándo limpiar, restaurar o reemplazar.",
     dateISO: "2026-05-28",
@@ -652,7 +652,7 @@ window.BLOG_POSTS = [
     dateISO: "2026-05-27",
     dateLabel: "27 May 2026",
     readTime: "6 min de lectura",
-    category: "Electricidad",
+    category: "Electricidad Naval",
     featured: !1,
     image:
       "images/blog/instalacion-electrica-nautica-cartagena.webp",
@@ -667,10 +667,10 @@ window.BLOG_POSTS = [
     dateISO: "2026-05-27",
     dateLabel: "27 May 2026",
     readTime: "6 min de lectura",
-    category: "Electricidad",
+    category: "Electricidad Naval",
     featured: !1,
     image:
-      "images/blog/luces-led-yate-cartagena.webp",
+      "images/catalogo/subacuaticas.webp",
   },
   {
     slug: "seguridad-electrica-barco",
@@ -682,7 +682,7 @@ window.BLOG_POSTS = [
     dateISO: "2026-05-27",
     dateLabel: "27 May 2026",
     readTime: "6 min de lectura",
-    category: "Electricidad",
+    category: "Electricidad Naval",
     featured: !1,
     image:
       "images/blog/instalacion-electrica-nautica-cartagena.webp",
@@ -699,7 +699,7 @@ window.BLOG_POSTS = [
     readTime: "9 min de lectura",
     category: "Pintura",
     featured: !1,
-    image: "images/pintura.webp",
+    image: "images/catalogo/antifouling.webp",
   },
   {
     slug: "calcomanias-yate-cartagena",
@@ -713,19 +713,19 @@ window.BLOG_POSTS = [
     readTime: "6 min de lectura",
     category: "Mantenimiento",
     featured: !1,
-    image: "images/detailing (2).webp",
+    image: "images/catalogo/calcomanias.webp",
   },
   {
     slug: "ceramic-coating-botes-cartagena",
     url: "blog/ceramic-coating-botes-cartagena/",
     title:
-      "Ceramic Coating para Botes en Cartagena: ¿Vale la Pena? | Colombia Boat\n      Detailing",
+      "Ceramic Coating para Botes en Cartagena: ¿Vale la Pena?",
     excerpt:
       "¿Vale la pena el ceramic coating para botes en Cartagena? Comparativa vs PPF, durabilidad en clima tropical, proceso de aplicación y precio real en Colombia. Guía completa 2026.",
     dateISO: "2026-05-26",
     dateLabel: "26 May 2026",
     readTime: "6 min de lectura",
-    category: "Proteccion",
+    category: "Protección",
     featured: !0,
     image:
       "images/blog/ceramic-coating-botes-cartagena.webp",
@@ -767,9 +767,9 @@ window.BLOG_POSTS = [
     dateISO: "2026-05-26",
     dateLabel: "26 May 2026",
     readTime: "6 min de lectura",
-    category: "Reparacion",
+    category: "Reparación",
     featured: !1,
-    image: "images/limpieza.webp",
+    image: "images/blog/osmosis-casco-yate-cartagena-480.webp",
   },
   {
     slug: "pintura-antifouling-yate-colombia",
@@ -795,24 +795,24 @@ window.BLOG_POSTS = [
     dateISO: "2026-05-26",
     dateLabel: "26 May 2026",
     readTime: "6 min de lectura",
-    category: "Proteccion",
+    category: "Protección",
     featured: !1,
-    image: "images/cojineria.webp",
+    image: "images/catalogo/polarizado.webp",
   },
   {
     slug: "reparacion-fibra-vidrio-casco",
     url: "blog/reparacion-fibra-vidrio-casco/",
     title:
-      "Reparación de Fibra de Vidrio en Cascos: Golpes, Grietas y Delamination",
+      "Reparación de cascos de fibra de vidrio en Cartagena",
     excerpt:
-      "Guía completa sobre reparación de fibra de vidrio en cascos de botes y yates en Cartagena: golpes, grietas, delamination y osmosis. Cuándo reparar y cuánto cuesta en Colombia.",
+      "Cómo reconocer golpes, grietas, delaminación y ósmosis en el casco. Qué se revisa para cotizar una reparación de fibra de vidrio en Cartagena.",
     dateISO: "2026-05-26",
     dateLabel: "26 May 2026",
     readTime: "6 min de lectura",
-    category: "Reparacion",
+    category: "Reparación",
     featured: !1,
     image:
-      "images/blog/reparacion-fibra-vidrio-casco.webp",
+      "images/blog/reparacion-fibra-vidrio-casco-480.webp",
   },
   {
     slug: "precio-limpieza-casco-cartagena",
@@ -827,28 +827,28 @@ window.BLOG_POSTS = [
     category: "Cascos",
     featured: !0,
     image:
-      "images/blog/precio-limpieza-casco-cartagena.webp",
+      "images/catalogo/limpieza-casco.webp",
   },
   {
     slug: "checklist-anual-casco-yate",
     url: "blog/checklist-anual-casco-yate/",
-    title: "Checklist Anual de Casco para Yates en Cartagena (Guia 2026)",
+    title: "Mantenimiento anual del casco de un yate en Cartagena",
     excerpt:
-      "Plan anual de inspeccion y mantenimiento para casco, helice y anodos en yates de uso privado o charter.",
+      "Qué revisar en el casco, la hélice y los ánodos a lo largo del año y cómo documentar el mantenimiento de un yate privado o de chárter.",
     dateISO: "2026-05-25",
     dateLabel: "25 May 2026",
     readTime: "6 min de lectura",
     category: "Cascos",
     featured: !1,
     image:
-      "images/blog/checklist-anual-casco-yate.webp",
+      "images/casos-reales/le-meridiem-pulido/costado-560.webp",
   },
   {
     slug: "costo-casco-sucio-yate",
     url: "blog/costo-casco-sucio-yate/",
-    title: "Costo Real de un Casco Sucio en Yate: Combustible, Tiempo y Riesgo",
+    title: "¿Cuánto cuesta navegar con el casco sucio?",
     excerpt:
-      "Calcula el costo oculto de no limpiar el casco: mayor consumo, menor velocidad y mantenimiento correctivo.",
+      "Cómo comparar el consumo de combustible y la velocidad antes y después de limpiar el casco de un yate en Cartagena.",
     dateISO: "2026-05-25",
     dateLabel: "25 May 2026",
     readTime: "6 min de lectura",
@@ -860,30 +860,30 @@ window.BLOG_POSTS = [
   {
     slug: "fouling-yates-senales-alerta",
     url: "blog/fouling-yates-senales-alerta/",
-    title: "Fouling en Yates: 7 Senales de Alerta que Debes Detectar",
+    title: "7 señales de incrustaciones marinas en el casco de un yate",
     excerpt:
-      "Identifica sintomas tempranos de incrustacion marina y actua antes de perder rendimiento y elevar costos.",
+      "Aprende a identificar el fouling por los cambios en la velocidad, el consumo y la respuesta del yate. Cuándo pedir una inspección.",
     dateISO: "2026-05-25",
     dateLabel: "25 May 2026",
     readTime: "6 min de lectura",
     category: "Cascos",
     featured: !1,
     image:
-      "images/blog/fouling-yates-senales-alerta.webp",
+      "images/catalogo/antifouling.webp",
   },
   {
     slug: "frecuencia-limpieza-casco-charter",
     url: "blog/frecuencia-limpieza-casco-charter/",
-    title: "Cada Cuanto Limpiar Casco en Charter: Frecuencia Recomendada",
+    title: "¿Cada cuánto limpiar el casco de un yate de chárter?",
     excerpt:
-      "Define la frecuencia ideal segun uso, ruta y temporada para evitar fouling severo en flotas charter.",
+      "Cómo programar la limpieza de casco en Cartagena según las salidas, la ruta y el tiempo de permanencia en la marina.",
     dateISO: "2026-05-25",
     dateLabel: "25 May 2026",
     readTime: "6 min de lectura",
     category: "Cascos",
     featured: !1,
     image:
-      "images/blog/frecuencia-limpieza-casco-charter.webp",
+      "images/catalogo/calcomanias.webp",
   },
   {
     slug: "incrustaciones-marinas",
@@ -898,21 +898,21 @@ window.BLOG_POSTS = [
     category: "Mantenimiento",
     featured: !1,
     image:
-      "images/blog/incrustaciones-marinas.webp",
+      "images/catalogo/antifouling.webp",
   },
   {
     slug: "limpieza-casco-antes-travesia",
     url: "blog/limpieza-casco-antes-travesia/",
-    title: "Limpieza de Casco Antes de Travesia: Protocolo Pre-Zarpe",
+    title: "Limpieza de casco antes de una travesía desde Cartagena",
     excerpt:
-      "Guia previa a travesias para mejorar autonomia, velocidad y seguridad con casco e helice en condicion optima.",
+      "Cuándo programar la limpieza de casco y qué revisar en la hélice antes de zarpar desde Cartagena.",
     dateISO: "2026-05-25",
     dateLabel: "25 May 2026",
     readTime: "6 min de lectura",
     category: "Cascos",
     featured: !1,
     image:
-      "images/blog/limpieza-casco-antes-travesia.webp",
+      "images/casos-reales/le-meridiem-pulido/proa-560.webp",
   },
   {
     slug: "limpieza-casco-catamaran-cartagena",
@@ -932,7 +932,7 @@ window.BLOG_POSTS = [
     slug: "limpieza-casco-frecuencia",
     url: "blog/limpieza-casco-frecuencia/",
     title:
-      "¿Cada Cuánto Debo Limpiar el Casco de mi Yate o Velero? | Colombia Boat\n      Detailing",
+      "¿Cada Cuánto Debo Limpiar el Casco de mi Yate o Velero?",
     excerpt:
       "¿Cada cuánto se limpia el casco de un yate o velero en el Caribe? Descubre la frecuencia ideal de limpieza de casco según tu embarcación y uso en Cartagena, Colombia. Consejos de nuestros buzos expertos.",
     dateISO: "2026-05-25",
@@ -941,42 +941,42 @@ window.BLOG_POSTS = [
     category: "Cascos",
     featured: !1,
     image:
-      "images/blog/limpieza-casco-frecuencia.webp",
+      "images/casos-reales/satori-pulido-integral/resultado-03-560.webp",
   },
   {
     slug: "limpieza-casco-veleros-cartagena-checklist",
     url: "blog/limpieza-casco-veleros-cartagena-checklist/",
-    title: "Checklist de Limpieza de Casco para Veleros en Cartagena",
+    title: "Limpieza de casco de veleros en Cartagena: qué revisar",
     excerpt:
-      "Checklist practico antes y despues del servicio para mantener rendimiento, seguridad y menor arrastre en veleros.",
+      "Lista de verificación para propietarios de veleros: qué revisar antes y después de la limpieza de casco en Cartagena.",
     dateISO: "2026-05-25",
     dateLabel: "25 May 2026",
     readTime: "6 min de lectura",
     category: "Cascos",
     featured: !1,
     image:
-      "images/blog/limpieza-casco-veleros-cartagena-checklist.webp",
+      "images/casos-reales/satori-pulido-integral/resultado-02-560.webp",
   },
   {
     slug: "limpieza-helice-casco-consumo",
     url: "blog/limpieza-helice-casco-consumo/",
-    title: "Limpieza de Helice y Casco: Cuanto Combustible Puedes Ahorrar",
+    title: "Limpieza de hélice y casco: ¿cuánto combustible ahorras?",
     excerpt:
-      "Mide el impacto real en consumo, respuesta del motor y velocidad despues de limpiar helice y casco en Cartagena.",
+      "Cómo medir los cambios de consumo, velocidad y respuesta del motor después de limpiar la hélice y el casco en Cartagena.",
     dateISO: "2026-05-25",
     dateLabel: "25 May 2026",
     readTime: "6 min de lectura",
     category: "Cascos",
     featured: !1,
     image:
-      "images/blog/limpieza-helice-casco-consumo.webp",
+      "images/catalogo/limpieza-casco.webp",
   },
   {
     slug: "mantenimiento-anodos-casco",
     url: "blog/mantenimiento-anodos-casco/",
-    title: "Limpieza de Casco y Mantenimiento de Anodos: Guia Rapida",
+    title: "Cómo revisar los ánodos al limpiar el casco de un bote",
     excerpt:
-      "Aprende a combinar limpieza de casco con revision de anodos para reducir corrosion y fallas electricas.",
+      "Qué observar en los ánodos durante una limpieza de casco y cuándo pedir una revisión por desgaste o corrosión en Cartagena.",
     dateISO: "2026-05-25",
     dateLabel: "25 May 2026",
     readTime: "6 min de lectura",
@@ -988,9 +988,9 @@ window.BLOG_POSTS = [
   {
     slug: "pulido-casco-vs-limpieza-real",
     url: "blog/pulido-casco-vs-limpieza-real/",
-    title: "Pulido de Casco vs Limpieza Real: Diferencias y Cuadro de Decision",
+    title: "Pulido o limpieza submarina: qué necesita el casco",
     excerpt:
-      "Compara objetivos, resultados y costos para elegir entre pulido estetico y limpieza funcional del casco.",
+      "Compara el pulido del gelcoat con la limpieza de la obra viva. Identifica qué servicio pedir según el brillo, las incrustaciones y el rendimiento.",
     dateISO: "2026-05-25",
     dateLabel: "25 May 2026",
     readTime: "6 min de lectura",
@@ -1032,7 +1032,7 @@ window.BLOG_POSTS = [
     slug: "cuidado-cojineria",
     url: "blog/cuidado-cojineria/",
     title:
-      "Guía Completa: Cuidado y Mantenimiento de Cojinería en Barcos | Blog",
+      "Cómo limpiar y proteger la cojinería de tu barco",
     excerpt:
       "Aprende cómo proteger y mantener la cojinería de tu barco en Cartagena. Guía profesional sobre limpieza, impermeabilización y restauración de asientos y tapicería náutica.",
     dateISO: "2026-03-01",
@@ -1040,18 +1040,18 @@ window.BLOG_POSTS = [
     readTime: "6 min de lectura",
     category: "Interiores",
     featured: !1,
-    image: "images/cojineria.webp",
+    image: "images/blog/cuidado-cojineria.webp",
   },
   {
     slug: "ppf-cartagena",
     url: "blog/ppf-cartagena/",
-    title: "Protegiendo tu Embarcación en Cartagena | Blog",
+    title: "PPF para botes en Cartagena: dónde proteger la pintura",
     excerpt:
-      "Guía completa sobre PPF (Paint Protection Film) para embarcaciones en Cartagena. Cómo proteger tu inversión contra sal marina, rayos UV y abrasiones. Incluye precios y comparativas.",
+      "Qué zonas de un bote sufren roces frecuentes y cuándo conviene instalar una película protectora de pintura en Cartagena.",
     dateISO: "2026-02-15",
     dateLabel: "15 Feb 2026",
     readTime: "6 min de lectura",
-    category: "Proteccion",
+    category: "Protección",
     featured: !1,
     image:
       "images/blog/ppf-cartagena.webp",
@@ -1060,13 +1060,13 @@ window.BLOG_POSTS = [
     slug: "ceramic-comparativa",
     url: "blog/ceramic-comparativa/",
     title:
-      "Ceramic Coating vs. Soluciones Tradicionales | Blog | Colombia Boat\n      Detailing",
+      "Ceramic Coating vs. Soluciones Tradicionales",
     excerpt:
       "Comparativa detallada entre Ceramic Coating y métodos tradicionales de protección para embarcaciones en Cartagena. Descubre cuál es la mejor opción para tu bote en clima tropical.",
     dateISO: "2026-02-10",
     dateLabel: "10 Feb 2026",
     readTime: "6 min de lectura",
-    category: "Proteccion",
+    category: "Protección",
     featured: !1,
     image:
       "images/blog/ceramic-comparativa.webp",
@@ -1075,7 +1075,7 @@ window.BLOG_POSTS = [
     slug: "mantenimiento-tropical",
     url: "blog/mantenimiento-tropical/",
     title:
-      "Mantenimiento Preventivo en Clima Tropical | Blog | Colombia Boat\n      Detailing",
+      "Mantenimiento Preventivo en Clima Tropical",
     excerpt:
       "Guía completa de mantenimiento preventivo para embarcaciones en el clima tropical de Cartagena y el Caribe colombiano. Protección contra sal, UV y humedad.",
     dateISO: "2026-02-05",
@@ -1161,7 +1161,7 @@ window.BLOG_POSTS = [
     slug: "prepara-tu-yate-festival-nautico-cartagena",
     url: "blog/prepara-tu-yate-festival-nautico-cartagena/",
     title:
-      "Cómo Preparar tu Yate para el Festival Náutico de Cartagena 2026 | Checklist",
+      "Cómo Preparar tu Yate para el Festival Náutico de Cartagena 2026",
     excerpt:
       "Checklist completo para preparar tu yate para el Festival Náutico de Cartagena 2026 (13-14 noviembre). Pulido, limpieza de casco, interior, ceramic coating y todo lo que necesitas.",
     dateISO: "2026-01-01",
@@ -1212,7 +1212,7 @@ window.BLOG_POSTS = [
     slug: "precio-foam-deck-yate-cartagena",
     url: "blog/precio-foam-deck-yate-cartagena/",
     title:
-      "¿Cuánto Cuesta el Foam Deck en Cartagena? Precios 2026 | Colombia Boat Detailing",
+      "¿Cuánto Cuesta el Foam Deck en Cartagena? Precios 2026",
     excerpt:
       "Qué incluye el precio de una lámina EVA, cómo calcular el material y la instalación y qué medidas se necesitan para cotizar su cubierta.",
     dateISO: "2026-06-25",

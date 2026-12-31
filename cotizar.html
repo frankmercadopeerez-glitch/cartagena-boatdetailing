@@ -6,7 +6,7 @@
     <link rel="icon" href="/favicon.svg?v=20260812" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/images/icon-192.png?v=20260812" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cotizar Servicio para Yates y Botes en Cartagena</title>
+    <title>Cotización de servicios náuticos en Cartagena</title>
 
     <!-- SEO Meta Tags -->
     <meta
@@ -708,7 +708,7 @@
     <!-- Custom Styles -->
     <link
       rel="preload"
-      href="css/styles.css?v=20261124-olas-blog"
+      href="css/styles.css?v=20261226-web"
       as="style"
       onload="
         this.onload = null;
@@ -763,14 +763,17 @@
         text-align: center;
       }
     </style>
-      <link rel="stylesheet" href="css/site-polish.css?v=20261206-cotizacion" />
-  <link rel="stylesheet" href="/css/public-controls.css?v=20261213-campos">
-  <script defer src="/js/mobile-ui.js?v=20261208-escritorio"></script>
+      <link rel="stylesheet" href="css/site-polish.css?v=20261226-web" />
+  <link rel="stylesheet" href="/css/public-controls.css?v=20261229-us">
+  <script defer src="/js/mobile-ui.js?v=20261226-web"></script>
     <style>
       .quote-layout { display: grid; gap: 2rem; grid-template-areas: "intro" "form" "support"; }
       .quote-intro { grid-area: intro; }
       .quote-intro > p:last-child { margin-bottom: 0; }
       .quote-form-panel { grid-area: form; min-width: 0; background: #102940; }
+      @media (max-width: 374px) {
+        #cotizar-form .phone-fields { grid-template-columns: minmax(0, 1fr); }
+      }
       .quote-support { grid-area: support; }
       @media (min-width: 1024px) {
         .quote-layout {
@@ -788,6 +791,27 @@
       #quote-services[open] > summary { margin-bottom: .5rem; }
       #quote-services label:has(input:checked) { background: #123451; border-color: var(--cbd-accent, #d4af37); color: #fff; }
     </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "@id": "https://www.colombiaboatdetailing.com/cotizar.html#webpage",
+    "url": "https://www.colombiaboatdetailing.com/cotizar.html",
+    "name": "Cotización de servicios náuticos en Cartagena",
+    "description": "Cotiza limpieza, pulido, pisos, reparación o pintura para tu bote o yate en Cartagena. Coordinamos una visita técnica y definimos el alcance antes de iniciar.",
+    "inLanguage": "es-CO",
+    "image": "https://www.colombiaboatdetailing.com/images/header.webp",
+    "isPartOf": {
+      "@id": "https://www.colombiaboatdetailing.com/#website"
+    },
+    "publisher": {
+      "@id": "https://www.colombiaboatdetailing.com/#organization",
+      "@type": "Organization",
+      "name": "Colombia Boat Detailing",
+      "url": "https://www.colombiaboatdetailing.com/"
+    }
+  }
+  </script>
 </head>
 
   <body class="cbd-on-dark">
@@ -829,7 +853,9 @@
         <div class="absolute inset-0 z-0">
           <img
             src="images/header.webp"
-            alt="Yate de lujo en Cartagena"
+            srcset="images/header-480.webp 480w, images/header-720.webp 720w, images/header.webp 1440w"
+            sizes="100vw"
+            alt=""
             fetchpriority="high"
             decoding="async"
             class="w-full h-full object-cover opacity-20" width="1440" height="960" />
@@ -854,18 +880,16 @@
               <p
                 class="text-gold-400 text-xs tracking-[0.2em] uppercase font-bold mb-4"
               >
-                Cartagena de Indias
+                Cartagena de Indias, Colombia
               </p>
               <h1
                 class="font-serif text-white text-4xl md:text-5xl font-bold leading-tight mb-6"
               >
-                Cotización Gratis para tu<br />
-                <span class="text-gold-400">Bote o Yate</span>
+                <span data-en-label="Get a quote for your">Cotice el servicio para su</span><br />
+                <span class="text-gold-400" data-en-label="boat or yacht">bote o yate</span>
               </h1>
-              <p class="text-white/60 text-base leading-relaxed mb-10">
-                Completa el formulario para entender lo que necesita tu
-                embarcación y coordinar una visita técnica antes de preparar la
-                propuesta.
+              <p class="text-white/60 text-base leading-relaxed mb-10" data-en-label="Tell us your boat’s length in feet, where it’s docked and what you need. We’ll arrange an inspection in Cartagena, Colombia, before sending your written quote.">
+                Indique la eslora, la marina y el servicio que necesita. Le contactaremos para coordinar la visita técnica y preparar su cotización.
               </p>
 
             </div>
@@ -877,10 +901,10 @@
                   <div class="step-dot">1</div>
                   <div>
                     <p class="text-white font-semibold text-sm">
-                      Llena el formulario
+                      Complete el formulario
                     </p>
                     <p class="text-white/70 text-xs mt-0.5">
-                      Cuéntanos qué necesita tu embarcación
+                      Indique qué necesita su embarcación.
                     </p>
                   </div>
                 </div>
@@ -888,10 +912,10 @@
                   <div class="step-dot">2</div>
                   <div>
                     <p class="text-white font-semibold text-sm">
-                      Recibe tu cotización
+                      Coordinamos la visita
                     </p>
                     <p class="text-white/70 text-xs mt-0.5">
-                      Te enviamos el precio exacto por WhatsApp o email
+                      Acordamos una fecha para revisar el bote en la marina.
                     </p>
                   </div>
                 </div>
@@ -899,10 +923,10 @@
                   <div class="step-dot">3</div>
                   <div>
                     <p class="text-white font-semibold text-sm">
-                      Agendamos la visita
+                      Reciba su cotización
                     </p>
                     <p class="text-white/70 text-xs mt-0.5">
-                      Vamos a la marina en la fecha que más te convenga
+                      Le enviamos la propuesta por WhatsApp o correo electrónico.
                     </p>
                   </div>
                 </div>
@@ -941,7 +965,7 @@
                   de garantía antes de iniciar.
                 </p>
                 <p class="text-gold-400 text-xs font-semibold mt-3">
-                  La ejecución comienza únicamente después de tu aprobación.
+                  El trabajo comienza únicamente con su aprobación.
                 </p>
               </div>
             </div>
@@ -953,8 +977,8 @@
               <h2 class="text-white font-serif text-xl font-bold mb-1">
                 Solicitar Cotización
               </h2>
-              <p class="text-white/40 text-xs mb-8">
-                Sin compromiso · 100% gratis
+              <p class="text-slate-200 text-sm mb-8" data-en-label="Free quote, no obligation">
+                Cotización gratuita y sin compromiso
               </p>
 
               <!-- Success message (shown after submit) -->
@@ -967,8 +991,7 @@
                   ¡Mensaje recibido!
                 </h3>
                 <p class="text-white/60 text-sm">
-                  Revisaremos la información y te contactaremos por WhatsApp o
-                  al correo que dejaste.
+                  Revisaremos su solicitud y le responderemos por WhatsApp o correo electrónico.
                 </p>
                 <a
                   href="https://wa.me/573044301112?text=Hola%2C%20acabo%20de%20enviar%20una%20cotizaci%C3%B3n%20desde%20la%20p%C3%A1gina%20web"
@@ -977,7 +1000,7 @@
                   class="cbd-button cbd-button--gold inline-flex items-center gap-2 mt-6 bg-green-600 text-white px-5 py-3 rounded text-sm font-semibold hover:bg-green-500 transition"
                 >
                   <i class="ph ph-whatsapp-logo" aria-hidden="true"></i>
-                  También puedes escribirnos ahora
+                  Escríbanos por WhatsApp
                 </a>
               </div>
 
@@ -1035,13 +1058,14 @@
                         id="country-code"
                         name="codigo_pais"
                         aria-label="Código de país"
+                        autocomplete="tel-country-code"
                         class="w-full"
                       >
-                        <option value="+57" selected>🇨🇴 +57</option>
+                        <option value="+57" selected>CO +57</option>
                         <option value="+58">🇻🇪 +58</option>
                         <option value="+507">🇵🇦 +507</option>
-                        <option value="+1">🇺🇸 +1</option>
-                        <option value="+1">🇨🇦 +1</option>
+                        <option value="+1">US +1</option>
+                        <option value="+1">CA +1</option>
                         <option value="+52">🇲🇽 +52</option>
                         <option value="+54">🇦🇷 +54</option>
                         <option value="+55">🇧🇷 +55</option>
@@ -1263,29 +1287,29 @@
               >
             </a>
             <a
-              href="ppf.html"
+              href="cubierta-sintetica.html"
               class="cbd-card group flex flex-col items-center gap-2 p-4 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-center"
             >
               <i
-                class="ph ph-shield-check text-2xl text-gold-400"
+                class="ph ph-boat text-2xl text-gold-400"
                 aria-hidden="true"
               ></i>
               <span
                 class="text-white/70 text-xs font-medium group-hover:text-white transition"
-                >PPF Protection</span
+                data-en-label="EVA decking">Pisos EVA</span
               >
             </a>
             <a
-              href="ceramic-coating.html"
+              href="mecanica-naval.html"
               class="cbd-card group flex flex-col items-center gap-2 p-4 border border-white/8 rounded hover:border-gold-400/40 hover:bg-white/5 transition text-center"
             >
               <i
-                class="ph ph-drop text-2xl text-gold-400"
+                class="ph ph-engine text-2xl text-gold-400"
                 aria-hidden="true"
               ></i>
               <span
                 class="text-white/70 text-xs font-medium group-hover:text-white transition"
-                >Ceramic Coating</span
+                data-en-label="Marine engine repair">Mecánica naval</span
               >
             </a>
           </div>
@@ -1300,7 +1324,7 @@
         &middot;
         <a href="/" class="hover:text-gold-400 transition">Volver al inicio</a>
       </p>
-    </footer>
+    <a class="cbd-privacy" href="/privacidad.html" data-en-label="Privacy &amp; cookies">Privacidad y cookies</a></footer>
 
     <!-- WhatsApp Floating -->
     <a
@@ -1319,9 +1343,9 @@
       />
     </a>
 
-    <script defer src="/js/quote-form.js?v=20261211-numeros"></script>
-    <script defer src="/js/quote-language.js?v=20261213-campos"></script>
+    <script defer src="/js/quote-form.js?v=20261229-us"></script>
+    <script defer src="/js/quote-language.js?v=20261229-us"></script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script defer src="/js/meta-pixel.js?v=20261206-consultas"></script>
+    <script defer src="/js/meta-pixel.js?v=20261229-us"></script>
   </body>
 </html>

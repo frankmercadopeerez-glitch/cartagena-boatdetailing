@@ -129,7 +129,15 @@ def verify(browser, base, width, height):
         assert entry["origen"] == ("Microsoft Ads" if tag == "msclkid" else "Google Ads")
         assert "private-click-id" not in page.evaluate("JSON.stringify(dataLayer)")
     visit("/casos-reales.html?utm_source=instagram&utm_medium=social&utm_campaign=haya")
-    page.locator('#haya-foam-deck a[href*="service=cubierta-sintetica"]').first.click()
+    cta = page.locator('#haya-foam-deck a[href*="service=cubierta-sintetica"]').first
+    cta.evaluate("el => el.addEventListener('click', e => e.preventDefault(), {once: true})")
+    cta.click()
+    clicks = events(page, "quote_click")
+    assert len(clicks) == 1 and clicks[0]["cta_location"] == "case"
+    assert clicks[0]["service_id"] == "cubierta-sintetica" and clicks[0]["case_id"] == "haya-foam-deck"
+    assert clicks[0]["site_language"] == "es" and clicks[0]["contact_channel"] == "formspree"
+    assert not page.evaluate("fbq.queue.some(x => ['Contact', 'Lead'].includes(x[1]))")
+    cta.click()
     page.wait_for_url("**/cotizar.html?**")
     page.wait_for_function("!!window.CBDConsultas")
     check_field_layout(page)
@@ -149,6 +157,8 @@ def verify(browser, base, width, height):
     page.locator("#cotizar-submit-btn").click()
     page.wait_for_function("!document.querySelector('#cotizar-submit-btn').disabled")
     assert len(submissions) == 1 and not events(page, "generate_lead")
+    assert len(events(page, "quote_start")) == len(events(page, "quote_attempt")) == len(events(page, "quote_error")) == 1
+    assert len(events(page, "quote_view")) == 1
     assert page.evaluate("fbq.queue.filter(x => x[1] === 'Lead').length") == 0
     assert page.locator("[data-send-error]").is_visible()
     assert page.locator("#nombre").input_value() == "Test Only"
@@ -170,6 +180,8 @@ def verify(browser, base, width, height):
         assert expected in submissions[-1], expected
     lead = events(page, "generate_lead")
     assert len(lead) == 1 and lead[0]["service_id"] == "ppf"
+    assert len(events(page, "quote_attempt")) == 2 and len(events(page, "quote_start")) == 1
+    assert len(events(page, "quote_error")) == 1 and lead[0]["cta_location"] == "form"
     assert page.evaluate("fbq.queue.filter(x => x[1] === 'Lead').length") == 1
     assert all(value not in json.dumps(lead) for value in ["Test Only", "3000000111", ref, "instagram"])
     page.evaluate("document.addEventListener('click', e => e.preventDefault())")
@@ -177,15 +189,25 @@ def verify(browser, base, width, height):
     link.click()
     message = unquote_plus(link.get_attribute("href"))
     assert ref in message and "Servicio: ppf" in message and "instagram" in message
-    assert len(events(page, "whatsapp_click")) == len(events(page, "generate_lead")) == 1
+    assert len(events(page, "quote_follow_up")) == len(events(page, "generate_lead")) == 1
+    assert events(page, "quote_follow_up")[0]["method"] == "whatsapp"
+    assert not events(page, "contact") and not page.evaluate("fbq.queue.some(x => x[1] === 'Contact')")
 
     visit("/synthetic-decking-en.html")
     page.locator('a[href*="service=cubierta-sintetica"][href*="lang=en"]').first.click()
-    page.wait_for_function("document.documentElement.lang === 'en' && !!window.CBDConsultas")
+    page.wait_for_url("**/cotizar.html?**", wait_until="domcontentloaded")
+    assert page.evaluate("document.documentElement.lang === 'en' && !!window.CBDConsultas"), (page.url, errors)
     assert "Synthetic EVA decking" in page.locator("#quote-selection").inner_text()
     assert page.locator("input[data-service-id]:checked").input_value() == "Synthetic EVA decking"
     assert "Request a" in page.locator("#cotizar-submit-btn").inner_text()
     assert page.locator("#eslora").get_attribute("placeholder") == "e.g. 42"
+    page.locator("#quote-services summary").click()
+    page.locator('input[data-service-id="ppf"]').check()
+    page.evaluate("document.addEventListener('click', e => e.preventDefault())")
+    page.locator("a.whatsapp-float").first.evaluate("el => el.click()")
+    multi = events(page, "contact")
+    assert len(multi) == 1 and multi[0]["service_count"] == 2 and multi[0]["service_id"] == "multiple"
+    assert multi[0]["site_language"] == "en"
 
     for path in ["/contacto.html", "/contact-en.html"]:
         visit(path, "https://www.google.com/")
@@ -204,9 +226,41 @@ def verify(browser, base, width, height):
         page.locator("#embarcacion").fill("Boat")
         page.locator("form button[type=submit]").click()
         outbound = page.evaluate("window.messages")
-        assert len(outbound) == 1 and "Buscador" in unquote_plus(outbound[0])
-        assert len(events(page, "whatsapp_click")) == 1 and not events(page, "generate_lead")
-        assert "Test Only" not in json.dumps(events(page, "whatsapp_click"))
+        assert len(outbound) == 1
+        message = unquote_plus(outbound[0])
+        if "-en." in path:
+            assert "Source: Search" in message and "Service: EVA decking" in message
+            assert "Origen:" not in message and "Servicio:" not in message
+        else:
+            assert "Origen: Buscador" in message
+        contacts = events(page, "contact")
+        assert len(contacts) == 1 and not events(page, "generate_lead")
+        assert len(events(page, "quote_start")) == 1 and not events(page, "quote_attempt")
+        assert contacts[0]["service_id"] == "cubierta-sintetica" and contacts[0]["method"] == "whatsapp"
+        assert contacts[0]["cta_location"] == "form"
+        assert contacts[0]["site_language"] == ("en" if "-en." in path else "es")
+        assert "Test Only" not in json.dumps(contacts)
+
+    for slug, service in [("deep-cleaning", "lavado-profundo-cartagena"), ("fiberglass-repair", "fibra"),
+                          ("teak-decking", "cubierta-teka"), ("decals-graphics", "calcomanias"),
+                          ("window-tinting", "polarizado")]:
+        visit(f"/{slug}-en.html?utm_campaign=119999999999&service=untrusted")
+        settings = page.evaluate("dataLayer.find(x => x[0] === 'config')[2]")
+        assert settings["site_language"] == "en" and settings["service_id"] == service
+        assert settings["page_category"] == "service"
+        if slug == "deep-cleaning":
+            page.add_script_tag(url=base + "/js/meta-pixel.js")
+            assert page.evaluate("fbq.queue.filter(x => x[1] === 'PageView').length") == 1
+        page.evaluate("document.addEventListener('click', e => e.preventDefault())")
+        target = "#cotizar a.journey-chat" if slug == "deep-cleaning" else "a.whatsapp-float"
+        page.locator(target).first.evaluate("el => el.click()")
+        wa = events(page, "contact")
+        assert len(wa) == 1 and wa[0]["service_id"] == service and wa[0]["site_language"] == "en", (slug, wa)
+        assert wa[0]["cta_location"] == ("contact" if slug == "deep-cleaning" else "floating")
+        assert not events(page, "whatsapp_click") and wa[0]["method"] == "whatsapp"
+        assert page.evaluate("fbq.queue.filter(x => x[1] === 'Contact').length") == 1
+        assert all(value not in page.evaluate("JSON.stringify([dataLayer, fbq.queue])")
+                   for value in ["119999999999", "untrusted", "Ref. web", "CBD-"])
 
     page.evaluate("sessionStorage.clear()")
     for english in [False, True]:
@@ -214,14 +268,20 @@ def verify(browser, base, width, height):
         check_field_layout(page)
         check_numeric_fields(page)
         page.locator("#form-nombre").fill("Test Only")
-        page.locator("#form-telefono-num" if english else "#form-telefono").fill("3000000111")
-        if english:
-            page.locator('input[data-service-id="cubierta-sintetica"]').check()
-        else:
-            page.locator("#form-servicio").select_option(index=1)
+        page.locator("#form-telefono").fill("3000000111")
+        page.locator("#form-servicio").select_option(index=1)
         page.locator("#contact-submit-btn").click()
         page.locator("#contact-success").wait_for(state="visible")
         assert "Directo o sin referente" in submissions[-1] and len(events(page, "generate_lead")) == 1
+        assert events(page, "generate_lead")[0]["site_language"] == ("en" if english else "es")
+        assert page.evaluate("fbq.queue.find(x => x[1] === 'ViewContent')[2].content_category") == "general"
+        page.evaluate("document.addEventListener('click', e => e.preventDefault())")
+        for protocol in ["tel:", "mailto:"]:
+            page.locator(f'a[href^="{protocol}"]').first.evaluate("el => el.click()")
+        assert [e["contact_channel"] for e in events(page, "contact")] == ["phone", "email"]
+        assert not events(page, "contact_click")
+        page.locator("a.whatsapp-float").first.evaluate("el => el.click()")
+        assert len(events(page, "quote_follow_up")) == 1 and len(events(page, "contact")) == 2
     assert not errors, errors
     assert not dialogs, dialogs
     context.close()

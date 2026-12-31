@@ -1,0 +1,64 @@
+.owner-guide { overflow-wrap: anywhere; }
+.guide-skip { position:absolute; left:1rem; top:-10rem; z-index:10; padding:1rem; color:var(--navy); background:white; }
+.guide-skip:focus { top:1rem; }
+.owner-guide :focus-visible { outline:3px solid #bf8f11; outline-offset:3px; }
+.guide-intro { max-width:1132px; margin:auto; display:grid; align-items:center; grid-template-columns:1.2fr 1fr; gap:5%; }
+.guide-intro h1 { font-size:clamp(2.2rem,4.1vw,3.8rem); line-height:1.12; text-wrap:balance; }
+.guide-intro p { margin-bottom:0; }
+.guide-intro picture { min-width:0; }
+.guide-intro .article-image { border:0; aspect-ratio:4/3; border-radius:12px; }
+.owner-guide .article-wrap { max-width:810px; }
+.owner-guide .article-body { padding-top:32px; }
+.owner-guide .article-body a { color:var(--blue); text-underline-offset:.18em; }
+.owner-guide .answer { line-height:1.7; }
+.owner-guide .answer a,.owner-guide .article-footer a { color:white; }
+.owner-guide .article-footer { padding:32px 65px; line-height:1.7; }
+.owner-guide .article-meta { color:#516076; line-height:1.7; }
+.owner-guide .article-cta h2 { margin-top:0; }
+.owner-guide .article-cta p a { display:inline; background:none; text-transform:none; letter-spacing:normal; padding:0; text-decoration:underline; }
+.owner-guide .related a:hover { border-color:var(--gold); }
+.guide-index { border-block:1px solid var(--line); margin:24px 0; }
+.guide-index summary { color:var(--blue); font-weight:700; padding:16px 0; cursor:pointer; }
+.owner-guide [id] { scroll-margin-top:24px; }
+.guide-scroll { overflow-x:auto; margin:24px 0; border:1px solid var(--line); border-radius:10px; }
+.guide-scroll table { border-collapse:collapse; width:100%; min-width:34rem; text-align:left; line-height:1.55; font-size:.95rem; }
+.guide-scroll th,.guide-scroll td,.guide-scroll caption { padding:14px; vertical-align:top; }
+.guide-scroll caption { color:var(--blue); font-weight:700; text-align:left; }
+.guide-scroll thead { background:var(--blue); color:white; }
+.guide-scroll tbody tr:nth-child(even) { background:var(--paper); }
+.guide-calc:not([hidden]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; background:var(--paper); border:1px solid var(--line); border-radius:12px; margin:24px 0; padding:clamp(16px,4vw,32px); }
+.guide-calc label { font-size:.94rem; font-weight:600; color:var(--blue); }
+.guide-calc input { display:block; width:100%; padding:12px; font:inherit; font-size:1rem; margin-top:6px; border:1px solid #78889e; border-radius:6px; }
+.guide-calc input:invalid { border:2px solid #ad301f; }
+.guide-calc output { grid-column:1/-1; font-size:1.24rem; font-weight:700; color:var(--navy); line-height:1.6; }
+.guide-print,.guide-calc button { grid-column:1/-1; justify-self:start; font:inherit; cursor:pointer; padding:13px 20px; border:0; background:var(--navy); color:white; border-radius:6px; }
+.launch-check { list-style:none; padding:0; }
+.launch-check label { display:flex; align-items:flex-start; gap:12px; padding:10px; background:var(--paper); cursor:pointer; }
+.launch-check input { flex:none; width:1.25rem; height:1.25rem; accent-color:var(--blue); margin:5px 0 0; }
+@media(max-width:900px) {
+  .owner-guide .article-nav__inner { flex-direction:column; gap:4px; padding:12px 14px 0; }
+  .owner-guide .article-links { display:flex; justify-content:center; flex-wrap:wrap; gap:0 16px; }
+  .owner-guide .article-links a { font-size:.84rem; letter-spacing:0; line-height:44px; text-transform:none; }
+}
+@media(max-width:700px) {
+  .owner-guide .article-hero { padding:32px 18px 24px; }
+  .guide-intro { grid-template-columns:100%; gap:24px; }
+  .guide-intro p { font-size:1rem; line-height:1.6; }
+  .guide-intro .article-image { aspect-ratio:16/9; }
+  .owner-guide .article-body { padding:24px 18px 80px; }
+  .owner-guide .answer,.owner-guide .article-cta { padding:20px; }
+  .guide-calc:not([hidden]) { grid-template-columns:100%; }
+}
+@media print {
+  .owner-guide .article-nav,.guide-skip,.guide-index,.guide-print,.owner-guide picture,.owner-guide .article-cta,
+  .owner-guide .article-cta ~ *,.owner-guide .article-footer,.owner-guide .whatsapp-float,.owner-guide [data-ad-client] { display:none!important; }
+  .owner-guide .article-hero,.owner-guide .article-body,.owner-guide .answer { padding:0; background:white; }
+  .owner-guide * { color:black!important; }
+  .guide-intro { display:block; }
+  .guide-scroll { overflow:visible; }
+  .guide-scroll table { min-width:0; font-size:9pt; }
+  #checklist { break-before:page; margin-top:0; }
+  .launch-check li,.owner-guide .article-body h3 { break-inside:avoid; margin:4pt 0; }
+  .launch-check label { padding:2pt; font-size:10pt; line-height:1.35; }
+  .launch-check input { margin:0; }
+}

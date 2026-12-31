@@ -32,7 +32,7 @@ function getSharedLayoutRoutes(e) {
       cases: prefix + "case-studies.html",
       blog: prefix + "blog-en.html",
       contact: prefix + "contact-en.html",
-      quote: prefix + "contact-en.html",
+      quote: prefix + "cotizar.html?lang=en#cotizar-form",
     };
   }
   return {
@@ -78,9 +78,11 @@ function getEnglishWhatsAppMessage(service) {
     antiCorrosion:
       "Hello, I visited the Colombia Boat Detailing website and would like to request a quote for anti-corrosion treatment for my vessel.",
     technicalWash:
-      "Hello, I visited the Colombia Boat Detailing website and would like to request a quote for a technical wash for my vessel.",
+      "Hello, I visited the Colombia Boat Detailing website and would like to request a quote for a boat wash in Cartagena.",
     electrical:
       "Hello, I visited the Colombia Boat Detailing website and would like to request a quote for marine electrical or air-conditioning service.",
+    deepCleaning:
+      "Hello, I would like a quote for a deep clean of my boat in Cartagena.",
     mechanics:
       "Hello, I visited the Colombia Boat Detailing website and would like to request a quote for marine mechanical service.",
     default:
@@ -121,7 +123,7 @@ function buildLangSwitcher(e) {
       '" class="lang-opt' +
       (a ? " lang-active" : "") +
       '" lang="es" hreflang="es-CO" aria-label="' +
-      (n ? "View in Spanish" : "Ver en espanol") +
+      (n ? "View in Spanish" : "Ver en español") +
       '"' +
       (a ? ' aria-current="true"' : "") +
       ">ES</a>") +
@@ -287,7 +289,7 @@ function buildGlobalNavbarEnglish(e) {
           <a href="${e}decals-graphics-en.html" class="nav-dropdown-link">Vessel Lettering and Graphics</a>
           <a href="${e}window-tinting-en.html" class="nav-dropdown-link">Marine Window Tinting</a>
           <a href="${e}anti-corrosion-en.html" class="nav-dropdown-link">Anti-Corrosion Treatment</a>
-          <a href="${e}technical-wash-en.html" class="nav-dropdown-link">Technical Wash</a>
+          <a href="${e}technical-wash-en.html" class="nav-dropdown-link">Exterior Boat Wash</a>
           <a href="${e}hull-cleaning-en.html" class="nav-dropdown-link">Hull Cleaning</a>
           <a href="${e}ceramic-coating-en.html" class="nav-dropdown-link">Ceramic Coating</a>
           <a href="${e}ppf-en.html" class="nav-dropdown-link">PPF</a>
@@ -297,7 +299,7 @@ function buildGlobalNavbarEnglish(e) {
       </div>
 
       <a href="${routes.about}" class="text-white/90 hover:text-gold-400 text-sm tracking-widest uppercase transition-colors">About Us</a>
-      <a href="${routes.blog}" class="text-white/90 hover:text-gold-400 text-sm tracking-widest uppercase transition-colors">Marine Blog</a>
+      <a href="${routes.blog}" class="text-white/90 hover:text-gold-400 text-sm tracking-widest uppercase transition-colors">Blog</a>
       ${buildLangSwitcher(e)}
       <a
         href="${whatsappUrl}"
@@ -306,7 +308,7 @@ function buildGlobalNavbarEnglish(e) {
         rel="noopener noreferrer"
         aria-label="Request a quote on WhatsApp"
         class="cbd-button cbd-button--gold bg-gold-400 hover:bg-gold-500 text-navy-900 px-8 py-3 rounded-sm font-bold text-xs tracking-widest uppercase transition-all transform hover:scale-105 shadow-[0_0_20px_rgba(212,175,55,0.3)]"
-      >Request Quote</a>
+      >Get a Quote</a>
     </div>
 
     <button id="mobile-menu-btn" class="md:hidden text-white focus:outline-none" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-menu">
@@ -345,7 +347,7 @@ function buildGlobalMobileMenuEnglish(e) {
     <a href="${routes.home}" class="mobile-link text-xl font-serif text-white hover:text-gold-400 py-3 border-b border-white/5">Home</a>
     <a href="${routes.services}" class="mobile-link text-xl font-serif text-white hover:text-gold-400 py-3 border-b border-white/5">Services</a>
     <a href="${routes.about}" class="mobile-link text-xl font-serif text-white hover:text-gold-400 py-3 border-b border-white/5">About Us</a>
-    <a href="${routes.blog}" class="mobile-link text-xl font-serif text-white hover:text-gold-400 py-3 border-b border-white/5">Marine Blog</a>
+    <a href="${routes.blog}" class="mobile-link text-xl font-serif text-white hover:text-gold-400 py-3 border-b border-white/5">Blog</a>
     <a href="${routes.contact}" class="mobile-link text-xl font-serif text-white hover:text-gold-400 py-3 border-b border-white/5">Contact</a>
   </div>
   <div class="px-6 py-6 border-t border-white/10 flex flex-col items-center text-center">
@@ -357,7 +359,7 @@ function buildGlobalMobileMenuEnglish(e) {
       rel="noopener noreferrer"
       aria-label="Request a quote on WhatsApp"
       class="cbd-button cbd-button--gold mobile-link mt-4 w-full text-center block bg-gold-400 hover:bg-gold-500 text-navy-900 px-8 py-4 font-bold text-sm tracking-widest uppercase transition-all"
-    >Request Quote — WhatsApp</a>
+    >Get a Quote — WhatsApp</a>
     <a href="tel:+573044301112" class="mobile-link mt-3 w-full text-center block border border-white/20 text-white py-3 text-sm tracking-widest" aria-label="Call Colombia Boat Detailing">+57 304 430 1112</a>
   </div>
 </div>`;
@@ -377,7 +379,7 @@ function buildGlobalFooterEnglish(e) {
             <p class="text-white font-serif font-bold text-lg tracking-widest leading-none">BOAT DETAILING</p>
           </div>
         </a>
-        <p class="text-xs text-slate-400 font-light leading-relaxed mb-5">Marine appearance and technical care in Cartagena, with an on-site assessment and written scope before work begins.</p>
+        <p class="text-xs text-slate-400 font-light leading-relaxed mb-5">Yacht maintenance and repairs in Cartagena, Colombia. We inspect your boat and provide a written quote before work begins.</p>
         <div class="flex gap-4 items-center">
           <a href="${whatsappUrl}" data-whatsapp-layout target="_blank" rel="noopener noreferrer" aria-label="Contact us on WhatsApp" class="text-slate-400 hover:text-gold-400 transition-colors">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.022.501 3.927 1.382 5.6L0 24l6.545-1.359A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.885 0-3.653-.513-5.168-1.407l-.37-.22-3.854.8.824-3.75-.241-.386A9.937 9.937 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
@@ -392,12 +394,12 @@ function buildGlobalFooterEnglish(e) {
       </div>
 
       <div>
-        <h4 class="text-xs font-bold tracking-widest uppercase text-gold-400 mb-5 pb-2 border-b border-gold-400/20">SERVICES</h4>
+        <h2 class="text-xs font-bold tracking-widest uppercase text-gold-400 mb-5 pb-2 border-b border-gold-400/20">SERVICES</h2>
         <ul class="space-y-2 text-xs font-light">
           <li><a href="${e}paint-polishing-en.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Yacht and Boat Polishing</a></li>
           <li><a href="${e}synthetic-decking-en.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> EVA Synthetic Decking</a></li>
           <li><a href="${e}gelcoat-en.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Gelcoat Repair</a></li>
-          <li><a href="${e}fibra.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Fiberglass Repair</a></li>
+          <li><a href="${e}fiberglass-repair-en.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Fiberglass Repair</a></li>
           <li><a href="${e}boat-painting-en.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Marine Painting</a></li>
           <li><a href="${e}interior-detailing-en.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Upholstery Cleaning</a></li>
           <li><a href="${e}electrical-systems-en.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Marine Electrical and A/C</a></li>
@@ -409,7 +411,7 @@ function buildGlobalFooterEnglish(e) {
 
       <div>
         <div class="hidden md:block">
-          <h4 class="text-xs font-bold tracking-widest uppercase text-gold-400 mb-5 pb-2 border-b border-gold-400/20">NAVIGATION</h4>
+          <h2 class="text-xs font-bold tracking-widest uppercase text-gold-400 mb-5 pb-2 border-b border-gold-400/20">NAVIGATION</h2>
           <ul class="space-y-2 text-xs font-light">
             <li><a href="${routes.home}" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Home</a></li>
             <li><a href="${routes.about}" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> About Us</a></li>
@@ -418,7 +420,7 @@ function buildGlobalFooterEnglish(e) {
             <li><a href="${routes.contact}" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Contact</a></li>
           </ul>
         </div>
-        <h4 class="text-xs font-bold tracking-widest uppercase text-gold-400 mt-6 mb-4 pb-2 border-b border-gold-400/20">SERVICE AREAS</h4>
+        <h2 class="text-xs font-bold tracking-widest uppercase text-gold-400 mt-6 mb-4 pb-2 border-b border-gold-400/20">SERVICE AREAS</h2>
         <ul class="space-y-2 text-xs font-light">
           <li><a href="${e}hull-cleaning-en.html#zonas-cobertura" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Bocagrande</a></li>
           <li><a href="${e}hull-cleaning-en.html#zonas-cobertura" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Barú</a></li>
@@ -427,7 +429,7 @@ function buildGlobalFooterEnglish(e) {
       </div>
 
       <div>
-        <h4 class="text-xs font-bold tracking-widest uppercase text-gold-400 mb-5 pb-2 border-b border-gold-400/20">CONTACT</h4>
+        <h2 class="text-xs font-bold tracking-widest uppercase text-gold-400 mb-5 pb-2 border-b border-gold-400/20">CONTACT</h2>
         <ul class="space-y-4 text-xs font-light">
           <li class="flex items-start gap-3">
             <svg class="w-4 h-4 text-gold-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
@@ -443,10 +445,10 @@ function buildGlobalFooterEnglish(e) {
           </li>
           <li class="flex items-start gap-3">
             <svg class="w-4 h-4 text-gold-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span class="text-slate-300">Monday to Saturday<br/>7:00 am – 6:00 pm</span>
+            <span class="text-slate-300">Cartagena time (UTC−5)<br/>Mon–Fri: 7 AM–6 PM<br/>Sat: 8 AM–2 PM</span>
           </li>
         </ul>
-        <a href="${whatsappUrl}" data-whatsapp-layout target="_blank" rel="noopener noreferrer" aria-label="Request a quote on WhatsApp" class="cbd-button cbd-button--gold mt-6 inline-flex items-center gap-2 bg-gold-400 hover:bg-gold-500 text-navy-900 px-5 py-2.5 text-xs font-bold tracking-widest uppercase transition-all">Request Quote</a>
+        <a href="${whatsappUrl}" data-whatsapp-layout target="_blank" rel="noopener noreferrer" aria-label="Request a quote on WhatsApp" class="cbd-button cbd-button--gold mt-6 inline-flex items-center gap-2 bg-gold-400 hover:bg-gold-500 text-navy-900 px-5 py-2.5 text-xs font-bold tracking-widest uppercase transition-all">Get a Quote</a>
       </div>
     </div>
   </div>
@@ -475,7 +477,7 @@ function buildGlobalMobileMenu(e) {
 }
 function buildGlobalFooter(e) {
   if (isEnglishDocument()) return buildGlobalFooterEnglish(e);
-  return `\n<footer class="bg-navy-900 text-slate-300 border-t border-gold-400/10">\n  \x3c!-- Top footer --\x3e\n  <div class="container mx-auto px-6 py-10 md:py-14">\n    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">\n\n      \x3c!-- Brand --\x3e\n      <div class="lg:col-span-1">\n        <a href="${e || "/"}" class="flex items-center gap-3 mb-5 group" aria-label="Colombia Boat Detailing">\n          <img src="${e}images/cbdlogo-white.svg" alt="" aria-hidden="true" width="56" height="47" class="h-12 w-auto opacity-80 group-hover:opacity-100 transition-opacity" loading="lazy" />\n          <div>\n            <p class="text-white text-sm tracking-[0.2em] font-light leading-none">COLOMBIA</p>\n            <p class="text-white font-serif font-bold text-lg tracking-widest leading-none">BOAT DETAILING</p>\n          </div>\n        </a>\n        <p class="text-xs text-slate-400 font-light leading-relaxed mb-5">Estándares internacionales de excelencia marina en Cartagena de Indias. Desde 2024 protegemos y embellecemos embarcaciones del Caribe colombiano.</p>\n        <div class="flex gap-4 items-center">\n          <a href="https://wa.me/573044301112" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="text-slate-400 hover:text-gold-400 transition-colors">\n            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.022.501 3.927 1.382 5.6L0 24l6.545-1.359A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.885 0-3.653-.513-5.168-1.407l-.37-.22-3.854.8.824-3.75-.241-.386A9.937 9.937 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>\n          </a>\n          <a href="https://instagram.com/colombiaboatdetailing" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="text-slate-400 hover:text-gold-400 transition-colors">\n            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>\n          </a>\n          <a href="https://facebook.com/colombiaboatdetailing" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="text-slate-400 hover:text-gold-400 transition-colors">\n            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>\n          </a>\n        </div>\n      </div>\n\n      \x3c!-- Servicios --\x3e\n      <div>\n        <h4 class="text-xs font-bold tracking-widest uppercase text-gold-400 mb-5 pb-2 border-b border-gold-400/20">SERVICIOS</h4>\n        <ul class="space-y-2 text-xs font-light">\n          <li><a href="${e}paint-polishing.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Pulido de Yates y Botes</a></li>\n          <li><a href="${e}cubierta-sintetica.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Pisos Sintéticos EVA</a></li>\n          <li><a href="${e}gelcoat.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Reparación de Gelcoat</a></li>\n          <li><a href="${e}fibra.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Reparación de Fibra</a></li>\n          <li><a href="${e}boat-painting.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Pintura Naval</a></li>\n          <li><a href="${e}interior-detailing.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Limpieza de Cojinería</a></li>\n          <li><a href="${e}electrical-systems.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Electricidad y Aire Acondicionado</a></li>\n          <li><a href="${e}hull-cleaning.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Limpieza de Casco</a></li>\n          <li><a href="${e}services.html" class="text-gold-400 hover:text-white transition-colors flex items-center gap-2 font-medium mt-2"><span>→</span> Ver todos los servicios</a></li>\n        </ul>\n      </div>\n\n      \x3c!-- Navegación (oculta en móvil, redundante con el menú) --\x3e\n      <div>\n        <div class="hidden md:block">\n        <h4 class="text-xs font-bold tracking-widest uppercase text-gold-400 mb-5 pb-2 border-b border-gold-400/20">NAVEGACIÓN</h4>\n        <ul class="space-y-2 text-xs font-light">\n          <li><a href="${e || "/"}" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Inicio</a></li>\n          <li><a href="${e}about.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Sobre Nosotros</a></li>\n          <li><a href="${e}blog.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Blog Naval</a></li>\n          <li><a href="${e}cotizar.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Cotizar Servicio</a></li>\n          <li><a href="${e}contacto.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Contacto</a></li>\n        </ul>\n        </div>\n        <h4 class="text-xs font-bold tracking-widest uppercase text-gold-400 mt-6 mb-4 pb-2 border-b border-gold-400/20">ZONAS</h4>\n        <ul class="space-y-2 text-xs font-light">\n          <li><a href="${e}hull-cleaning.html#zonas-cobertura" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Bocagrande</a></li>\n          <li><a href="${e}hull-cleaning.html#zonas-cobertura" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Barú</a></li>\n          <li><a href="${e}hull-cleaning.html#zonas-cobertura" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Islas del Rosario</a></li>\n        </ul>\n      </div>\n\n      \x3c!-- Contacto --\x3e\n      <div>\n        <h4 class="text-xs font-bold tracking-widest uppercase text-gold-400 mb-5 pb-2 border-b border-gold-400/20">CONTACTO</h4>\n        <ul class="space-y-4 text-xs font-light">\n          <li class="flex items-start gap-3">\n            <svg class="w-4 h-4 text-gold-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>\n            <div><a href="tel:+573044301112" class="text-slate-300 hover:text-gold-400 transition-colors block">+57 304 430 1112</a><a href="https://wa.me/573044301112" target="_blank" rel="noopener" class="text-gold-400 hover:text-white transition-colors text-[10px] tracking-widest">WhatsApp disponible</a></div>\n          </li>\n          <li class="flex items-start gap-3">\n            <svg class="w-4 h-4 text-gold-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>\n            <a href="mailto:proyectos@colombiaboatdetailing.com" class="text-slate-300 hover:text-gold-400 transition-colors">proyectos@colombiaboatdetailing.com</a>\n          </li>\n          <li class="flex items-start gap-3">\n            <svg class="w-4 h-4 text-gold-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>\n            <span class="text-slate-300">Cartagena de Indias<br/>Bolívar, Colombia</span>\n          </li>\n          <li class="flex items-start gap-3">\n            <svg class="w-4 h-4 text-gold-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>\n            <span class="text-slate-300">Lunes a Sábado<br/>7:00 am – 6:00 pm</span>\n          </li>\n        </ul>\n        <a href="https://wa.me/573044301112?text=Hola%2C%20quiero%20cotizar%20un%20servicio%20para%20mi%20embarcaci%C3%B3n" target="_blank" rel="noopener noreferrer" class="cbd-button cbd-button--gold mt-6 inline-flex items-center gap-2 bg-gold-400 hover:bg-gold-500 text-navy-900 px-5 py-2.5 text-xs font-bold tracking-widest uppercase transition-all">\n          Agendar Ahora\n        </a>\n      </div>\n    </div>\n  </div>\n\n  \x3c!-- Bottom footer --\x3e\n  <div class="border-t border-slate-700/60">\n    <div class="container mx-auto px-6 py-5 flex flex-col items-center gap-3 text-xs text-slate-500 font-light text-center">\n      <p>&copy; 2026 Colombia Boat Detailing &middot; Todos los derechos reservados</p>\n      <div class="flex gap-5">\n        <a href="${e}sitemap.xml" class="hover:text-gold-400 transition">Sitemap</a>\n        <span>&middot;</span>\n        <a href="${e}cotizar.html" class="hover:text-gold-400 transition">Cotizar</a>\n        <span>&middot;</span>\n        <a href="${e}contacto.html" class="hover:text-gold-400 transition">Contacto</a>\n      </div>\n    </div>\n  </div>\n</footer>`;
+  return `\n<footer class="bg-navy-900 text-slate-300 border-t border-gold-400/10">\n  \x3c!-- Top footer --\x3e\n  <div class="container mx-auto px-6 py-10 md:py-14">\n    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">\n\n      \x3c!-- Brand --\x3e\n      <div class="lg:col-span-1">\n        <a href="${e || "/"}" class="flex items-center gap-3 mb-5 group" aria-label="Colombia Boat Detailing">\n          <img src="${e}images/cbdlogo-white.svg" alt="" aria-hidden="true" width="56" height="47" class="h-12 w-auto opacity-80 group-hover:opacity-100 transition-opacity" loading="lazy" />\n          <div>\n            <p class="text-white text-sm tracking-[0.2em] font-light leading-none">COLOMBIA</p>\n            <p class="text-white font-serif font-bold text-lg tracking-widest leading-none">BOAT DETAILING</p>\n          </div>\n        </a>\n        <p class="text-xs text-slate-400 font-light leading-relaxed mb-5">Estándares internacionales de excelencia marina en Cartagena de Indias. Desde 2024 protegemos y embellecemos embarcaciones del Caribe colombiano.</p>\n        <div class="flex gap-4 items-center">\n          <a href="https://wa.me/573044301112" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="text-slate-400 hover:text-gold-400 transition-colors">\n            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.022.501 3.927 1.382 5.6L0 24l6.545-1.359A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.885 0-3.653-.513-5.168-1.407l-.37-.22-3.854.8.824-3.75-.241-.386A9.937 9.937 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>\n          </a>\n          <a href="https://instagram.com/colombiaboatdetailing" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="text-slate-400 hover:text-gold-400 transition-colors">\n            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>\n          </a>\n          <a href="https://facebook.com/colombiaboatdetailing" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="text-slate-400 hover:text-gold-400 transition-colors">\n            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>\n          </a>\n        </div>\n      </div>\n\n      \x3c!-- Servicios --\x3e\n      <div>\n        <h2 class="text-xs font-bold tracking-widest uppercase text-gold-400 mb-5 pb-2 border-b border-gold-400/20">SERVICIOS</h2>\n        <ul class="space-y-2 text-xs font-light">\n          <li><a href="${e}paint-polishing.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Pulido de Yates y Botes</a></li>\n          <li><a href="${e}cubierta-sintetica.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Pisos Sintéticos EVA</a></li>\n          <li><a href="${e}gelcoat.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Reparación de Gelcoat</a></li>\n          <li><a href="${e}fibra.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Reparación de Fibra</a></li>\n          <li><a href="${e}boat-painting.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Pintura Naval</a></li>\n          <li><a href="${e}interior-detailing.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Limpieza de Cojinería</a></li>\n          <li><a href="${e}electrical-systems.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Electricidad y Aire Acondicionado</a></li>\n          <li><a href="${e}hull-cleaning.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">&rsaquo;</span> Limpieza de Casco</a></li>\n          <li><a href="${e}services.html" class="text-gold-400 hover:text-white transition-colors flex items-center gap-2 font-medium mt-2"><span>→</span> Ver todos los servicios</a></li>\n        </ul>\n      </div>\n\n      \x3c!-- Navegación (oculta en móvil, redundante con el menú) --\x3e\n      <div>\n        <div class="hidden md:block">\n        <h2 class="text-xs font-bold tracking-widest uppercase text-gold-400 mb-5 pb-2 border-b border-gold-400/20">NAVEGACIÓN</h2>\n        <ul class="space-y-2 text-xs font-light">\n          <li><a href="${e || "/"}" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Inicio</a></li>\n          <li><a href="${e}about.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Sobre Nosotros</a></li>\n          <li><a href="${e}blog.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Blog Naval</a></li>\n          <li><a href="${e}cotizar.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Cotizar Servicio</a></li>\n          <li><a href="${e}contacto.html" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Contacto</a></li>\n        </ul>\n        </div>\n        <h2 class="text-xs font-bold tracking-widest uppercase text-gold-400 mt-6 mb-4 pb-2 border-b border-gold-400/20">ZONAS</h2>\n        <ul class="space-y-2 text-xs font-light">\n          <li><a href="${e}hull-cleaning.html#zonas-cobertura" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Bocagrande</a></li>\n          <li><a href="${e}hull-cleaning.html#zonas-cobertura" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Barú</a></li>\n          <li><a href="${e}hull-cleaning.html#zonas-cobertura" class="text-slate-300 hover:text-gold-400 transition-colors flex items-center gap-2"><span class="text-gold-400 opacity-50">›</span> Islas del Rosario</a></li>\n        </ul>\n      </div>\n\n      \x3c!-- Contacto --\x3e\n      <div>\n        <h2 class="text-xs font-bold tracking-widest uppercase text-gold-400 mb-5 pb-2 border-b border-gold-400/20">CONTACTO</h2>\n        <ul class="space-y-4 text-xs font-light">\n          <li class="flex items-start gap-3">\n            <svg class="w-4 h-4 text-gold-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>\n            <div><a href="tel:+573044301112" class="text-slate-300 hover:text-gold-400 transition-colors block">+57 304 430 1112</a><a href="https://wa.me/573044301112" target="_blank" rel="noopener" class="text-gold-400 hover:text-white transition-colors text-[10px] tracking-widest">WhatsApp disponible</a></div>\n          </li>\n          <li class="flex items-start gap-3">\n            <svg class="w-4 h-4 text-gold-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>\n            <a href="mailto:proyectos@colombiaboatdetailing.com" class="text-slate-300 hover:text-gold-400 transition-colors">proyectos@colombiaboatdetailing.com</a>\n          </li>\n          <li class="flex items-start gap-3">\n            <svg class="w-4 h-4 text-gold-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>\n            <span class="text-slate-300">Cartagena de Indias<br/>Bolívar, Colombia</span>\n          </li>\n          <li class="flex items-start gap-3">\n            <svg class="w-4 h-4 text-gold-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>\n            <span class="text-slate-300">Lunes a Sábado<br/>7:00 am – 6:00 pm</span>\n          </li>\n        </ul>\n        <a href="https://wa.me/573044301112?text=Hola%2C%20quiero%20cotizar%20un%20servicio%20para%20mi%20embarcaci%C3%B3n" target="_blank" rel="noopener noreferrer" class="cbd-button cbd-button--gold mt-6 inline-flex items-center gap-2 bg-gold-400 hover:bg-gold-500 text-navy-900 px-5 py-2.5 text-xs font-bold tracking-widest uppercase transition-all">\n          Agendar Ahora\n        </a>\n      </div>\n    </div>\n  </div>\n\n  \x3c!-- Bottom footer --\x3e\n  <div class="border-t border-slate-700/60">\n    <div class="container mx-auto px-6 py-5 flex flex-col items-center gap-3 text-xs text-slate-500 font-light text-center">\n      <p>&copy; 2026 Colombia Boat Detailing &middot; Todos los derechos reservados</p>\n      <div class="flex gap-5">\n        <a href="${e}sitemap.xml" class="hover:text-gold-400 transition">Sitemap</a>\n        <span>&middot;</span>\n        <a href="${e}cotizar.html" class="hover:text-gold-400 transition">Cotizar</a>\n        <span>&middot;</span>\n        <a href="${e}contacto.html" class="hover:text-gold-400 transition">Contacto</a>\n      </div>\n    </div>\n  </div>\n</footer>`;
 }
 function styleGlobalMobileMenu() {
   const menu = document.getElementById("mobile-menu");
@@ -606,7 +608,9 @@ function initGlobalLayout() {
     : document.getElementById("navbar")?.insertAdjacentHTML("afterend", o);
   styleGlobalMobileMenu();
   const s = document.querySelector("footer");
+  const policy = s?.querySelector(".cbd-privacy");
   s ? (s.outerHTML = i) : document.body.insertAdjacentHTML("beforeend", i);
+  if (policy) document.querySelector("footer").append(policy);
   injectRealWorkNavigation(e);
   injectMarineMechanicsNavigation(e);
   prioritizeServicesNavigation();
@@ -614,7 +618,7 @@ function initGlobalLayout() {
 function injectRealWorkNavigation(e) {
   const english = isEnglishDocument();
   const href = `${e}${english ? "case-studies.html" : "casos-reales.html"}`;
-  const desktopLabel = english ? "Real Work" : "Casos Reales";
+  const desktopLabel = english ? "Our Work" : "Casos Reales";
   const navAnchor = document.querySelector(
     english ? `#navbar a[href$="about-en.html"]` : `#navbar a[href$="about.html"]`,
   );
@@ -764,12 +768,13 @@ function simplifyServicesNavigation() {
   const english = isEnglishDocument();
   const items = english
     ? [
-        ["paint-polishing-en.html", "Polishing & Gelcoat"],
+        ["paint-polishing-en.html", "Gelcoat Polishing"],
         ["interior-detailing-en.html", "Upholstery & Interiors"],
         ["synthetic-decking-en.html", "EVA Decking"],
         ["boat-painting-en.html", "Marine Painting"],
         ["hull-cleaning-en.html", "Hull Cleaning"],
-        ["electrical-systems-en.html", "Electrical, A/C & Mechanics"],
+        ["electrical-systems-en.html", "Electrical & A/C"],
+        ["marine-mechanics-en.html", "Marine Engine Repair"],
       ]
     : [
         ["paint-polishing.html", "Pulido y Gelcoat"],
@@ -777,7 +782,8 @@ function simplifyServicesNavigation() {
         ["cubierta-sintetica.html", "Pisos EVA y Cubiertas"],
         ["boat-painting.html", "Pintura Naval"],
         ["hull-cleaning.html", "Limpieza de Casco"],
-        ["electrical-systems.html", "Electricidad, Aire y Mecánica"],
+        ["electrical-systems.html", "Electricidad y aire"],
+        ["mecanica-naval.html", "Mecánica naval"],
       ];
   const allServicesLabel = english ? "View all services" : "Ver todos los servicios";
   const allServicesHref = english ? "services-en.html" : "services.html";
@@ -809,7 +815,7 @@ function initFooterConsistency() {
   ).forEach((link) => {
     if (!english) return link.remove();
     const inlineFlex = link.classList.contains("inline-flex") || link.querySelector("svg");
-    link.style.setProperty("display", inlineFlex ? "inline-flex" : "inline", "important");
+    link.style.setProperty("display", inlineFlex ? "inline-flex" : "inline-block", "important");
   });
 }
 function normalizeFloatingWhatsApp() {
@@ -820,7 +826,7 @@ function normalizeFloatingWhatsApp() {
     return;
   }
   const e = document.querySelector(
-    'a.fixed[href*="wa.me"], a[aria-label="WhatsApp"][href*="wa.me"]',
+    'a.fixed[href*="wa.me"], body > a[aria-label="WhatsApp"][href*="wa.me"]',
   );
   const source = e || document.querySelector('a[href*="wa.me"]');
   if (!source) return;
@@ -867,92 +873,97 @@ function initWhatsAppMessages() {
       {
         service: "hullCleaning",
         re: /hull-cleaning|limpieza-casco/,
-        msg: "Hola, vi la pagina web de Colombia Boat Detailing y quiero cotizar limpieza de casco para mi embarcacion.",
+        msg: "Hola, quiero cotizar limpieza de casco para mi embarcación.",
       },
       {
         service: "polishing",
         re: /paint-polishing|pulido-gelcoat/,
-        msg: "Hola, vi la pagina web de Colombia Boat Detailing y quiero cotizar pulido de gelcoat para mi embarcacion.",
+        msg: "Hola, quiero cotizar pulido de gelcoat para mi embarcación.",
       },
       {
         service: "ceramic",
         re: /ceramic-coating/,
-        msg: "Hola, vi la pagina web de Colombia Boat Detailing y quiero cotizar ceramic coating para mi embarcacion.",
+        msg: "Hola, quiero cotizar ceramic coating para mi embarcación.",
       },
       {
         service: "ppf",
         re: /ppf/,
-        msg: "Hola, vi la pagina web de Colombia Boat Detailing y quiero cotizar PPF para mi embarcacion.",
+        msg: "Hola, quiero cotizar PPF para mi embarcación.",
       },
       {
         service: "gelcoat",
         re: /gelcoat/,
-        msg: "Hola, vi la pagina web de Colombia Boat Detailing y quiero cotizar restauracion de gelcoat para mi embarcacion.",
+        msg: "Hola, quiero cotizar restauración de gelcoat para mi embarcación.",
       },
       {
         service: "fiberglass",
-        re: /fibra/,
-        msg: "Hola, vi la pagina web de Colombia Boat Detailing y quiero cotizar reparacion de fibra para mi embarcacion.",
+        re: /fibra|fiberglass-repair/,
+        msg: "Hola, quiero cotizar reparación de fibra para mi embarcación.",
       },
       {
         service: "teak",
-        re: /cubierta-teka/,
-        msg: "Hola, vi la pagina web de Colombia Boat Detailing y quiero cotizar servicio para cubierta de teca para mi embarcacion.",
+        re: /cubierta-teka|teak-decking/,
+        msg: "Hola, quiero cotizar servicio para cubierta de teca para mi embarcación.",
       },
       {
         service: "syntheticDeck",
-        re: /cubierta-sintetica/,
-        msg: "Hola, vi la pagina web de Colombia Boat Detailing y quiero cotizar servicio para cubierta sintetica para mi embarcacion.",
+        re: /cubierta-sintetica|synthetic-decking/,
+        msg: "Hola, quiero cotizar servicio para cubierta sintética para mi embarcación.",
       },
       {
         service: "graphics",
-        re: /calcomanias/,
-        msg: "Hola, vi la pagina web de Colombia Boat Detailing y quiero cotizar calcomanias y graficos para mi embarcacion.",
+        re: /calcomanias|decals-graphics/,
+        msg: "Hola, quiero cotizar calcomanías y gráficos para mi embarcación.",
       },
       {
         service: "tint",
-        re: /polarizado/,
-        msg: "Hola, vi la pagina web de Colombia Boat Detailing y quiero cotizar polarizado nanoceramico para mi embarcacion.",
+        re: /polarizado|window-tinting/,
+        msg: "Hola, quiero cotizar polarizado nanocerámico para mi embarcación.",
       },
       {
         service: "enginePainting",
         re: /engine-painting/,
-        msg: "Hola, vi la pagina web de Colombia Boat Detailing y quiero cotizar pintura de motores para mi embarcacion.",
+        msg: "Hola, quiero cotizar pintura de motores para mi embarcación.",
       },
       {
         service: "boatPainting",
         re: /boat-painting/,
-        msg: "Hola, vi la pagina web de Colombia Boat Detailing y quiero cotizar pintura completa para mi embarcacion.",
+        msg: "Hola, quiero cotizar pintura completa para mi embarcación.",
       },
       {
         service: "bottomPaint",
         re: /bottom-paint/,
-        msg: "Hola, vi la pagina web de Colombia Boat Detailing y quiero cotizar pintura de casco para mi embarcacion.",
+        msg: "Hola, quiero cotizar pintura de casco para mi embarcación.",
       },
       {
         service: "interior",
         re: /interior-detailing/,
-        msg: "Hola, vi la pagina web de Colombia Boat Detailing y quiero cotizar limpieza de cojineria y tapiceria para mi embarcacion.",
+        msg: "Hola, quiero cotizar limpieza de cojinería y tapicería para mi embarcación.",
       },
       {
         service: "antiCorrosion",
         re: /anti-corrosion/,
-        msg: "Hola, vi la pagina web de Colombia Boat Detailing y quiero cotizar tratamiento anticorrosivo para mi embarcacion.",
+        msg: "Hola, quiero cotizar tratamiento anticorrosivo para mi embarcación.",
+      },
+      {
+        service: "deepCleaning",
+        re: /lavado-profundo|deep-cleaning/,
+        msg: "Hola, quiero cotizar un lavado profundo para mi embarcación en Cartagena.",
       },
       {
         service: "technicalWash",
         re: /technical-wash/,
-        msg: "Hola, vi la pagina web de Colombia Boat Detailing y quiero cotizar lavado tecnico para mi embarcacion.",
+        msg: "Hola, quiero cotizar lavado técnico para mi embarcación.",
       },
       {
         service: "electrical",
         re: /electrical-systems/,
-        msg: "Hola, vi la pagina web de Colombia Boat Detailing y quiero cotizar electricidad o instalacion de aire acondicionado para mi yate.",
+        msg: "Hola, quiero cotizar electricidad o instalación de aire acondicionado para mi yate.",
       },
       {
         service: "mechanics",
-        re: /mecanica-naval/,
-        msg: "Hola, vi la pagina web de Colombia Boat Detailing y quiero cotizar mecanica naval para mi yate o bote.",
+        re: /mecanica-naval|marine-mechanics/,
+        msg: "Hola, quiero cotizar mecánica naval para mi yate o bote.",
       },
     ];
   let a = english
@@ -1191,7 +1202,6 @@ function initDeferredEnhancements() {
         initDropdownMenu(),
         initWhatsAppMessages(),
         initLangSwitcher(),
-        initConversionTracking(),
         runWhenIdle(function () {
           (initFormValidation(), initCounters(), initCarousel(), initFAQ());
         }, 2800));
@@ -1203,12 +1213,11 @@ function initDeferredEnhancements() {
       initNavbarScroll(),
       initMobileMenu(),
       initDropdownMenu(),
-      initWhatsAppMessages(),
       initFooterConsistency(),
       normalizeFloatingWhatsApp(),
+      initWhatsAppMessages(),
       centerBlogArticleHeader(),
       initLangSwitcher(),
-      initConversionTracking(),
       initDeferredEnhancements());
   }),
   document.querySelectorAll('a[href^="#"]').forEach((e) => {
@@ -1407,35 +1416,6 @@ function initSonarPulse() {
       { threshold: 0.5 },
     );
     t.observe(e);
-  });
-}
-function initConversionTracking() {
-  if (
-    "function" != typeof gtag ||
-    document.documentElement.hasAttribute("data-cbd-conversion-tracking")
-  )
-    return;
-  document.documentElement.setAttribute("data-cbd-conversion-tracking", "");
-  const e = document.title.split("|")[0].trim().slice(0, 60);
-  document.addEventListener("click", function (t) {
-    const a = t.target.closest("a[href]");
-    if (!a) return;
-    const href = a.getAttribute("href") || "";
-    let method = "";
-    if (/wa\.me|api\.whatsapp\.com|whatsapp\.com\/send/i.test(href))
-      method = "whatsapp";
-    else if (/^tel:/i.test(href)) method = "phone";
-    else if (/^mailto:/i.test(href)) method = "email";
-    if (!method) return;
-    gtag("event", "contact", {
-      method,
-      event_category: "contact",
-      event_label:
-        method === "whatsapp" && a.classList.contains("whatsapp-float")
-          ? "boton_flotante"
-          : e,
-      page_path: window.location.pathname,
-    });
   });
 }
 ((styleSheet.innerText =

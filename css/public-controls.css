@@ -583,25 +583,31 @@ body .photo-service.bg-white\/5 :is(p, li) { color: #dce6ee; }
 :root {
   --cbd-wave-period: 360px;
   --cbd-wave-height: 32px;
+  --cbd-wave-duration: 9s;
   --cbd-wave-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 28' preserveAspectRatio='none'%3E%3Cpath d='M0 14C17.5 8.764 35 4 52.5 4S87.5 8.764 105 14S140 24 157.5 24S192.5 19.236 210 14V28H0Z'/%3E%3C/svg%3E");
 }
 @media (max-width: 767px) {
-  :root { --cbd-wave-period: 200px; --cbd-wave-height: 22px; }
+  :root {
+    --cbd-wave-period: 224px;
+    --cbd-wave-height: 28px;
+    --cbd-wave-duration: 5.6s;
+  }
 }
 body footer, .cbd-article-hero { position: relative; }
 body footer {
   /* The crest extends above the footer's box on the homepage as well. */
   content-visibility: visible;
-  overflow: visible;
+  overflow: clip visible;
   color-scheme: dark;
   border-top: 0;
 }
 body footer::before, body footer::after, body .deck-hero::after, body .cbd-article-hero::after, body .ocean-divider::after,
-body .hero-wave-container:not(.wave-2)::after, body > :is(header, section) + section::before,
+body .hero-wave-container:not(.wave-2)::after, :is(body, main) > :is(header, section) + section::before,
 body.cbd-article > .bg-navy-900 + main.bg-white::before {
   height: var(--cbd-wave-height);
+  -webkit-mask: var(--cbd-wave-shape) 0 0 / var(--cbd-wave-period) 100% repeat-x;
   mask: var(--cbd-wave-shape) 0 0 / var(--cbd-wave-period) 100% repeat-x;
-  animation: cbd-wave-flow 9s linear infinite;
+  animation: cbd-wave-flow var(--cbd-wave-duration) linear infinite;
 }
 body footer::before, body footer::after, body .deck-hero::after, body .cbd-article-hero::after, body .ocean-divider::after,
 body .hero-wave-container:not(.wave-2)::after {
@@ -623,7 +629,7 @@ body footer::after {
 }
 body .cbd-article-hero { overflow: hidden; }
 body .cbd-article-hero::after, body .deck-hero::after { z-index: 1; }
-body > .deck-hero + section::before { display: none; }
+:is(body, main) > .deck-hero + section::before { display: none; }
 body.cbd-article.bg-navy-900 .cbd-article-hero { --cbd-wave-to: var(--cbd-ink); }
 body.cbd-article .cbd-article-hero + section::before { display: none; }
 /* Some articles have a navy breadcrumb band between the hero and the copy. */
@@ -636,13 +642,84 @@ body .ocean-divider, body .hero-wave-container:not(.wave-2) {
 }
 body .ocean-divider { position: relative; background: var(--cbd-wave-from, transparent); }
 body .hero-wave-container { --cbd-wave-to: var(--cbd-ink); }
+/* Move the painted strip, not the mask. The extra tile starts off the left
+   edge and never extends past the right edge, even between animation cycles. */
+:is(body, main) > :is(header, section) + section:not(.overflow-hidden),
+body.cbd-article > .bg-navy-900 + main.bg-white {
+  overflow-x: clip;
+}
+body footer::before, body footer::after, body .deck-hero::after,
+body .cbd-article-hero::after, body .ocean-divider::after,
+body .hero-wave-container:not(.wave-2)::after,
+:is(body, main) > :is(header, section) + section::before,
+body.cbd-article > .bg-navy-900 + main.bg-white::before {
+  width: calc(100% + var(--cbd-wave-period));
+  left: calc(-1 * var(--cbd-wave-period));
+  right: auto;
+}
+body.cbd-article > .bg-navy-900 + main.bg-white::before {
+  position: relative;
+}
+/* A second, lighter crest keeps movement visible on the dark home hero. */
+body .hero-wave-container:not(.wave-2)::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(-1 * var(--cbd-wave-period));
+  width: calc(100% + var(--cbd-wave-period));
+  background: #779db4;
+  opacity: .44;
+  -webkit-mask: var(--cbd-wave-shape) 0 0 / var(--cbd-wave-period) 100% repeat-x;
+  mask: var(--cbd-wave-shape) 0 0 / var(--cbd-wave-period) 100% repeat-x;
+  animation: cbd-wave-flow calc(1.45 * var(--cbd-wave-duration)) linear -2s infinite;
+}
 body .hero-wave-container :is(svg), body .hero-wave-container.wave-2 { display: none; }
-body > :is(header, section) + section.border-y { border-top-width: 0; }
+:is(body, main) > :is(header, section) + section.border-y { border-top-width: 0; }
 @keyframes cbd-wave-flow {
-  to { mask-position: calc(-1 * var(--cbd-wave-period)) 0; }
+  from { translate: 0 0; }
+  to { translate: var(--cbd-wave-period) 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   body footer::before, body footer::after, body .deck-hero::after, body .cbd-article-hero::after, body .ocean-divider::after,
   body.cbd-article > .bg-navy-900 + main.bg-white::before,
-  body .hero-wave-container::after, body > :is(header, section) + section::before { animation: none !important; }
+  body .hero-wave-container:not(.wave-2)::before, body .hero-wave-container:not(.wave-2)::after,
+  :is(body, main) > :is(header, section) + section::before { animation: none !important; }
+}
+
+/* Leave enough space between mail and phone actions even on compact footers. */
+footer a:is([href^="tel:"], [href^="mailto:"], [href*="wa.me"]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  max-width: 100%;
+}
+footer h2 { color: #fff !important; }
+footer > a.cbd-privacy {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: .4rem auto 0;
+  padding: .75rem 1rem;
+  font: 500 .875rem/1.5 Inter, system-ui, sans-serif;
+  color: #e1edf6;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+footer > a.cbd-privacy:is(:focus-visible, :hover) { color: #f5cf65; }
+#main-content { scroll-margin-top: 5rem; }
+.cbd-skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 11000;
+  transform: translateY(-150%);
+  padding: 12px 18px;
+  background: #fff;
+  color: #001f3f;
+  font-weight: 700;
+}
+.cbd-skip:focus { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html.scroll-smooth, html:focus-within { scroll-behavior: auto !important; }
+  .animate-bounce, .text-gold-shimmer, .whatsapp-float::before { animation: none !important; }
 }
