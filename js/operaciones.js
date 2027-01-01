@@ -2519,7 +2519,7 @@
   }
 
   function maybeRevealApp() {
-    if (!state.financeReady || !state.operationsReady) return;
+    if (!state.user || !state.financeReady || !state.operationsReady) return;
     syncProjects();
     const pushDigest = JSON.stringify(state.projects.map(pushProject));
     const snapshotsCurrent = !state.dataErrors.size && Object.values(state.snapshotMeta).every((metadata) => !metadata.fromCache && !metadata.hasPendingWrites);
@@ -2756,7 +2756,7 @@
     state.financeMeta = { ...meta, importedAt: new Date() };
   }
 
-  async function subscribeData() {
+  async function subscribeData(user) {
     clearSubscriptions();
     state.financeReady = state.operationsReady = false;
     state.dataErrors.clear();
@@ -2764,7 +2764,9 @@
     setSyncStatus(false, "Preparando datos");
     try {
       await ensureHistoricalSnapshot();
+      if (state.user !== user) return;
     } catch (error) {
+      if (state.user !== user) return;
       console.error("No se pudo crear la copia histórica", error);
       setSyncStatus(false, "Importación pendiente");
       els.loadingScreen.querySelector("p").textContent = "No se pudo completar la copia histórica. Recarga para intentarlo de nuevo.";
@@ -2822,23 +2824,43 @@
     state.operationsDataStarted = true;
     els.loadingScreen.classList.remove("is-hidden");
     state.fleet?.load();
-    subscribeData();
+    subscribeData(state.user);
   }
 
-  function handleAuth(user) {
+  let authAttempt = 0;
+  async function handleAuth(user) {
+    const attempt = ++authAttempt;
     clearSubscriptions();
-    state.user = user;
+    state.user = null;
     state.personnel?.reset();
     state.fleet?.reset();
     state.operationsDataStarted = false;
     state.lastPushDigest = "";
+    els.appShell.classList.add("is-hidden");
+    document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
     if (!user) {
       els.loadingScreen.classList.add("is-hidden");
-      els.appShell.classList.add("is-hidden");
       els.authScreen.classList.remove("is-hidden");
       return;
     }
+    // Firebase sign-in is shared with Finanzas; it is not an Operations authorization.
+    els.loadingScreen.classList.remove("is-hidden");
     els.authScreen.classList.add("is-hidden");
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch("/api/operaciones/flota?access=1", {
+        headers: { Authorization: `Bearer ${token}` }, cache: "no-store",
+      });
+      if (!response.ok || (await response.json()).authorized !== true) throw new Error("Access denied");
+    } catch {
+      if (attempt !== authAttempt) return;
+      els.loadingScreen.classList.add("is-hidden");
+      els.authScreen.classList.remove("is-hidden");
+      els.authError.textContent = "No se pudo validar el acceso al portal personal. Revisa la cuenta y la conexión.";
+      return;
+    }
+    if (attempt !== authAttempt) return;
+    state.user = user;
     const email = user.email || "Cuenta CBD";
     els.userName.textContent = email;
     els.userAvatar.textContent = email.slice(0, 2).toUpperCase();

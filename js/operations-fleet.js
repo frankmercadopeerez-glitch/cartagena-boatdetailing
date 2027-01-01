@@ -89,6 +89,7 @@
     }
 
     function highlight(boat) {
+      if (boat.soldOn) return `Vendido · ${shortDate(boat.soldOn)}`;
       if (boat.sale) return `${formatMoney(boat.sale.price)} COP · Precio sugerido`;
       const next = scheduled(boat)[0];
       if (next) return `${formatDate(next.dueDate)} · ${next.title}`;
@@ -101,7 +102,7 @@
       el("fleet-links").innerHTML = boats.map((boat) => `
         <a class="fleet-link" href="${link(boat)}">
           <span class="fleet-miniature">${photo(boat)}</span>
-          <span><strong>${escape(boat.name)}${boat.sale ? ' <small>En venta</small>' : ""}</strong>
+          <span><strong>${escape(boat.name)}${boat.soldOn ? ' <small>Vendido</small>' : boat.sale ? ' <small>En venta</small>' : ""}</strong>
           <span>${escape(highlight(boat))}</span></span>
           <i data-lucide="chevron-right"></i>
         </a>`).join("");
@@ -109,7 +110,7 @@
 
     function boatCard(boat) {
       const upcoming = scheduled(boat);
-      const sale = boat.sale ? `<p class="fleet-sale-price">${escape(formatMoney(boat.sale.price))} COP <small>Precio sugerido</small></p><p>${escape(boat.sale.scope)}</p>` : "";
+      const sale = boat.soldOn ? `<p>Venta · ${escape(shortDate(boat.soldOn))}</p>` : boat.sale ? `<p class="fleet-sale-price">${escape(formatMoney(boat.sale.price))} COP <small>Precio sugerido</small></p><p>${escape(boat.sale.scope)}</p>` : "";
       const details = sale + upcoming.slice(0, 2).map((task) => `<p class="fleet-list-date"><time datetime="${task.dueDate}">${escape(shortDate(task.dueDate))}</time>${escape(task.title)}</p>`).join("");
       return `<a class="fleet-card" href="${link(boat)}">
         <div class="fleet-image">${photo(boat)}
@@ -117,7 +118,7 @@
         </div>
         <div class="fleet-copy">
           <div class="fleet-card-title"><h3>${escape(boat.name)}</h3>
-            ${boat.sale ? '<span class="fleet-badge is-sale">En venta</span>' : ""}
+            ${boat.soldOn ? '<span class="fleet-badge">Vendido</span>' : boat.sale ? '<span class="fleet-badge is-sale">En venta</span>' : ""}
           </div>
           <p class="fleet-subtitle">${escape(boat.model)}</p>
           <div class="fleet-card-details">${details || `<p>${escape(highlight(boat))}</p>`}</div>
@@ -132,7 +133,7 @@
       const section = el("fleet-section");
       const matches = boats.filter((boat) => {
         if (!query) return true;
-        const values = [boat.name, ...(boat.aliases || []), boat.model, boat.manager, boat.sale && "en venta",
+        const values = [boat.name, ...(boat.aliases || []), boat.model, boat.manager, boat.soldOn && "vendido", boat.sale && "en venta",
           ...boat.tasks.flatMap((task) => [task.title, task.detail, task.responsible, task.note]),
           ...boat.facts.map((fact) => fact.value)];
         return searchKey(values.filter(Boolean).join(" ")).includes(query);
@@ -225,6 +226,7 @@
 
     function entryLabel(entry) {
       if (entry.category === "billing") return "Cuenta de lavados · Privada";
+      if (entry.category === "sale") return "Venta · Privada";
       if (entry.dateUnknown) return "Cierre registrado · Fecha de realización por confirmar";
       if (entry.kind === "photos") return "Fotos";
       if (entry.kind === "prior") return "Antecedente";
@@ -382,7 +384,7 @@
           <div class="fleet-column">${identity(boat)}</div>
           <div class="fleet-column">
             ${washes(boat)}
-            ${boat.sale ? salePanel(boat.sale) : ""}
+            ${boat.soldOn ? `<div class="fleet-panel fleet-panel-inner fleet-card-title"><strong>Vendido</strong><time datetime="${escape(boat.soldOn)}">${escape(shortDate(boat.soldOn))}</time></div>` : boat.sale ? salePanel(boat.sale) : ""}
             ${taskGroup("Próximos trabajos", "calendar-days", scheduled(boat))}
             ${taskGroup("Pendientes y seguimiento", "clipboard-list", open)}
             ${taskGroup("Completados", "circle-check", closed)}
@@ -473,7 +475,7 @@
     function updateDateLabel() {
       const done = editing?.kind !== "photos" && field("stage").value === "done";
       const billing = field("category").value === "billing";
-      const allowUnknown = done && !billing && field("category").value !== "wash";
+      const allowUnknown = done && !billing && !["wash", "sale"].includes(field("category").value);
       el("fleet-date-unknown").hidden = !allowUnknown;
       if (!allowUnknown) field("dateUnknown").checked = false;
       el("fleet-event-date").querySelector("span").textContent = done && !field("dateUnknown").checked
@@ -640,7 +642,7 @@
             tab = result.task.stage === "done" ? "history" : "overview";
           }
         }
-        const counted = (task) => ["wash", "billing"].includes(task?.category);
+        const counted = (task) => ["wash", "billing", "sale"].includes(task?.category);
         if (result.replayed || counted(update) || (kind === "edit" && counted(boat.tasks.find((task) => task.id === change.taskId)))) {
           await load();
         } else {

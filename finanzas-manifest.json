@@ -2,12 +2,12 @@
   "id": "/finanzas.html",
   "name": "CBD Finanzas",
   "short_name": "CBD Finanzas",
-  "description": "Panel financiero privado - Colombia Boat Detailing",
-  "start_url": "/finanzas.html?_cbd_build=59",
+  "description": "Flota y cuentas compartidas - Colombia Boat Detailing",
+  "start_url": "/finanzas.html?_cbd_build=60",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#050B14",
-  "theme_color": "#071428",
+  "background_color": "#0b0d0f",
+  "theme_color": "#0b0d0f",
   "icons": [
     {
       "src": "/images/icon-192.png?v=20260812",

@@ -1,0 +1,482 @@
+@font-face {
+  font-family: Inter;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/inter-normal-400-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/inter-normal-500-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/inter-normal-600-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/inter-normal-700-latin.woff2") format("woff2");
+}
+:root {
+  color-scheme: dark;
+  --bg: #080a0b;
+  --bg2: #131618;
+  --glass: var(--bg2);
+  --glass-b: #363a3e;
+  --glass-hover: #25292d;
+  --text: #f5f6f6;
+  --text2: #b5bec4;
+  --text3: #9da7af;
+  --accent: #e1b86c;
+  --accent-bright: #ffce79;
+  --green: #58dfa8;
+  --red: #ff7a80;
+  --blue: #79cce9;
+  --gutter: 32px;
+  --head: calc(72px + var(--sat));
+  --container: 1440px;
+}
+html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body, body * { letter-spacing: 0; }
+button, input, select, textarea { font-family: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+#main-app { min-height: 100dvh; font-variant-numeric: tabular-nums; }
+#main-app :is(.rounded-2xl, .rounded-xl), .project-create-dialog, .nota-card { border-radius: 8px; }
+#main-app :is(input, select, textarea) { max-width: 100%; }
+#main-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #0b0d0f;
+  padding-top: var(--sat);
+  border-bottom: 1px solid var(--glass-b);
+}
+.nav-inner, .portal-shell {
+  width: min(100% - var(--gutter) * 2, var(--container));
+  margin-inline: auto;
+}
+.nav-inner, .portal-brand, .portal-tools, .portal-tools button,
+.nav-item, .nav-fab, .portal-btn, .fleet-tools, .fleet-foot, .fleet-foot button,
+.view-switch, .view-switch button, .boat-links, .boat-links button,
+.portal-report header, .month-switch, .month-switch button, .boat-modal-bar,
+.boat-history, .boat-history button, .boat-actions, .account-actions, .settlement {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-inner { justify-content: space-between; height: calc(var(--head) - var(--sat) - 1px); }
+.portal-brand { font-size: 19px; font-weight: 700; gap: 12px; white-space: nowrap; }
+.portal-brand b { color: var(--accent); font-weight: 500; }
+.portal-tools { gap: 4px; }
+.portal-tools svg, #bottom-nav svg, #panel-resumen svg, .archive-row svg { width: 18px; height: 18px; flex: none; }
+.portal-tools button, .view-switch button, .month-switch button, .boat-modal-bar button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+}
+.portal-tools button span, .portal-tools .hidden, .nav-fab span { display: none; }
+.portal-tools #sync-status { margin-right: 10px; }
+#bottom-nav {
+  display: none;
+  position: fixed;
+  z-index: 40;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+#bottom-nav.visible { display: flex; }
+.nav-item, .nav-fab, .portal-btn {
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 15px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text2);
+  white-space: nowrap;
+}
+.nav-item.active, #nav-mas[aria-expanded="true"] { background: #30281c; color: var(--accent-bright); }
+.nav-fab { background: var(--accent-bright); color: #211808; }
+.portal-btn { border: 1px solid #484c50; background: #171b1d; color: var(--text); }
+.accounts-shortcut { display: none; width: 40px; padding: 0; }
+#accounts { outline: none; scroll-margin-top: calc(var(--head) + 10px); }
+.note-boat { color: var(--accent-bright); font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+#boat-notes button { display: flex; width: 100%; align-items: center; gap: 12px; padding: 11px 0; text-align: left; border-top: 1px solid var(--glass-b); }
+#boat-notes button span { flex: 1; overflow-wrap: anywhere; }
+#boat-notes strong { color: var(--blue); }
+#main-app #tx-cards button, #main-app #tx-table-body button { color: var(--text2) !important; min-width: 32px; display: grid; place-items: center; }
+#tx-cards span { overflow-wrap: anywhere; }
+#main-app .toggle-btn { border-width: 1px; }
+#btn-submit, #login-btn { background: var(--accent-bright) !important; }
+#login-form input { background: var(--bg2) !important; font-size: 16px; border-radius: 8px; }
+#mas-drawer:not(.open) { visibility: hidden; }
+@media (min-width: 1100px) {
+  #bottom-nav { top: var(--sat); left: 50%; transform: translateX(-50%); height: calc(var(--head) - var(--sat) - 1px); }
+  .nav-fab { order: 1; margin-left: 8px; }
+  .nav-fab span { display: block; }
+  #mas-drawer {
+    inset: calc(var(--head) + 6px) auto auto 50%;
+    width: 315px;
+    transform: translateX(-25%);
+    border: 1px solid var(--glass-b);
+    border-radius: 8px;
+    transition: none;
+  }
+  #mas-drawer > div:first-child { display: none; }
+}
+.portal-shell { padding: 30px 0 64px; }
+#panel-resumen { display: grid; gap: 32px; grid-template-columns: minmax(0,1fr); }
+#panel-resumen.hidden { display: none; }
+.portal-shell > [id^="panel-"] { padding: 0; }
+#panel-resumen h1, .view-title { font-size: 26px; font-weight: 700; line-height: 1.25; }
+.view-title { margin-bottom: 22px; }
+#panel-resumen h2 { font-size: 20px; font-weight: 600; line-height: 1.3; }
+#personal-capital-report, #fleet-archive { scroll-margin-top: calc(var(--head) + 16px); }
+#fleet-archive:focus { outline: none; }
+.fleet-tools { margin-bottom: 20px; gap: 12px; }
+#fleet-heading { margin-right: auto; display: flex; align-items: center; gap: 10px; }
+#fleet-count { padding: 4px 8px; background: #212629; color: #dce0e4; font-size: 14px; border-radius: 6px; }
+.boat-search { position: relative; width: 228px; }
+.boat-search svg { position: absolute; left: 12px; top: 12px; color: var(--text2); pointer-events: none; }
+#boat-search { border: 1px solid var(--glass-b); border-radius: 7px; width: 100%; padding: 0 12px 0 39px; height: 42px; font-size: 14px; }
+.view-switch { padding: 3px; gap: 2px; border: 1px solid var(--glass-b); border-radius: 7px; }
+.view-switch button { color: var(--text2); width: 36px; height: 34px; border-radius: 4px; }
+.view-switch [aria-pressed="true"] { background: #34383c; color: var(--text); }
+#proyectos-list { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%,280px), 1fr)); }
+.fleet-empty { padding: 56px 16px; text-align: center; grid-column: 1/-1; color: var(--text2); border: 1px dashed var(--glass-b); border-radius: 8px; }
+.boat {
+  container-type: inline-size;
+  border: 1px solid #3b4146;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg2);
+  min-width: 0;
+  transition: border-color .15s;
+}
+.boat-open { display: flex; flex-direction: column; text-align: left; width: 100%; flex: 1; }
+.boat-image { position: relative; display: block; width: 100%; aspect-ratio: 2.26; overflow: hidden; background: #25292b; }
+.boat-cover { object-fit: cover; width: 100%; height: 100%; }
+.boat-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: #0c1e19;
+  color: #a9f5d0;
+  border-radius: 5px;
+  padding: 5px 9px;
+  font-weight: 600;
+  font-size: 12px;
+}
+.boat-state::before { content: ""; background: var(--green); height: 6px; width: 6px; border-radius: 50%; }
+.boat-info { padding: 16px 16px 0; width: 100%; margin-bottom: auto; }
+.boat-name { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 18px; line-height: 1.3; overflow-wrap: anywhere; }
+.boat-name svg { margin-top: 2px; color: var(--text2); }
+.boat-activity, .archive-row small, #boat-profile small { display: block; font-size: 13px; color: var(--text3); margin-top: 4px; }
+.boat-values { width: 100%; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; padding: 18px 16px; }
+.boat-values > span { color: var(--text2); font-size: 12px; min-width: 0; }
+.boat-values strong, .account-values strong, .metrics strong {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin-top: 4px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.boat-values > span:first-child strong, .in, #g-ingresos, #kpi-ingresos { color: var(--green); }
+.boat-values > span:nth-child(2) strong, .out, #g-gastos, #kpi-gastos { color: var(--red); }
+.boat-values > span:last-child { text-align: right; }
+.boat-links { border-top: 1px solid var(--glass-b); margin: 0 16px; justify-content: space-between; }
+.boat-links button, .boat-history button, .fleet-foot button, #cash-reserves summary {
+  font-size: 13px;
+  color: var(--accent-bright);
+  font-weight: 600;
+  min-height: 46px;
+}
+.boat-links .proj-toggle-label, .fleet-foot, #cash-reserves summary { color: var(--text2); font-weight: 500; }
+.fleet-foot { justify-content: space-between; padding-top: 6px; font-size: 14px; }
+.fleet-foot strong { font-weight: 600; margin-left: 8px; }
+.fleet-foot button { white-space: nowrap; }
+#proyectos-list.compact { grid-template-columns: 1fr; gap: 8px; }
+.compact .boat, .compact .boat-open { align-items: center; flex-direction: row; }
+.compact .boat { padding: 12px 16px; }
+.compact .boat-open { gap: 18px; min-width: 0; }
+.compact .boat-image { width: 92px; height: 62px; flex: none; border-radius: 6px; }
+.compact .boat-state, .compact .boat-name svg, .compact .boat-links [data-view] { display: none; }
+.compact .boat-info { padding: 0; margin: 0; min-width: 0; }
+.compact .boat-values { width: 52%; flex: none; padding: 0; }
+.compact .boat-values strong, .archive-row .boat-values strong { font-size: 16px; }
+.compact .boat-links { border: none; margin: 0 0 0 16px; }
+
+/* A single cash total with its two custodians, separate from project results. */
+.accounts, .portal-report { border-top: 1px solid var(--glass-b); padding-top: 24px; }
+.accounts { margin-top: -20px; }
+.account-values { display: grid; grid-template-columns: 1.15fr 1fr 1fr 1.1fr; padding: 24px 0 20px; }
+.account-values > * { padding: 0 24px; min-width: 0; border-left: 1px solid var(--glass-b); }
+.account-values > :first-child { padding-left: 0; border: none; }
+.account-values > * > span { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text2); min-height: 24px; }
+.initial { font-style: normal; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #92dfd4; background: #163734; font-weight: 600; font-size: 12px; }
+.account-values > :nth-child(3) .initial { color: #f2c781; background: #392c1a; }
+.account-values strong { font-size: 25px; font-weight: 600; }
+#ver-reembolsos { text-align: left; padding-right: 0; min-height: 48px; color: var(--accent-bright); }
+#ver-reembolsos svg { color: var(--accent-bright); }
+.account-actions { padding-top: 12px; border-top: 1px solid #25292d; align-items: flex-start; justify-content: space-between; }
+#cash-reserves { flex: 1; min-width: 0; }
+#cash-reserves summary { display: flex; align-items: center; cursor: pointer; gap: 12px; width: fit-content; list-style: none; }
+#cash-reserves strong { font-weight: 600; white-space: nowrap; }
+#cash-reserves summary::-webkit-details-marker { display: none; }
+#cash-reserves[open] svg { transform: rotate(180deg); }
+#cash-reserves dl { max-width: 540px; }
+#boat-profile dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#reservas-detalle { font-size: 13px; color: var(--text2); }
+#reservas-detalle:empty { display: none; }
+#cash-reserves dd { white-space: nowrap; font-weight: 600; }
+#kpi-saldo-capital { color: var(--blue); }
+#kpi-saldo-profit { color: var(--accent-bright); }
+.settlement, #settlement-text { display: flex; align-items: center; justify-content: flex-end; gap: 14px; min-height: 44px; font-size: 14px; }
+.settlement-amount { color: var(--accent-bright); font-weight: 600; white-space: nowrap; }
+.settlement-balanced { color: var(--green); }
+#btn-equilibrar { min-height: 38px; font-size: 13px; }
+.portal-report header, #profit-mes-section { justify-content: space-between; gap: 4px; }
+.month-switch { gap: 4px; }
+#panel-resumen #mes-label { text-align: center; min-width: 180px; }
+.metrics { margin-top: 18px; display: grid; gap: 10px; grid-template-columns: repeat(6,minmax(0,1fr)); }
+.cumulative { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.metrics > * { text-align: left; border: 1px solid var(--glass-b); border-radius: 8px; background: var(--bg2); color: var(--text2); font-size: 13px; padding: 16px; }
+.metrics strong { color: var(--text); font-size: 18px; }
+#profit-mes-section { display: flex; align-items: center; font-size: 14px; margin-top: 18px; }
+#profit-mes-total { font-size: 16px; white-space: nowrap; }
+.archive-row { display: flex; align-items: center; text-align: left; width: 100%; gap: 18px; border-top: 1px solid var(--glass-b); padding: 14px 8px; }
+.archive-row > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.archive-row .boat-values { width: 60%; padding: 0; }
+.archive-row svg { color: var(--accent); }
+
+/* Vessel details */
+body:has(#boat-dialog[open]) { overflow: hidden; }
+#boat-dialog {
+  margin: auto;
+  padding: 0;
+  width: min(660px, 100% - 32px);
+  max-width: 100%;
+  max-height: min(900px, 94dvh);
+  border: 1px solid #494e51;
+  border-radius: 8px;
+  color: var(--text);
+  background: var(--bg2);
+  overscroll-behavior: contain;
+}
+#boat-dialog::backdrop { background: rgb(0 0 0 / 75%); }
+.boat-modal-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  justify-content: space-between;
+  background: var(--bg2);
+  padding: 12px 16px 12px 24px;
+  border-bottom: 1px solid var(--glass-b);
+}
+.boat-modal-bar button { flex: none; color: var(--text2); }
+.boat-modal-bar h2, #boat-profile li div, #boat-profile dt { min-width: 0; overflow-wrap: anywhere; }
+#boat-profile { padding: 20px 24px 28px; font-size: 14px; }
+.boat-header { display: flex; align-items: center; gap: 18px; }
+.boat-header .boat-cover { width: 116px; height: 84px; border-radius: 6px; }
+.boat-header .boat-values { padding: 0; }
+.boat-header .boat-values strong { font-size: 17px; }
+.boat-actions { margin: 16px 0 24px; }
+.boat-actions button { flex: 1; }
+#boat-profile h3 { font-weight: 600; font-size: 16px; margin-top: 20px; }
+#boat-profile dl { padding: 6px 0 8px; color: var(--text2); }
+#boat-profile dl > div { padding: 4px 0; }
+#boat-profile dd { color: var(--text); font-weight: 600; }
+#boat-profile .account-split { display: grid; gap: 28px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.boat-history { justify-content: space-between; border-top: 1px solid var(--glass-b); padding: 12px 0 4px; margin-top: 8px; }
+#boat-profile .boat-history h3 { margin: 0; }
+#boat-profile li { display: flex; align-items: center; gap: 12px; justify-content: space-between; border-top: 1px solid var(--glass-b); padding: 12px 0; }
+#boat-profile li strong { flex: none; font-weight: 600; }
+#panel-nuevo label { font-size: 14px; text-transform: none; }
+#main-app .view-title, #panel-resumen h1, #panel-resumen h2 { color: var(--text); }
+#panel-movimientos select, #panel-estadisticas select { min-height: 42px; font-size: 14px; }
+@media (hover:hover) {
+  .boat:hover, .kpi-card:hover, .portal-btn:hover { border-color: var(--accent); }
+  .portal-tools button:hover, .nav-item:hover, .archive-row:hover, .month-switch button:hover,
+  .view-switch button:hover, .boat-modal-bar button:hover { background: var(--glass-hover); color: var(--text); }
+  .boat-links button:hover, .fleet-foot button:hover, #cash-reserves summary:hover, #ver-reembolsos:hover > span { color: white; }
+  .nav-fab:hover { background: #ffde9c; }
+}
+
+@media (max-width: 1280px) {
+  :root { --gutter: 24px; }
+  .nav-item, .nav-fab { padding-inline: 11px; }
+  .metrics:not(.cumulative) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (min-width: 1100px) and (max-width: 1215px) {
+  #proyectos-list:not(.compact):has(.boat:nth-child(4):last-child) { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media (max-width: 1215px) {
+  .accounts-shortcut { display: flex; }
+}
+@media (max-width: 1099px) {
+  :root { --head: calc(62px + var(--sat)); }
+  #bottom-nav {
+    bottom: 0;
+    inset-inline: 0;
+    background: #101315;
+    border-top: 1px solid var(--glass-b);
+    padding: 0 max(6px,env(safe-area-inset-right)) var(--sab) max(6px,env(safe-area-inset-left));
+    height: calc(68px + var(--sab));
+    gap: 4px;
+  }
+  .nav-item { flex: 1; max-width: 160px; padding: 4px 0; flex-direction: column; gap: 5px; font-size: 12px; min-width: 0; }
+  .nav-item.active, #nav-mas[aria-expanded="true"] { background: none; }
+  .nav-fab { width: 48px; height: 46px; border-radius: 8px; margin-inline: 14px; }
+  #bottom-nav svg { width: 21px; height: 21px; }
+  .portal-shell { padding: 24px 0 calc(100px + var(--sab)); }
+  .account-values > * { padding-inline: 15px; }
+  .account-values strong { font-size: 21px; }
+  #proyectos-list:not(.compact) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .compact .boat-values strong { font-size: 14px; }
+  .compact .boat-image { width: 72px; }
+}
+@media (max-width: 900px) {
+  .account-values { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .account-values > * { border: none; padding: 0; }
+  #ver-reembolsos { grid-column: 2; grid-row: 1; }
+  .account-actions { flex-direction: column; }
+  .settlement { justify-content: space-between; }
+  .settlement, #cash-reserves, #cash-reserves dl { width: 100%; max-width: none; }
+  .compact .boat-links { margin-left: 8px; }
+  .compact .boat-values { width: 54%; }
+  .compact .boat-open { gap: 10px; }
+  .compact .boat-image { display: none; }
+  .boat-search { width: 160px; }
+  .metrics.cumulative { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 700px) {
+  :root { --gutter: 16px; }
+  .portal-brand { font-size: 17px; gap: 8px; }
+  .portal-brand img { width: 32px; height: 32px; }
+  .portal-tools { gap: 0; }
+  .portal-tools #sync-status { margin-right: 6px; }
+  #sync-status span { display: none; }
+  .portal-tools button { width: 36px; }
+  .portal-tools button span { display: none; }
+  .portal-shell { padding-top: 18px; }
+  #panel-resumen { gap: 24px; }
+  #panel-resumen h1, .view-title { font-size: 22px; }
+  #panel-resumen h2 { font-size: 18px; }
+  .fleet-tools { flex-wrap: wrap; gap: 12px 8px; margin-bottom: 14px; }
+  #fleet-heading { gap: 6px; }
+  #fleet-count { font-size: 12px; padding-inline: 6px; }
+  #project-create-open { order: 1; font-size: 13px; padding-inline: 10px; gap: 4px; min-height: 40px; }
+  .accounts-shortcut { order: 4; }
+  .boat-search { order: 2; width: calc(100% - 140px); }
+  #boat-search, #main-app input, #main-app textarea, #main-app select { font-size: 16px; }
+  .view-switch { order: 3; }
+  #proyectos-list:not(.compact) { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .boat-image { aspect-ratio: 2.85; }
+  .boat-values { padding: 14px; }
+  .boat-info { padding: 14px 14px 0; }
+  .boat-values strong { font-size: 15px; }
+  .boat-values > span { font-size: 13px; }
+  .boat-links { margin-inline: 14px; }
+  .fleet-foot { padding-block: 10px; gap: 4px; font-size: 13px; }
+  .fleet-foot strong { display: block; margin: 3px 0 0; font-size: 16px; }
+  .compact .boat { padding: 12px; }
+  .compact .boat-open { flex-wrap: wrap; }
+  .compact .boat-image { display: block; width: 54px; height: 46px; }
+  .compact .boat-info { flex: 1; }
+  .compact .boat-name { font-size: 16px; }
+  .compact .boat-name svg { display: block; }
+  .compact .boat-values { width: 100%; }
+  .compact .boat-links { display: none; }
+  .accounts, .portal-report { padding-top: 18px; }
+  .accounts { margin-top: -12px; }
+  .account-values { gap: 18px 12px; padding: 15px 0; }
+  .account-values > * > span { font-size: 14px; }
+  .account-values strong { font-size: 20px; }
+  .account-values .cash, #ver-reembolsos { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px; grid-column: 1/-1; }
+  #ver-reembolsos { grid-row: 3; border-top: 1px solid var(--glass-b); padding-top: 10px; }
+  #ver-reembolsos > span { font-size: 13px; gap: 4px; }
+  #ver-reembolsos strong { font-size: 16px; margin: 0; }
+  .account-values .cash strong { margin-top: 0; }
+  .account-values .cash span { color: var(--text); font-weight: 600; }
+  .account-actions { padding-top: 0; gap: 4px; }
+  #cash-reserves summary { width: 100%; gap: 6px; min-height: 64px; }
+  #cash-reserves summary span { flex: 1; }
+  #cash-reserves strong { display: block; }
+  #settlement-text { flex-wrap: wrap; justify-content: flex-start; gap: 4px 10px; }
+  .settlement { font-size: 13px; }
+  #btn-equilibrar { padding-inline: 10px; }
+  .metrics:not(.cumulative) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .metrics > * { padding: 12px 10px; font-size: 13px; }
+  .metrics strong { font-size: 16px; }
+  .portal-report header .portal-btn { width: 42px; padding: 0; }
+  .portal-report header .portal-btn span { display: none; }
+  #panel-resumen #mes-label { min-width: 145px; font-size: 16px; }
+  .archive-row { padding: 12px 0; display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+  .archive-row .boat-values { grid-column: 1/-1; grid-row: 2; width: 100%; }
+  .archive-row .boat-values strong { font-size: 14px; }
+  #boat-dialog { width: 100%; max-height: 94dvh; margin-bottom: 0; border: 0; border-radius: 8px 8px 0 0; }
+  .boat-modal-bar { padding: 8px 12px 8px 16px; }
+  #boat-profile { padding: 12px 16px calc(20px + var(--sab)); }
+  .boat-header { flex-direction: column; gap: 12px; }
+  .boat-header .boat-cover { width: 100%; height: 112px; }
+  .boat-header .boat-values strong { font-size: 15px; }
+  .boat-actions { gap: 6px; }
+  .boat-actions button { padding: 0 6px; flex: auto; font-size: 13px; gap: 4px; }
+  #boat-profile .account-split { grid-template-columns: 1fr; gap: 0; }
+  #panel-movimientos button, #panel-estadisticas button { min-height: 38px; }
+  #panel-movimientos .text-xs, #panel-estadisticas .text-xs { font-size: 13px; }
+}
+@container (max-width: 337px) {
+  #proyectos-list .boat-values { gap: 3px; padding-inline: 10px; }
+  #proyectos-list .boat-values strong { font-size: 13px; }
+}
+@container (max-width: 298px) {
+  #proyectos-list .boat-values { display: flex; flex-direction: column; }
+  #proyectos-list .boat-values > span { display: flex; justify-content: space-between; align-items: center; }
+  #proyectos-list .boat-values strong { margin: 0; font-size: 14px; }
+}
+@media (max-width: 420px) {
+  .nav-item { font-size: 11px; }
+  .nav-fab { margin-inline: 8px; }
+  #bottom-nav { gap: 0; }
+  #proyectos-list .boat-values strong, .boat-header .boat-values strong { font-size: 14px; }
+}
+@media (max-width: 374px) {
+  :root { --gutter: 12px; }
+  .nav-fab { width: 42px; height: 42px; }
+  .portal-brand { font-size: 15px; gap: 5px; }
+  .portal-tools button { width: 32px; }
+  .portal-tools #sync-status { margin: 0; }
+  #panel-resumen h1 { font-size: 19px; }
+  #project-create-open { font-size: 12px; padding-inline: 7px; }
+  .boat-actions button { font-size: 12px; }
+  .boat-values { padding: 12px 10px; gap: 3px; }
+  #proyectos-list .boat-values strong, .boat-header .boat-values strong, .archive-row .boat-values strong { font-size: 12px; }
+  .account-values strong { font-size: 17px; }
+  #ver-reembolsos > span, #ver-reembolsos strong { font-size: 13px; }
+  .metrics strong { font-size: 14px; }
+  .metrics > * { font-size: 12px; padding-inline: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

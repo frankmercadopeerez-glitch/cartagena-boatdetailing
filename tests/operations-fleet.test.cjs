@@ -36,6 +36,8 @@ const boat = {
 
 async function run() {
   assert.equal((await send("GET", null, "")).code, 401);
+  assert.equal((await send("GET", null, "", { access: "1" })).code, 401);
+  assert.deepEqual((await send("GET", null, "owner", { access: "1" })).data, { authorized: true });
   assert.equal((await send("POST", { boats: [boat, { ...boat, name: "Ejemplo 2", photos: [] }] })).code, 400);
   assert.equal(db.documents.size, 0);
   assert.equal((await send("POST", { boats: [boat] })).code, 201);
@@ -162,6 +164,23 @@ async function run() {
   assert.deepEqual(report[0].washDates, ["2025-02-01", "2025-02-05"]);
   assert.doesNotMatch(JSON.stringify(report), /Persona de prueba|billing|internal|Apunte reservado|Encargado|Otra embarcación|revision/);
   assert.ok((await display("owner", "list")).data.boats.every((b) => !b.tasks && !b.owners));
+
+  const offer = { price: 5000, reference: "Oferta", scope: "Casco", condition: "Usado", terms: "Contado" };
+  assert.equal((await send("POST", { boats: [{ ...boat, name: "Demo", sale: offer }] })).code, 201);
+  const listing = async () => (await send("GET")).data.boats.find((b) => b.name === "Demo");
+  const sale = { kind: "create", id: (await listing()).id, eventOn: "2025-02-01",
+    update: { category: "sale", stage: "done", title: "Venta privada", detail: "Liquidación privada" } };
+  assert.equal((await listing()).sale.price, offer.price);
+  assert.equal((await send("POST", { ...sale, update: { ...sale.update, dateUnknown: true } })).code, 400);
+  await send("POST", sale);
+  const sold = await listing();
+  assert.equal(sold.soldOn, sale.eventOn);
+  assert.equal(sold.sale, undefined);
+  assert.equal((await display("owner", "list")).data.boats.find((b) => b.name === "Demo").forSale, false);
+  const shown = (await display("owner", "demo")).data.boats[0];
+  assert.equal(shown.forSale, false);
+  assert.doesNotMatch(JSON.stringify(shown), /Venta privada|Liquidación|5000|soldOn/);
+
   const { classify } = require("../api/_lib/operations-fleet-log");
   assert.equal(classify({ title: "Lavado en marina · 5 de mayo de 2026" }), "wash");
   assert.equal(classify({ title: "Cuenta de lavados 004" }), "billing");

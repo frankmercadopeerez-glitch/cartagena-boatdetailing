@@ -5,7 +5,7 @@ const { createHash, randomUUID } = require("node:crypto");
 const pageSize = 12;
 const photoLimit = 500000;
 const thumbnailLimit = 24000;
-const categories = new Set(["general", "wash", "billing", "movement", "internal"]);
+const categories = new Set(["general", "wash", "billing", "movement", "internal", "sale"]);
 
 // Compatibility for records entered before the category selector was added.
 function classify(task) {
@@ -28,7 +28,7 @@ function washSummary(tasks) {
 function present(boat, slug) {
   // Explicit allowlist for the single-vessel report. Never include the ledger,
   // owners, attachments, internal notes, contact details or sale negotiations.
-  const tasks = boat.tasks.filter((task) => !["billing", "internal"].includes(classify(task)))
+  const tasks = boat.tasks.filter((task) => !["billing", "internal", "sale"].includes(classify(task)))
     .map(({ title, stage, detail, dueDate, completedOn, recordedOn, lastEventOn, category }) => ({
       title, stage, detail, dueDate, completedOn, recordedOn, lastEventOn, category,
     }));

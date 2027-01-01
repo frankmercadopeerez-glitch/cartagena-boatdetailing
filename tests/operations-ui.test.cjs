@@ -20,7 +20,7 @@ const node = (id) => {
   });
   return nodes.get(id);
 };
-const document = { getElementById: node, activeElement: null, body: { style: {} }, addEventListener() {} };
+const document = { getElementById: node, activeElement: null, querySelectorAll: () => [], body: { style: {} }, addEventListener() {} };
 let confirmed = false;
 let confirmations = 0;
 const context = {
@@ -39,7 +39,7 @@ vm.runInContext(source.replace(/  init\(\);\s*\}\)\(\);\s*$/, `
     cacheElements, installEventHandlers, defaultProject, workAccountSummary,
     renderProjectFinanceOverview, renderProjectFinanceDetail, workAccountCard,
     markProjectReviewed, saveProject, filteredProjects, prioritizeProjects,
-    renderProjects, renderTodayControl, projectCard, renderCashPlan,
+    renderProjects, renderTodayControl, projectCard, renderCashPlan, handleAuth,
   };
 })();`), context);
 const ui = context.testUi;
@@ -110,6 +110,21 @@ ui.state.projects = [];
 ui.state.financeMeta = null;
 
 async function run() {
+  ui.cacheElements();
+  context.fetch = async () => ({ ok: false, status: 403 });
+  await ui.handleAuth({ getIdToken: async () => "mock" });
+  assert.equal(ui.state.user, null);
+  assert.equal(ui.state.operationsDataStarted, false);
+  assert.match(ui.els.authError.textContent, /portal personal/);
+  let resolveAccess;
+  context.fetch = async () => new Promise((resolve) => { resolveAccess = resolve; });
+  const attempt = ui.handleAuth({ getIdToken: async () => "mock" });
+  await new Promise(setImmediate);
+  await ui.handleAuth(null);
+  resolveAccess({ ok: true, json: async () => ({ authorized: true }) });
+  await attempt;
+  assert.equal(ui.state.user, null, "a late authorization cannot reopen the private portal");
+
   let writes = 0;
   let rejectWrite;
   ui.state.user = { uid: "test-user", email: "test@example.invalid" };

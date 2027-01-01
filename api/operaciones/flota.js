@@ -17,7 +17,7 @@ function validUpdate(task) {
   return stages.has(task?.stage)
     && (task.category === undefined || categories.has(task.category))
     && (task.dateUnknown === undefined || typeof task.dateUnknown === "boolean")
-    && !(task.dateUnknown && ["wash", "billing"].includes(task.category))
+    && !(task.dateUnknown && ["wash", "billing", "sale"].includes(task.category))
     && (task.title === undefined || validText(task.title, 120))
     && optionalText(task.detail, 500)
     && (task.dueDate === undefined || task.dueDate === "" || validDate(task.dueDate))
@@ -55,6 +55,9 @@ function createHandler({ authorize, firestore, getKey, report = console.error })
     }
     try {
       const user = await authorize(request);
+      if (request.method === "GET" && request.query?.access === "1") {
+        return response.status(200).json({ authorized: true });
+      }
       const db = firestore();
       const registry = privateRecords(db, user.uid, readKey(getKey()), {
         collection: "operaciones_flota_privada", namespace: "fleet", maxBytes: 720000,
@@ -86,10 +89,16 @@ function createHandler({ authorize, firestore, getKey, report = console.error })
         const boats = await Promise.all(docs.filter((doc) => doc.exists).map(async (doc) => {
           const boat = unseal(doc);
           const slug = slugify(boat.name);
+          const additional = display === "list" && !boat.sale ? [] : await fleetLog(registry, boat.id).jobs();
+          const tasks = [...boat.tasks, ...additional].map((task) => ({ ...task, category: classify(task) }));
+          // Derive the status without overwriting the original offer or exposing the private sale.
+          const sold = tasks.find((task) => task.category === "sale" && task.stage === "done" && task.completedOn);
+          if (sold) {
+            boat.soldOn = sold.completedOn;
+            delete boat.sale;
+          }
           if (display === "list") return { name: boat.name, slug, model: boat.model, cover: boat.photos[0],
             forSale: Boolean(boat.sale), illustration: Boolean(boat.illustration) };
-          const additional = await fleetLog(registry, boat.id).jobs();
-          const tasks = [...boat.tasks, ...additional].map((task) => ({ ...task, category: classify(task) }));
           if (display) return present({ ...boat, tasks }, slug);
           return { ...boat, tasks, washes: washSummary(tasks) };
         }));
