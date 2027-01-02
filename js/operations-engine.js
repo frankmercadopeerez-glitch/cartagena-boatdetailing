@@ -319,10 +319,41 @@
     return Boolean(transaction) && normalize(transaction.categoria) === 'retiro de profit';
   }
 
+  // Un aporte recuperable mueve la caja de Frank, no el margen de sus servicios.
+  function isPersonalAdvance(row) {
+    return row.personalAdvance === true && row.tipo === "gasto" && !row.imported;
+  }
+
+  function personalAdvances(source, ledger, cutoff) {
+    const known = new Set(ledger.map(row => row.sourceId).filter(Boolean));
+    const result = [];
+    for (const event of source) {
+      if (!event.id || known.has(event.id) || !isFrankBusinessTransaction(event)
+        || event.tipo !== "gasto" || event.fundingSource !== "personal"
+        || (event.motorType && event.motorType !== "expense")) continue;
+      const row = snapshotTransaction(event);
+      if (!isRealProjectName(row.proyecto) || !calendarDate(row.fecha) || row.fecha <= cutoff
+        || !Number.isSafeInteger(row.monto) || row.monto <= 0) continue;
+      // También puede existir una copia manual sin identificador de Finanzas.
+      if (ledger.some(item => !item.archived && !item.sourceId && item.tipo === row.tipo
+        && item.fecha === row.fecha && Number(item.monto) === row.monto
+        && (normalize(item.proyecto || item.project) === normalize(row.proyecto)
+          || (row.descripcion && normalize(item.descripcion) === normalize(row.descripcion))))) continue;
+      known.add(event.id);
+      result.push({
+        sourceId: event.id, personalAdvance: true, imported: false, owner: "Frank",
+        fundingSource: row.fundingSource, tipo: row.tipo, proyecto: row.proyecto.trim(),
+        fecha: row.fecha, hora: row.hora, monto: row.monto, medio: row.medio,
+        descripcion: row.descripcion, categoria: row.categoria,
+      });
+    }
+    return result.sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+  }
+
   function projectFinancials(project, transactions) {
     const wanted = normalize(project && (project.financeProjectName || project.name));
     const rows = (transactions || []).filter(
-      (transaction) => transaction && transaction.archived !== true && normalize(transaction.proyecto || transaction.project) === wanted,
+      (transaction) => transaction && transaction.archived !== true && !isPersonalAdvance(transaction) && normalize(transaction.proyecto || transaction.project) === wanted,
     );
     const ledgerPaid = rows
       .filter((transaction) => transaction.tipo === 'ingreso')
@@ -410,6 +441,10 @@
     let personalProfit = 0;
     accountingRows.forEach((transaction) => {
       const amount = transaction.archived === true ? 0 : Math.max(0, Number(transaction.monto) || 0);
+      if (isPersonalAdvance(transaction)) {
+        balanceDelta -= amount;
+        return;
+      }
       const currentProfitWithdrawal = isProfitWithdrawal(transaction);
       const personal = personalProjects.has(normalize(transaction.proyecto || transaction.project));
       if (transaction.tipo === 'ingreso') currentIncome += amount;
@@ -469,6 +504,8 @@
     isBusinessTransaction,
     isFrankBusinessTransaction,
     isProfitWithdrawal,
+    isPersonalAdvance,
+    personalAdvances,
     snapshotTransaction,
     financeTotals,
     cashPlanSummary,

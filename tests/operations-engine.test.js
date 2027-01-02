@@ -123,6 +123,30 @@ const ownMovements = [
   { tipo: "gasto", monto: 300000, proyecto: ownProject.name },
 ];
 const ownProfitMeta = { openingBalance: 7022499, sourceTotalIncome: 80239510, sourceTotalExpenses: 53324467, sourceProfitTotal: 28256918 };
+const sharedExpense = {
+  id: "expense-1", tipo: "gasto", motorType: "expense", monto: 420000, fecha: "2026-11-02", hora: "09:18",
+  responsible: "Frank", fundingSource: "personal", proyecto: ownProject.name, descripcion: "Insumos",
+  categoria: "Materiales / Insumos", medio: "Efectivo",
+};
+const cutoff = "2026-10-14";
+const candidates = [sharedExpense, sharedExpense, ...[
+  { responsible: "Cristian", receptor: "Frank" }, { archived: true }, { fundingSource: "company" },
+  { fecha: cutoff }, { fecha: "" }, { tipo: "ingreso" }, { motorType: "personal_repayment" }, { monto: 0 },
+].map((overrides, i) => ({ ...sharedExpense, id: "other-" + i, ...overrides }))];
+const advances = engine.personalAdvances(candidates, ownMovements, cutoff);
+assert.equal(advances.length, 1);
+assert.equal(advances[0].sourceId, sharedExpense.id);
+assert.equal(advances[0].hora, "09:18");
+assert.equal(advances[0].medio, "Efectivo");
+assert.deepEqual(engine.personalAdvances(candidates, advances, cutoff), []);
+assert.deepEqual(engine.personalAdvances(candidates, [{ ...sharedExpense, id: "manual" }], cutoff), []);
+const personalLedger = [...ownMovements, ...advances];
+const baseOwn = engine.financeTotals(ownMovements, ownProfitMeta, [ownProject]);
+assert.deepEqual(engine.financeTotals(personalLedger, ownProfitMeta, [ownProject]), {
+  ...baseOwn, cashBalance: baseOwn.cashBalance - 420000, available: baseOwn.available - 420000, count: baseOwn.count + 1,
+}, "el aporte recuperable afecta la caja, no el profit de los servicios");
+assert.deepEqual(engine.projectFinancials(ownProject, personalLedger), engine.projectFinancials(ownProject, ownMovements));
+assert.equal(engine.financeTotals(advances, { openingBalance: 100000, cashReconciliation: { adjustment: 100000 } }).cashBalance, -220000);
 assert.deepEqual(engine.financeTotals(ownMovements, ownProfitMeta, [ownProject]), {
   income: 82039510, expenses: 54024467, result: 29356918, profit: 29356918,
   frankProfit: 15228459, releasedProfit: 0, cashBalance: 8122499, available: 8122499, reservedFunds: 0, count: 3, importedCount: 0,

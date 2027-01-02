@@ -378,6 +378,59 @@ async function run() {
   assert.match(ui.els.todayControl.innerHTML, /data-issue-code="follow_up"/);
   assert.match(ui.els.todayControl.innerHTML, /Confirmar estado de nevera/);
 
+  // Importar solamente el bote revisado y nunca escribir en la colección compartida.
+  const advanceDialog = node("advance-dialog");
+  advanceDialog.showModal = () => { advanceDialog.open = true; };
+  advanceDialog.close = () => { advanceDialog.open = false; };
+  context.Option = class { constructor(name) { this.value = name; } };
+  const choices = new Set();
+  const selector = node("advance-project");
+  selector.add = option => choices.add(option.value);
+  const receipts = ["Bote A", "Bote B"].map((proyecto, i) => ({
+    id: String(i), exists: true, data: () => ({
+      tipo: "gasto", fundingSource: "personal", responsible: "Frank", fecha: "2026-12-03",
+      descripcion: "Accesorios", monto: 35000, proyecto,
+    }),
+  }));
+  const posted = new Map();
+  ui.state.financeReady = true;
+  ui.state.financeMeta = { sourceCutoff: "2026-10-14" };
+  ui.state.financeTransactions = [];
+  ui.state.db = {
+    collection: name => ({
+      where: () => ({ get: async () => ({ docs: receipts }) }),
+      doc: id => ({ name, id }),
+    }),
+    runTransaction: callback => callback({
+      get: async ref => ref.name === "transacciones" ? receipts[ref.id] : { exists: posted.has(ref.id) },
+      set(ref, data) {
+        assert.equal(ref.name, "operaciones_finanzas_transacciones");
+        assert.ok(!posted.has(ref.id));
+        posted.set(ref.id, data);
+      },
+    }),
+  };
+  const review = node("review-advances").listeners.click[0];
+  const save = node("advance-form").listeners.submit[0];
+  await review();
+  assert.deepEqual([...choices], ["Bote A", "Bote B"]);
+  selector.value = "Bote A";
+  selector.listeners.change[0]();
+  assert.match(node("advance-preview").innerHTML, /35\.000/);
+  assert.equal(posted.size, 0);
+  await save(event);
+  assert.equal(posted.size, 1);
+  assert.equal(posted.get("advance_0").proyecto, "Bote A");
+  assert.equal(posted.get("advance_0").personalAdvance, true);
+  await review();
+  await save(event);
+  assert.match(node("advance-preview").textContent, /No se pudo confirmar/);
+  assert.equal(posted.size, 1, "un segundo dispositivo con datos antiguos no duplica el aporte");
+  ui.state.financeTransactions = [...posted.values()];
+  choices.clear();
+  await review();
+  assert.deepEqual([...choices], ["Bote B"]);
+
   console.log("Operations UI regression checks passed");
 }
 

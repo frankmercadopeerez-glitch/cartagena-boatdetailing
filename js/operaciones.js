@@ -879,12 +879,13 @@
 
   function financeRow(transaction) {
     const description = transaction.descripcion || transaction.categoria || "Movimiento sin descripción";
+    const advance = Engine.isPersonalAdvance(transaction);
     const sign = transaction.tipo === "gasto" ? "−" : "+";
     return `<article class="finance-row" data-finance-id="${escapeHtml(transaction.id)}">
       <div class="finance-row-date">${escapeHtml(formatDate(transaction.fecha))}${transaction.hora ? `<br>${escapeHtml(transaction.hora)}` : ""}${transaction.imported ? "<br>Histórico importado" : "<br>Registrado aquí"}</div>
-      <div class="finance-row-main"><strong>${escapeHtml(description)}</strong><span>${escapeHtml(transaction.categoria || "Sin categoría")}</span></div>
+      <div class="finance-row-main"><strong>${escapeHtml(description)}</strong><span>${advance ? "Capital personal · " : ""}${escapeHtml(transaction.categoria || "Sin categoría")}</span></div>
       <div class="finance-row-project">${escapeHtml(transaction.proyecto || "Sin proyecto")}${transaction.projectAccountName ? `<br><span>${escapeHtml(transaction.projectAccountName)}</span>` : ""}</div>
-      <span class="finance-type" data-type="${escapeHtml(transaction.tipo)}">${transaction.tipo === "gasto" ? "Gasto" : "Ingreso"}</span>
+      <span class="finance-type" data-type="${escapeHtml(transaction.tipo)}">${advance ? "Aporte" : transaction.tipo === "gasto" ? "Gasto" : "Ingreso"}</span>
       <span class="finance-amount" data-type="${escapeHtml(transaction.tipo)}">${sign}${escapeHtml(formatMoney(transaction.monto))}</span>
       <button class="icon-button" data-action="edit-finance" aria-label="Editar movimiento"><i data-lucide="pencil"></i></button>
     </article>`;
@@ -894,7 +895,7 @@
     if (!project) return [];
     const wanted = Engine.normalize(project.financeProjectName || project.name);
     return state.financeTransactions
-      .filter((transaction) => transaction.archived !== true && Engine.normalize(transaction.proyecto || transaction.project) === wanted)
+      .filter((transaction) => transaction.archived !== true && !Engine.isPersonalAdvance(transaction) && Engine.normalize(transaction.proyecto || transaction.project) === wanted)
       .slice()
       .sort((a, b) => `${b.fecha || ""}T${b.hora || ""}`.localeCompare(`${a.fecha || ""}T${a.hora || ""}`));
   }
@@ -932,7 +933,7 @@
     const reconciled = state.financeMeta?.cashReconciliation;
     els.financeMetrics.innerHTML = [
       reconciled
-        ? financeMetric("Saldo real en mi cuenta", totals.cashBalance, `Conciliado el ${formatDate(reconciled.date, { long: true })} y ajustado por movimientos`, "wallet", "is-primary")
+        ? financeMetric("Saldo según el libro", totals.cashBalance, `Conciliado el ${formatDate(reconciled.date, { long: true })} y ajustado por movimientos`, "wallet", totals.cashBalance < 0 ? "is-primary is-negative" : "is-primary")
         : financeMetric("Disponible en mi cuenta", totals.available, totals.reservedFunds ? "Saldo después de apartar las reservas" : "Saldo disponible de Frank", "wallet", "is-primary"),
       financeMetric("Ingresos totales", totals.income, "Mismo total base de CBD Finanzas, ajustado aquí", "trending-up", "is-income"),
       financeMetric("Gastos totales", totals.expenses, "Mismo total base de CBD Finanzas, ajustado aquí", "trending-down", "is-expense"),
@@ -963,7 +964,8 @@
     const transactions = filteredFinanceTransactions();
     const filteredIncome = transactions.filter((item) => item.tipo === "ingreso").reduce((sum, item) => sum + (Number(item.monto) || 0), 0);
     const filteredExpenses = transactions.filter((item) => item.tipo === "gasto" && !Engine.isProfitWithdrawal(item)).reduce((sum, item) => sum + (Number(item.monto) || 0), 0);
-    els.financeFilterSummary.innerHTML = `<article><span>Movimientos</span><strong>${transactions.length}</strong></article><article class="is-income"><span>Ingresos filtrados</span><strong>${escapeHtml(formatMoney(filteredIncome))}</strong></article><article class="is-expense"><span>Gastos filtrados</span><strong>${escapeHtml(formatMoney(filteredExpenses))}</strong></article><article><span>Balance filtrado</span><strong>${escapeHtml(formatMoney(filteredIncome - filteredExpenses))}</strong></article>`;
+    const hasAdvances = transactions.some(Engine.isPersonalAdvance);
+    els.financeFilterSummary.innerHTML = `<article><span>Movimientos</span><strong>${transactions.length}</strong></article><article class="is-income"><span>Ingresos filtrados</span><strong>${escapeHtml(formatMoney(filteredIncome))}</strong></article><article class="is-expense"><span>${hasAdvances ? "Gastos y aportes" : "Gastos filtrados"}</span><strong>${escapeHtml(formatMoney(filteredExpenses))}</strong></article><article class="${filteredIncome < filteredExpenses ? "is-expense" : ""}"><span>Balance filtrado</span><strong>${escapeHtml(formatMoney(filteredIncome - filteredExpenses))}</strong></article>`;
     const visibleTransactions = transactions.slice(0, state.financeLimit);
     els.financeTable.innerHTML = visibleTransactions.length
       ? visibleTransactions.map(financeRow).join("")
@@ -1006,7 +1008,7 @@
         ${totals.pending > 0 ? result(totals.afterCollection, "al cobrar") : ""}
       </dl>
       <dl class="cash-plan-inputs">
-        <div><dt>Saldo real en cuenta</dt><dd>${money(cash)}</dd></div>
+        <div><dt>Saldo según el libro</dt><dd class="${cash < 0 ? "is-negative" : ""}">${money(cash)}</dd></div>
         <div><dt>Por cobrar · ${escapeHtml(project.name)}</dt><dd>${money(totals.pending)}</dd></div>
         ${pendingPayments.map((item) => `<div><dt>${escapeHtml(item.title)}</dt><dd>${money(item.amount)}</dd></div>`).join("")}
         <div><dt>Total pendiente de pago</dt><dd>${money(totals.due)}</dd></div>
@@ -1121,6 +1123,89 @@
     }
   }
 
+  function setupAdvanceImport() {
+    const dialog = byId("advance-dialog");
+    const project = byId("advance-project");
+    const preview = byId("advance-preview");
+    const submit = byId("save-advances");
+    const close = byId("cancel-advances");
+    let rows = [];
+    let saving = false;
+    const selected = () => rows.filter(row => row.proyecto === project.value);
+    const failure = (message) => {
+      preview.textContent = message;
+      submit.disabled = true;
+    };
+    function review() {
+      const list = selected();
+      submit.disabled = !list.length;
+      if (!list.length) {
+        preview.textContent = rows.length ? "" : "No hay aportes nuevos de Frank después del corte histórico.";
+        return;
+      }
+      const amount = list.reduce((sum, row) => sum + row.monto, 0);
+      preview.innerHTML = `<strong>${list.length} aportes · ${formatMoney(amount)}</strong>
+        <p>Salida de tu caja personal. No modifica el profit ni paga reembolsos en Finanzas.</p>
+        <ul>${list.map(row => `<li><span><small>${escapeHtml(formatDate(row.fecha, { year: "numeric" }))} · ${escapeHtml(row.hora)}</small>${escapeHtml(row.descripcion || row.categoria)}</span><b>−${formatMoney(row.monto)}</b></li>`).join("")}</ul>`;
+    }
+    byId("review-advances").addEventListener("click", async () => {
+      const user = state.user;
+      if (!user || !state.financeReady || !state.financeMeta?.sourceCutoff || saving) return;
+      rows = [];
+      project.innerHTML = '<option value="">Selecciona una embarcación</option>';
+      project.disabled = true;
+      failure("Consultando aportes de Frank…");
+      dialog.showModal();
+      try {
+        const source = await state.db.collection("transacciones").where("fundingSource", "==", "personal").get({ source: "server" });
+        if (!dialog.open || user !== state.user) return;
+        rows = Engine.personalAdvances(source.docs.map(doc => ({ ...doc.data(), id: doc.id })), state.financeTransactions, state.financeMeta.sourceCutoff);
+        for (const name of new Set(rows.map(row => row.proyecto))) project.add(new Option(name, name));
+        project.disabled = !rows.length;
+        review();
+      } catch {
+        failure("No se pudieron consultar los aportes. Revisa la conexión y vuelve a abrir la lista.");
+      }
+    });
+    project.addEventListener("change", review);
+    close.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("cancel", event => { if (saving) event.preventDefault(); });
+    dialog.addEventListener("close", () => { rows = []; preview.textContent = ""; });
+    byId("advance-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const user = state.user;
+      const pending = selected();
+      if (!pending.length || !user || saving || submit.disabled) return;
+      saving = true;
+      submit.disabled = project.disabled = close.disabled = true;
+      try {
+        const book = state.db.collection("operaciones_finanzas_transacciones");
+        const source = state.db.collection("transacciones");
+        // Cada copia tiene una clave estable. Revalidar origen y destino antes de escribir el grupo.
+        await state.db.runTransaction(async tx => {
+          const refs = pending.map(row => book.doc("advance_" + row.sourceId));
+          const existing = await Promise.all(refs.map(ref => tx.get(ref)));
+          const originals = await Promise.all(pending.map(row => tx.get(source.doc(row.sourceId))));
+          const current = Engine.personalAdvances(originals.filter(doc => doc.exists).map(doc => ({ ...doc.data(), id: doc.id })),
+            state.financeTransactions, state.financeMeta.sourceCutoff);
+          if (user !== state.user || existing.some(doc => doc.exists) || JSON.stringify(current) !== JSON.stringify(pending)) {
+            throw new Error("La selección cambió");
+          }
+          current.forEach((row, i) => tx.set(refs[i], {
+            ...row, createdAt: firebase.firestore.FieldValue.serverTimestamp(), createdBy: user.email || user.uid,
+          }));
+        });
+        dialog.close();
+        toast(`${pending.length} aportes registrados en tu libro personal`);
+      } catch {
+        failure("No se pudo confirmar la importación. Vuelve a abrir la lista para verificar los aportes.");
+      } finally {
+        saving = false;
+        close.disabled = false;
+      }
+    });
+  }
+
   function renderFinanceCategories(selected) {
     const values = [...(FINANCE_CATEGORIES[els.financeType.value] || [])];
     if (selected && !values.includes(selected)) values.unshift(selected);
@@ -1159,6 +1244,10 @@
 
   function updateFinanceEntryNote() {
     const existing = state.financeTransactions.find((transaction) => transaction.id === els.financeId.value);
+    if (existing && Engine.isPersonalAdvance(existing)) {
+      els.financeEditNote.textContent = "Aporte de Frank a CBD. Solo afecta la caja de este libro. El reembolso se gestiona en Finanzas.";
+      return;
+    }
     const note = existing && existing.imported
       ? "Movimiento histórico: los cambios ajustan el saldo disponible desde el corte."
       : "El movimiento actualiza los ingresos, gastos y caja de este portal.";
@@ -1179,6 +1268,7 @@
     const record = transaction || {};
     els.financeId.value = record.id || "";
     els.financeType.value = record.tipo || type || "gasto";
+    els.financeType.disabled = Engine.isPersonalAdvance(record);
     els.financeAmount.value = formatMoneyInput(record.monto);
     els.financeDate.value = record.fecha || dateFromToday(0);
     els.financeTime.value = record.hora || new Date().toTimeString().slice(0, 5);
@@ -1186,7 +1276,11 @@
     els.financeModalTitle.textContent = record.id ? "Editar movimiento" : `Registrar ${els.financeType.value}`;
     els.deleteFinanceButton.classList.toggle("is-hidden", !record.id);
     renderFinanceCategories(record.categoria || "");
+    if (Engine.isPersonalAdvance(record)) {
+      els.financeCategory.querySelector('option[value="Retiro de Profit"]')?.remove();
+    }
     renderFinanceProjects(record.proyecto || projectName || "");
+    els.financeProject.disabled = Engine.isPersonalAdvance(record);
     renderFinanceAccounts(
       record.proyecto || projectName || "",
       record.projectAccountId || projectAccountId || "",
@@ -2119,6 +2213,7 @@
     byId("project-form").addEventListener("input", () => {
       if (state.draft) els.saveStatus.textContent = "Cambios pendientes de guardar";
     });
+    setupAdvanceImport();
     const cashModal = byId("cash-reconciliation-modal");
     byId("open-cash-reconciliation").addEventListener("click", () => {
       const input = byId("cash-reconciliation-balance");

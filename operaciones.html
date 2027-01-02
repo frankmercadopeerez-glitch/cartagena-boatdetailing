@@ -16,13 +16,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/css/operaciones.css?v=32" />
+    <link rel="stylesheet" href="/css/operaciones.css?v=33" />
     <link rel="stylesheet" href="/css/operations-fleet.css?v=3" />
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.js"></script>
-    <script src="/js/operations-engine.js?v=14"></script>
+    <script src="/js/operations-engine.js?v=15"></script>
   </head>
   <body>
     <div class="loading-screen" id="loading-screen" aria-live="polite">
@@ -244,7 +244,10 @@
           <div class="finance-metrics" id="finance-metrics"></div>
           <div class="finance-reserves" id="finance-reserves" hidden></div>
           <section class="panel finance-panel">
-            <div class="panel-heading finance-heading"><div><p class="eyebrow">HISTORIAL EDITABLE</p><h2>Movimientos de la empresa</h2></div></div>
+            <div class="panel-heading finance-heading">
+              <div><p class="eyebrow">HISTORIAL EDITABLE</p><h2>Movimientos de la empresa</h2></div>
+              <button class="btn btn-secondary btn-compact" type="button" id="review-advances"><i data-lucide="arrow-down-to-line"></i>Importar aportes</button>
+            </div>
             <div class="finance-toolbar"><div class="search-box"><i data-lucide="search"></i><input id="finance-search" type="search" aria-label="Buscar transacciones" placeholder="Buscar descripción o categoría" /></div><select id="finance-project-filter" aria-label="Filtrar por proyecto"><option value="all">Todos los proyectos</option><option value="__none__">Sin proyecto</option></select><select id="finance-type-filter" aria-label="Filtrar por tipo"><option value="all">Todos los tipos</option><option value="ingreso">Ingresos</option><option value="gasto">Gastos</option></select></div>
             <div class="finance-filter-summary" id="finance-filter-summary" aria-live="polite"></div>
             <div class="finance-table" id="finance-table"></div>
@@ -389,6 +392,18 @@
       </form>
     </dialog>
 
+    <dialog class="modal" id="advance-dialog" aria-labelledby="advance-title">
+      <form id="advance-form">
+        <div class="modal-heading">
+          <div><p class="eyebrow">CBD FINANZAS · FRANK</p><h2 id="advance-title">Capital personal</h2></div>
+          <button type="button" class="icon-button" aria-label="Cancelar importación" id="cancel-advances"><i data-lucide="x"></i></button>
+        </div>
+        <label>Proyecto de Finanzas<select id="advance-project" required></select></label>
+        <div id="advance-preview" aria-live="polite"></div>
+        <div class="modal-actions"><button class="btn btn-primary" type="submit" id="save-advances" disabled>Importar a mi libro</button></div>
+      </form>
+    </dialog>
+
     <dialog class="modal finance-modal" id="finance-modal">
       <form method="dialog" id="finance-form">
         <input type="hidden" id="finance-id" />
@@ -523,6 +538,6 @@
     <script src="/js/operations-personnel.js?v=3"></script>
     <script src="/js/operations-fleet.js?v=4"></script>
     <script src="/js/operations-firebase.js?v=1"></script>
-    <script src="/js/operaciones.js?v=47"></script>
+    <script src="/js/operaciones.js?v=48"></script>
   </body>
 </html>
